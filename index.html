@@ -809,8 +809,8 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
     <section class="sec">
       <header><h2>Presenze</h2><p id="presnote"></p></header>
       <div class="plegend">
-        <span><i class="pc v"></i>Presente entro le 22:10</span>
-        <span><i class="pc g"></i>Entrato dopo le 22:10</span>
+        <span><i class="pc v"></i>Presente entro le 22:14:59</span>
+        <span><i class="pc g"></i>Entrato dalle 22:15</span>
         <span><i class="pc a"></i>Entrato dopo le 22:30</span>
         <span><i class="pc r"></i>Non ha giocato entro le 00:10</span>
         <span><i class="pc n"></i>In panchina</span>
@@ -1564,11 +1564,11 @@ try {
     return null;
   }
   /* Presenze: ora di entrata = prima comparsa del giocatore nel log completo (non tagliato). */
-  var PRES_LIM = { v: 22 * 60 + 10, g: 22 * 60 + 30, a: 24 * 60 + 10 };
+  var PRES_LIM = { v: 22 * 60 + 15, g: 22 * 60 + 30, a: 24 * 60 + 10 }; /* verde: prima delle 22:15:00 (22:14:59 compreso) */
   function presMin(t) { var a = t.split(':'), m = (+a[0]) * 60 + (+a[1]) + (+a[2] || 0) / 60; if (+a[0] < 12) m += 1440; return m; }
-  /* colore di una presenza salvata, ricalcolato dall'orario: vale la regola attuale anche per le serate salvate prima (22:15 → 22:10) */
+  /* colore di una presenza salvata, ricalcolato dall'orario: vale la regola attuale anche per le serate salvate prima (22:10 → 22:15) */
   function presC(e) { return !e ? null : e.pre || !e.t ? (e.pre ? 'v' : e.c) : presCol(e.t); }
-  function presCol(t) { var m = presMin(t); return m <= PRES_LIM.v ? 'v' : m <= PRES_LIM.g ? 'g' : m <= PRES_LIM.a ? 'a' : 'r'; }
+  function presCol(t) { var m = presMin(t); return m < PRES_LIM.v ? 'v' : m <= PRES_LIM.g ? 'g' : m <= PRES_LIM.a ? 'a' : 'r'; }
   function presence(text) {
     var re = /^L (\d\d)\/(\d\d)\/(\d{4}) - (\d\d:\d\d:\d\d): (.*)$/, tk = /"([^"]*?)<\d+><(STEAM_[0-5]:[01]:\d+)>/g; /* il nome può contenere < (es. "<3"); STEAM_ID_PENDING escluso: non distingue i giocatori */
     var lines = text.split(/\r?\n/), start = null, out = {};
@@ -2648,7 +2648,7 @@ try {
   try { var tf = new File([new Blob(['x'])], 'x.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [tf] })) $('#fzshare').hidden = false; } catch (e) {}
 
   /* ---------- presenze ---------- */
-  var PCOL = { v: 'Presente', g: 'Ritardo (dopo le 22:10)', a: 'Ritardo extra (dopo le 22:30)', r: 'Non ha giocato', n: 'Panchina' };
+  var PCOL = { v: 'Presente', g: 'Ritardo (dalle 22:15)', a: 'Ritardo extra (dopo le 22:30)', r: 'Non ha giocato', n: 'Panchina' };
   function presModel() {
     var docs = (A.docs || []).slice().sort(function (a, b) { return a.ts - b.ts; });
     var names = {};
@@ -2749,7 +2749,7 @@ try {
     function cell(r, c, v, s) { var ref = col(c) + r; if (v === '' || v == null) return '<c r="' + ref + '"' + (s ? ' s="' + s + '"' : '') + '/>'; if (typeof v === 'number') return '<c r="' + ref + '" s="' + (s || 0) + '"><v>' + v + '</v></c>'; return '<c r="' + ref + '" t="inlineStr" s="' + (s || 0) + '"><is><t>' + xesc(v) + '</t></is></c>'; }
     var rows = [], R = 1;
     rows.push('<row r="1">' + cell(1, 1, 'Plotone Lonewolf · Presenze', 1) + '</row>');
-    rows.push('<row r="2">' + cell(2, 1, 'Verde: presente entro le 22:10 · Giallo: dopo le 22:10 · Arancione: dopo le 22:30 · Rosso: non ha giocato entro le 00:10 · Nero: panchina', 0) + '</row>');
+    rows.push('<row r="2">' + cell(2, 1, 'Verde: presente entro le 22:14:59 · Giallo: entrato dalle 22:15 · Arancione: dopo le 22:30 · Rosso: non ha giocato entro le 00:10 · Nero: panchina', 0) + '</row>');
     var hdr = ['N°', 'Data'].concat(M.keys.map(function (k) { return M.names[k]; }));
     rows.push('<row r="4">' + hdr.map(function (h, i) { return cell(4, i, h, 7); }).join('') + '</row>');
     R = 5;
