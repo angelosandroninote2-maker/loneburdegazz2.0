@@ -809,8 +809,8 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
     <section class="sec">
       <header><h2>Presenze</h2><p id="presnote"></p></header>
       <div class="plegend">
-        <span><i class="pc v"></i>Presente entro le 22:15</span>
-        <span><i class="pc g"></i>Entrato dopo le 22:15</span>
+        <span><i class="pc v"></i>Presente entro le 22:10</span>
+        <span><i class="pc g"></i>Entrato dopo le 22:10</span>
         <span><i class="pc a"></i>Entrato dopo le 22:30</span>
         <span><i class="pc r"></i>Non ha giocato entro le 00:10</span>
         <span><i class="pc n"></i>In panchina</span>
@@ -1071,8 +1071,12 @@ try {
     function closeMap(m) {
       if (!m || m.closed) return;
       m.closed = true;
+      var suiSeen = {};
       m.sui.forEach(function (s) {
         if (s.weapon === 'world' && m.skip[s.w.key + '|' + s.t]) return;
+        /* se lo stesso suicidio compare sia come "killed" sia come "committed suicide" nello stesso secondo, conta una volta */
+        if (suiSeen[s.w.key + '|' + s.t]) return;
+        suiSeen[s.w.key + '|' + s.t] = 1;
         var p = rec(m, s.w);
         p.suicides++;
         p.deaths++;
@@ -1165,7 +1169,8 @@ try {
         seen(a); seen(v);
         pa = rec(cur, a); pv = rec(cur, v);
         pv.streak = 0;
-        if (a.key === v.key) { cur.sui.push({ w: a, t: t, weapon: m[9] }); pa.deaths--; pv.deaths++; pv.deaths--; continue; }
+        /* "X killed X": vale come suicidio (morte + suicidio, contati in closeMap) */
+        if (a.key === v.key) { cur.sui.push({ w: a, t: t, weapon: m[9] }); continue; }
         pv.deaths++;
         if (!a.bot) pv.dh++;          /* morti causate da un umano */
         inc(pv.killers, a.key);
@@ -1525,7 +1530,8 @@ try {
     $('#msg').textContent = '';
     S.parsed = parsed; S.overrides = {}; S.open = {}; S.scope = 'all'; S.label = label; S.pres = null;
     S.swap = false; S.names = ['Squadra Blu', 'Squadra Rossa']; applySwap();
-    S.source = source || 'file'; S.savedId = null; A.msg = '';
+    S.source = source || 'file'; S.savedId = null; A.msg = ''; A.ask = null;
+    lastOpen(S.source === 'demo' ? 'demo' : null);
     recompute();
     /* colori automatici: la squadra che contiene più giocatori della Rossa salvata in Fazioni diventa Rossa */
     try {
@@ -1542,13 +1548,15 @@ try {
     renderAll();
     if (S.source === 'file') setView('serata');
   }
+  /* serata aperta, per riaprirla se si ricarica la pagina su #serata: id della battaglia, 'demo' o niente */
+  function lastOpen(v) { try { if (v) sessionStorage.setItem('lbg-open', v); else sessionStorage.removeItem('lbg-open'); } catch (e) {} }
   function recompute() { S.r = L.analyze(S.parsed, { overrides: S.overrides }); }
 
   /* Taglio: la serata parte dal primo messaggio in chat che contiene la parola scelta (di solito "buona"). */
   function cutFrom(text, word) {
     var w = String(word || '').trim().toLowerCase();
     if (!w) return null;
-    var lines = text.split(/\r?\n/), re = /^L \d\d\/\d\d\/\d{4} - (\d\d:\d\d:\d\d): "([^"<]*)<\d+><[^>]*>(?:<[^>]*>)?" say(?:_team)? "(.*)"\s*$/;
+    var lines = text.split(/\r?\n/), re = /^L \d\d\/\d\d\/\d{4} - (\d\d:\d\d:\d\d): "(.+?)<\d+><[^>]*>(?:<[^>]*>)?" say(?:_team)? "(.*)"\s*$/; /* nome con < o " ammesso */
     for (var k = 0; k < lines.length; k++) {
       var m = re.exec(lines[k]);
       if (m && m[3].toLowerCase().indexOf(w) >= 0) return { text: lines.slice(k).join('\n'), who: m[2], time: m[1], dropped: k };
@@ -1556,11 +1564,13 @@ try {
     return null;
   }
   /* Presenze: ora di entrata = prima comparsa del giocatore nel log completo (non tagliato). */
-  var PRES_LIM = { v: 22 * 60 + 15, g: 22 * 60 + 30, a: 24 * 60 + 10 };
+  var PRES_LIM = { v: 22 * 60 + 10, g: 22 * 60 + 30, a: 24 * 60 + 10 };
   function presMin(t) { var a = t.split(':'), m = (+a[0]) * 60 + (+a[1]) + (+a[2] || 0) / 60; if (+a[0] < 12) m += 1440; return m; }
+  /* colore di una presenza salvata, ricalcolato dall'orario: vale la regola attuale anche per le serate salvate prima (22:15 → 22:10) */
+  function presC(e) { return !e ? null : e.pre || !e.t ? (e.pre ? 'v' : e.c) : presCol(e.t); }
   function presCol(t) { var m = presMin(t); return m <= PRES_LIM.v ? 'v' : m <= PRES_LIM.g ? 'g' : m <= PRES_LIM.a ? 'a' : 'r'; }
   function presence(text) {
-    var re = /^L (\d\d)\/(\d\d)\/(\d{4}) - (\d\d:\d\d:\d\d): (.*)$/, tk = /"([^"<]*)<\d+><(STEAM_[^>]+)>/g;
+    var re = /^L (\d\d)\/(\d\d)\/(\d{4}) - (\d\d:\d\d:\d\d): (.*)$/, tk = /"([^"]*?)<\d+><(STEAM_[0-5]:[01]:\d+)>/g; /* il nome può contenere < (es. "<3"); STEAM_ID_PENDING escluso: non distingue i giocatori */
     var lines = text.split(/\r?\n/), start = null, out = {};
     for (var i = 0; i < lines.length; i++) {
       var m = re.exec(lines[i]); if (!m) continue;
@@ -1585,7 +1595,7 @@ try {
     Promise.all(list.map(function (f) {
       return new Promise(function (ok, no) {
         var fr = new FileReader();
-        fr.onload = function () { ok(String(fr.result)); };
+        fr.onload = function () { var s = String(fr.result); ok(s.charCodeAt(0) === 0xFEFF ? s.slice(1) : s); }; /* via il BOM: altrimenti la prima riga del file non viene letta */
         fr.onerror = function () { no(); };
         fr.readAsText(f);
       });
@@ -1870,7 +1880,10 @@ try {
   var A = { db: null, ok: false, canWrite: null, docs: [], ready: false, busy: false, msg: '', confirm: null, err: null, opened: false, sel: null };
   var R = { sort: { col: 'kills', dir: -1 } };
 
-  function curId() { return S.parsed ? L.battleId(S.parsed) : null; }
+  /* id della serata aperta: quello con cui è salvata (può essere la battaglia dello stesso giorno che ha sostituito), altrimenti quello calcolato dal log */
+  function curId() { if (!S.parsed) return null; if (S.savedId && inArchive(S.savedId)) return S.savedId; return L.battleId(S.parsed); }
+  /* battaglia già in archivio con la stessa data ma un altro id (altro taglio "buona" o altri file): la più recente */
+  function sameDayDoc() { if (!S.parsed || S.source === 'demo') return null; var id = curId(); if (inArchive(id)) return null; return A.docs.filter(function (d) { return d.date === S.parsed.date && d.id !== id; })[0] || null; }
   function inArchive(id) { return A.docs.some(function (d) { return d.id === id; }); }
   function numOf(id) {
     var asc = A.docs.slice().sort(function (a, b) { return a.ts - b.ts; });
@@ -2044,7 +2057,7 @@ try {
     tc(); try { new MutationObserver(tc).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
     if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tc); } catch (e) {} }
   })();
-  window.addEventListener('hashchange', function () { var v = (location.hash || '').slice(1); if (v !== S.view) setView(v); });
+  window.addEventListener('hashchange', function () { var v = (location.hash || '').slice(1); if (v === 'serata' && !S.parsed) v = 'archivio'; if (v !== S.view) setView(v); });
 
   function renderSave() {
     if (!S.parsed) { var e0 = $('#savebar'); if (e0) e0.innerHTML = ''; return; }
@@ -2054,12 +2067,26 @@ try {
     else {
       var st = has ? 'In archivio come battaglia <b>n. ' + n + '</b> del ' + dmy(S.parsed.date) + '.' : 'Questa serata non è ancora in archivio.';
       if (S.source === 'demo') st = 'Serata di esempio con giocatori anonimizzati. Carica un log per salvarlo in archivio.';
+      /* stessa data ma ID diverso (altro taglio "buona" o altri file): il salvataggio la sostituisce, con conferma */
+      var dup = sameDayDoc();
+      if (dup) st += ' <b>Attenzione:</b> in archivio c’è già la battaglia n. ' + numOf(dup.id) + ' dello stesso giorno (iniziata alle ' + hhmm(dup.firstTime) + '): salvando la sostituisci, dopo averti chiesto conferma.';
       h = (canSave() ? '<button class="btn" data-act="save"' + (A.busy ? ' disabled' : '') + '>' + (has ? 'Aggiorna archivio' : 'Salva nell’archivio') + '</button>' : '') +
+        (A.ask && dup && dup.id === A.ask ? askHtml(dup) : '') +
         '<span class="st">' + (canSave() || S.source === 'demo' || A.canWrite !== false ? st : 'Archivio in sola lettura. ' + st) + '</span>' +
         (A.msg ? '<span class="st" role="status"><b>' + esc(A.msg) + '</b></span>' : '');
     }
     if (A.ok && A.mode === 'local') h += '<span class="tag on" title="Il database condiviso non è disponibile: le battaglie restano in questo browser o app">Archivio su questo dispositivo</span>';
     el.innerHTML = h;
+  }
+  /* conferma prima di sovrascrivere la battaglia dello stesso giorno */
+  function askHtml(d) {
+    var nm = (d.names || []).slice(0, 2), sw = (d.names && d.names[2]) === '1';
+    for (var q = 0; q < 2; q++) if (!nm[q] || isDefName(nm[q])) nm[q] = 'Squadra ' + ((q === 0) !== sw ? 'Blu' : 'Rossa');
+    var win = d.winner == null ? 'pari' : 'vince ' + esc(nm[d.winner]);
+    return '<div class="danger"><span class="st"><b>Sostituire la battaglia n. ' + numOf(d.id) + ' del ' + dmy(d.date) + '?</b> ' +
+      'Quella in archivio va dalle ' + hhmm(d.firstTime) + ' alle ' + hhmm(d.lastTime) + ', ' + plural(d.nMaps || 0, 'mappa', 'mappe') + ', mappe vinte ' + (d.wins ? d.wins[0] + ' – ' + d.wins[1] : '?') + ', ' + win + '. ' +
+      'Verrà sovrascritta con la serata caricata ora (dalle ' + hhmm(S.parsed.firstTime) + ' alle ' + hhmm(S.parsed.lastTime) + ', ' + plural(S.r.maps.length, 'mappa', 'mappe') + '). Non si può annullare.</span>' +
+      '<button class="btn warn sm" data-act="saveyes"' + (A.busy ? ' disabled' : '') + '>Sì, sostituisci</button><button class="btn ghost" data-act="saveno">Annulla</button></div>';
   }
   function localNote() {
     return A.mode === 'local' ? '<p class="note" style="margin-bottom:12px"><b>Archivio su questo dispositivo.</b> Il database condiviso non è disponibile qui, quindi le battaglie restano in questo browser o app. Usa “Esporta archivio” ogni tanto per tenere una copia, e “Importa archivio” per rimetterla.</p>' : '';
@@ -2135,7 +2162,8 @@ try {
       if (!rdocs.length) { rdocs = A.docs.slice(); note.textContent = 'Tutte le stagioni · ' + plural(rdocs.length, 'serata', 'serate'); rankNote = '<p class="note" style="margin-bottom:10px"><b>' + esc(cs.label) + ' non ha ancora serate:</b> intanto mostro la classifica di tutte le stagioni.</p>'; } }
     rdocs.sort(function (a, b) { return a.ts - b.ts; }).forEach(function (d) {
       (d.players || []).forEach(function (p) {
-        var a = by[p.k] || (by[p.k] = { key: p.k, name: p.n, ev: 0, evw: 0, maps: 0, mw: 0, kills: 0, deaths: 0, assists: 0, hs: 0 });
+        var ck = canon(p.k); /* vecchio SteamID unito al nuovo */
+        var a = by[ck] || (by[ck] = { key: ck, name: p.n, ev: 0, evw: 0, maps: 0, mw: 0, kills: 0, deaths: 0, assists: 0, hs: 0 });
         a.name = p.n; a.ev++; if (p.ev === 1) a.evw++;
         a.maps += p.m; a.mw += p.mw; a.kills += p.K; a.deaths += p.D; a.assists += p.A; a.hs += p.H;
       });
@@ -2161,7 +2189,9 @@ try {
         '<td><span class="kbar"><i class="sqn" style="width:' + Math.round(p.kills / max * 80) + 'px"></i><span>' + nf.format(p.kills) + '</span></span></td>' +
         '<td>' + nf.format(p.deaths) + '</td><td>' + nf.format(p.assists) + '</td><td>' + p.kd.toFixed(2) + '</td><td>' + Math.round(p.hsp * 100) + '%</td><td>' + p.kpm.toFixed(1) + '</td></tr>';
     }).join('');
-    note.textContent = 'Su ' + plural(A.docs.length, 'battaglia', 'battaglie') + ' · solo giocatori umani';
+    /* con "Stagione in corso" la nota della stagione resta; prima veniva sovrascritta col totale dell'archivio */
+    if (rs !== 'cur') note.textContent = 'Su ' + plural(rdocs.length, 'battaglia', 'battaglie') + ' · solo giocatori umani';
+    else note.textContent += ' · solo giocatori umani';
     box.innerHTML = rankNote + '<div class="tablewrap"><table style="min-width:860px">' + head + '<tbody>' + body + '</tbody></table></div>' +
       '<p class="note" style="margin-top:12px">“Serate vinte” conta le serate in cui la squadra del giocatore ha vinto. La squadra è quella dedotta per ogni serata.</p>';
   }
@@ -2174,7 +2204,7 @@ try {
       if (!snap.exists) throw { code: 'missing' };
       var u = L.unpack(JSON.parse(JSON.stringify(snap.data())));
       S.parsed = u.parsed; S.swap = (u.names && u.names[2]) === '1'; S.names = (u.names || []).slice(0, 2); fixNames(); applySwap(); S.overrides = u.overrides; S.open = {}; S.scope = 'all';
-      S.source = 'archive'; S.savedId = id;
+      S.source = 'archive'; S.savedId = id; A.ask = null; lastOpen(id);
       S.label = 'Dall’archivio: battaglia n. ' + numOf(id);
       recompute();
       A.busy = false;
@@ -2187,11 +2217,17 @@ try {
     }
   }
 
-  async function saveCur() {
+  async function saveCur(confirmed) {
     if (A.busy || !canSave()) return;
+    /* stessa data già in archivio con un altro id: prima si chiede conferma, poi si sovrascrive quella */
+    var dup = sameDayDoc(), target = curId();
+    if (dup && !(confirmed && A.ask === dup.id)) { A.ask = dup.id; A.msg = ''; renderSave(); return; }
+    if (dup) target = dup.id;
+    A.ask = null;
     A.busy = true; A.msg = 'Salvo…'; renderSave();
     try {
       var pk = L.pack(S.parsed, S.r, [S.names[0], S.names[1], S.swap ? '1' : ''], S.overrides);
+      pk.id = pk.detail.id = pk.summary.id = target;
       var old = (A.docs || []).filter(function (d) { return d.id === pk.id; })[0];
       if (S.pres) pk.summary.pres = S.pres; else if (old && old.pres) pk.summary.pres = old.pres;
       if (old && old.presOv) pk.summary.presOv = old.presOv;
@@ -2200,7 +2236,7 @@ try {
       pk.summary.benchN = old && old.benchN ? old.benchN : bnow.map(function (p) { return p.n; });
       await A.db.doc('dettagli/' + pk.id).set(pk.detail);
       await A.db.doc('battaglie/' + pk.id).set(pk.summary);
-      S.savedId = pk.id; A.msg = 'Salvata.';
+      S.savedId = pk.id; A.msg = dup ? 'Battaglia n. ' + numOf(pk.id) + ' sostituita.' : 'Salvata.';
     } catch (e) {
       var c = e && e.code;
       if (c === 'invalid_argument') { A.canWrite = false; A.msg = 'Non hai il permesso di salvare.'; }
@@ -2258,6 +2294,8 @@ try {
     else if (act === 'export') exportAll();
     else if (act === 'retry') { A.ready = false; A.ok = false; renderArchive(); renderSave(); initArchive(); }
     else if (act === 'save') saveCur();
+    else if (act === 'saveyes') saveCur(true);
+    else if (act === 'saveno') { A.ask = null; renderSave(); }
     else if (act === 'open') openBattle(id);
     else if (act === 'del') { if (A.sel) { A.confirm = A.sel; A.msg = ''; renderArchive(); } }
     else if (act === 'delall') { A.confirm = '*'; A.msg = ''; renderArchive(); }
@@ -2332,7 +2370,7 @@ try {
       try { (await A.db.collection('volti').get()).docs.forEach(function (d) { docs.push({ path: 'volti/' + d.id, data: d.data() }); }); } catch (e) {}
       var dl = null;
       try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
-      var day = new Date().toISOString().slice(0, 10);
+      var day = todayIso(); /* data italiana, non UTC (dopo mezzanotte dava il giorno prima) */
       var fname = 'archivio-battaglie-' + day + '.json', body = JSON.stringify({ format: 'lettore-log-archivio', v: 1, docs: docs });
       if (dl) await dl.save({ filename: fname, data: body });
       else {
@@ -2435,7 +2473,7 @@ try {
   }
   function fzPool() {
     var by = {};
-    (A.docs || []).slice().sort(function (a, b) { return a.ts - b.ts; }).forEach(function (d) { (d.players || []).forEach(function (p) { by[p.k] = p.n; }); });
+    (A.docs || []).slice().sort(function (a, b) { return a.ts - b.ts; }).forEach(function (d) { (d.players || []).forEach(function (p) { by[canon(p.k)] = p.n; }); });
     return by;
   }
   function addDays(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
@@ -2461,7 +2499,7 @@ try {
       F.red = F.red.filter(function (p) { return !bk[p.k]; }); F.blue = F.blue.filter(function (p) { return !bk[p.k]; });
       F.init = true;
     }
-    if (!F.dateTouched) F.date = d ? addDays(d.date, 7) : new Date().toISOString().slice(0, 10);
+    if (!F.dateTouched) F.date = d ? addDays(d.date, 7) : todayIso();
     $('#fzdate').value = F.date; if (document.activeElement !== $('#fzclan')) $('#fzclan').value = F.clan;
     F.red = resolveList(F.red); F.blue = resolveList(F.blue); F.bench = resolveList(F.bench);
     var rs = fzRedSide();
@@ -2610,11 +2648,11 @@ try {
   try { var tf = new File([new Blob(['x'])], 'x.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [tf] })) $('#fzshare').hidden = false; } catch (e) {}
 
   /* ---------- presenze ---------- */
-  var PCOL = { v: 'Presente', g: 'Ritardo (dopo le 22:15)', a: 'Ritardo extra (dopo le 22:30)', r: 'Non ha giocato', n: 'Panchina' };
+  var PCOL = { v: 'Presente', g: 'Ritardo (dopo le 22:10)', a: 'Ritardo extra (dopo le 22:30)', r: 'Non ha giocato', n: 'Panchina' };
   function presModel() {
     var docs = (A.docs || []).slice().sort(function (a, b) { return a.ts - b.ts; });
     var names = {};
-    docs.forEach(function (d) { (d.players || []).forEach(function (p) { names[p.k] = p.n; }); if (d.pres) Object.keys(d.pres.p).forEach(function (k) { if (!names[k] && d.players && d.players.some(function (q) { return q.k === k; })) names[k] = d.pres.p[k].n; }); });
+    docs.forEach(function (d) { (d.players || []).forEach(function (p) { names[canon(p.k)] = p.n; }); if (d.pres) Object.keys(d.pres.p).forEach(function (k) { if (!names[canon(k)] && d.players && d.players.some(function (q) { return q.k === k; })) names[canon(k)] = d.pres.p[k].n; }); });
     try { if (!F.init && A.ready) renderFazInit(); } catch (e) {}
     var team = resolveList(F.red.concat(F.blue)), bench = resolveList(F.bench), curBench = {};
     team.concat(bench).forEach(function (p) { names[p.k] = names[p.k] || p.n; });
@@ -2631,10 +2669,11 @@ try {
       var ri = redIdxOf(d), pr = d.wins ? d.wins[ri] : 0, pb = d.wins ? d.wins[1 - ri] : 0;
       totR += pr; totB += pb;
       var cells = keys.map(function (k) {
-        var ov = d.presOv && d.presOv[k], e = d.pres && d.pres.p[k], played = (d.players || []).some(function (p) { return p.k === k; });
+        /* k è la chiave unificata: nella serata il giocatore può comparire col vecchio SteamID */
+        var ok2 = ALIAS_REV[k], ov = d.presOv && (d.presOv[k] || (ok2 && d.presOv[ok2])), e = d.pres && (d.pres.p[k] || (ok2 && d.pres.p[ok2])), played = (d.players || []).some(function (p) { return canon(p.k) === k; });
         var c, t = '';
         var onBench = d.bench ? d.bench.indexOf(k) >= 0 : !!curBench[k];
-        if (e && (played || e.c !== 'r')) { c = e.c; t = e.pre ? '' : e.t; }
+        if (e && (played || presC(e) !== 'r')) { c = presC(e); t = e.pre ? '' : e.t; }
         else if (played) c = d.pres ? 'v' : '?';
         else c = onBench ? 'n' : 'r';
         if (ov) c = ov;
@@ -2672,8 +2711,9 @@ try {
     if (td && td.dataset.pid) {
       var d = (A.docs || []).filter(function (x) { return x.id === td.dataset.pid; })[0]; if (!d) return;
       var k = td.dataset.pk, seq = ['v', 'g', 'a', 'r', 'n', ''];
-      var cur = d.presOv && d.presOv[k] || '', nx = seq[(seq.indexOf(cur) + 1) % seq.length];
+      var ok2 = ALIAS_REV[k], cur = d.presOv && (d.presOv[k] || (ok2 && d.presOv[ok2])) || '', nx = seq[(seq.indexOf(cur) + 1) % seq.length];
       var nd = JSON.parse(JSON.stringify(d)); nd.presOv = nd.presOv || {};
+      if (ok2) delete nd.presOv[ok2];
       if (nx) nd.presOv[k] = nx; else delete nd.presOv[k];
       try { await A.db.doc('battaglie/' + d.id).set(nd); $('#presmsg').textContent = 'Casella aggiornata.'; }
       catch (er) { $('#presmsg').textContent = er && er.code === 'invalid_argument' ? 'Non hai il permesso di modificare.' : 'Modifica non riuscita.'; }
@@ -2709,7 +2749,7 @@ try {
     function cell(r, c, v, s) { var ref = col(c) + r; if (v === '' || v == null) return '<c r="' + ref + '"' + (s ? ' s="' + s + '"' : '') + '/>'; if (typeof v === 'number') return '<c r="' + ref + '" s="' + (s || 0) + '"><v>' + v + '</v></c>'; return '<c r="' + ref + '" t="inlineStr" s="' + (s || 0) + '"><is><t>' + xesc(v) + '</t></is></c>'; }
     var rows = [], R = 1;
     rows.push('<row r="1">' + cell(1, 1, 'Plotone Lonewolf · Presenze', 1) + '</row>');
-    rows.push('<row r="2">' + cell(2, 1, 'Verde: presente entro le 22:15 · Giallo: dopo le 22:15 · Arancione: dopo le 22:30 · Rosso: non ha giocato entro le 00:10 · Nero: panchina', 0) + '</row>');
+    rows.push('<row r="2">' + cell(2, 1, 'Verde: presente entro le 22:10 · Giallo: dopo le 22:10 · Arancione: dopo le 22:30 · Rosso: non ha giocato entro le 00:10 · Nero: panchina', 0) + '</row>');
     var hdr = ['N°', 'Data'].concat(M.keys.map(function (k) { return M.names[k]; }));
     rows.push('<row r="4">' + hdr.map(function (h, i) { return cell(4, i, h, 7); }).join('') + '</row>');
     R = 5;
@@ -2827,9 +2867,9 @@ try {
     var by = {};
     seasonDocs(s).forEach(function (d) {
       (d.players || []).forEach(function (p) {
-        var a = by[p.k] || (by[p.k] = { n: p.n, ev: 0, m: 0, mw: 0, K: 0, D: 0, H: 0, v: 0 });
+        var a = by[canon(p.k)] || (by[canon(p.k)] = { n: p.n, ev: 0, m: 0, mw: 0, K: 0, D: 0, H: 0, v: 0 });
         a.n = p.n; a.ev++; a.m += p.m; a.mw += p.mw; a.K += p.K; a.D += p.D; a.H += p.H;
-        var e = d.pres && d.pres.p[p.k]; if (!e || e.c === 'v') a.v++;
+        var e = d.pres && d.pres.p[p.k]; if (!e || presC(e) === 'v') a.v++;
       });
     });
     var pl = Object.keys(by).map(function (k) { var a = by[k]; a.k = k; return a; }).sort(function (a, b) { return b.K - a.K; });
@@ -2859,7 +2899,8 @@ try {
         SEAS.confirm = false;
         var docs = seasonDocs(cur); if (!docs.length) { msg.textContent = 'In questa stagione non ci sono serate.'; renderStag(); return; }
         var endD = docs[docs.length - 1].date;
-        var keep = L2.filter(function (x) { return x.n <= cur.n; }).map(function (x) { return { start: x.start, end: x === cur ? endD : (x.end || x.endC), name: x.label }; });
+        /* le stagioni precedenti restano com'erano (8 lunedì o chiusa a mano): prima diventavano tutte "chiuse a mano" */
+        var keep = L2.filter(function (x) { return x.n <= cur.n; }).map(function (x) { return { start: x.start, end: x === cur ? endD : (x.end || null), name: x.label }; });
         keep.push({ start: isoAdd(endD, 1), end: null, name: 'Stagione ' + (cur.n + 1) });
         await saveSeasons(keep);
         SEAS.sel = null; msg.textContent = cur.label + ' chiusa. Ora aggiorna le squadre nella pagina Fazioni.'; renderAll2();
@@ -2883,14 +2924,14 @@ try {
     docs.forEach(function (d, i) {
       var wgt = Math.pow(PL.DEC, n - 1 - i);
       (d.players || []).forEach(function (p) {
-        var a = P[p.k] || (P[p.k] = { k: p.k, n: p.n, ev: 0, ws: 0, s: 0, wsT: 0, sT: 0, wsU: 0, sU: 0, m: 0, K: 0, D: 0, A: 0, H: 0, pv: 0, pt: 0 });
+        var a = P[canon(p.k)] || (P[canon(p.k)] = { k: canon(p.k), n: p.n, ev: 0, ws: 0, s: 0, wsT: 0, sT: 0, wsU: 0, sU: 0, m: 0, K: 0, D: 0, A: 0, H: 0, pv: 0, pt: 0 });
         a.n = p.n; a.ev++;
         if (p.m) {
           a.wsT += wgt * p.m; a.sT += wgt * (p.K - p.D);
           if (p.Kh != null) { a.wsU += wgt * p.m; a.sU += wgt * ((p.Kh || 0) - (p.Dh || 0)); }
         }
         a.m += p.m; a.K += p.K; a.D += p.D; a.A += p.A; a.H += p.H;
-        var e = d.pres && d.pres.p[p.k]; if (e) { a.pt++; if (e.c === 'v') a.pv++; }
+        var e = d.pres && d.pres.p[p.k]; if (e) { a.pt++; if (presC(e) === 'v') a.pv++; }
       });
     });
     var list = Object.keys(P).map(function (k) { var a = P[k]; a.forzaT = a.wsT ? a.sT / a.wsT : null; a.forzaU = a.wsU ? a.sU / a.wsU : null; a.forza = mode === 'umani' ? a.forzaU : a.forzaT; a.pres = n ? a.ev / n : 0; a.punt = a.pt ? a.pv / a.pt : 0.75; var m = Math.max(a.m, 1); a.agg = (a.K + a.D) / m; a.hs = a.H / Math.max(a.K, 1); a.sup = a.A / m; return a; });
@@ -2900,7 +2941,8 @@ try {
     list.forEach(function (a) { var c = { 'Assaltatore': a.z_agg, 'Preciso': a.z_hs, 'Supporto': a.z_sup }; a.stile = a.ev < 2 ? 'pochi dati' : Object.keys(c).sort(function (x, y) { return c[y] - c[x]; })[0]; });
     var fs = act.map(function (a) { return a.forza; }).filter(function (x) { return x != null; });
     var mn = Math.min.apply(null, fs), mx = Math.max.apply(null, fs), avg = fs.length ? fs.reduce(function (x, y) { return x + y; }, 0) / fs.length : 0;
-    var by = {}; list.forEach(function (a) { a.voto = a.forza == null || mx === mn ? null : Math.round(100 * (a.forza - mn) / (mx - mn)); by[a.k] = a; });
+    /* con meno di 2 valori di forza (es. una sola serata dal 22/06) min/max sono ±Infinity: niente voto invece di NaN */
+    var by = {}; list.forEach(function (a) { a.voto = a.forza == null || fs.length < 2 || mx === mn ? null : Math.round(100 * (a.forza - mn) / (mx - mn)); by[a.k] = a; });
     return { docs: docs, by: by, list: list, avg: avg, mode: mode, nH: nH, C: PLC[mode] };
   }
   function plotPlayers() {
@@ -2999,7 +3041,7 @@ try {
     function g(k, n) { return G[k] || (G[k] = { k: k, n: n, ev: 0, evw: 0, evd: 0, m: 0, mw: 0, K: 0, D: 0, A: 0, H: 0, Kh: 0, Dh: 0, mh: 0, dm: 0, sec: 0, camp: 0, nades: 0, mol: 0, wb: 0, dom: 0, rev: 0, best: 0, tk: 0, w: {}, v: {}, x: {} }); }
     M.docs.forEach(function (d) {
       (d.players || []).forEach(function (p) {
-        var a = g(p.k, p.n); a.n = p.n; a.ev++; a.m += p.m || 0; a.mw += p.mw || 0; a.K += p.K || 0; a.D += p.D || 0; a.A += p.A || 0; a.H += p.H || 0;
+        var a = g(canon(p.k), p.n); a.n = p.n; a.ev++; a.m += p.m || 0; a.mw += p.mw || 0; a.K += p.K || 0; a.D += p.D || 0; a.A += p.A || 0; a.H += p.H || 0;
         if (p.ev != null) { a.evd++; if (p.ev) a.evw++; }
         if (p.Kh != null) { a.Kh += p.Kh; a.Dh += p.Dh || 0; a.mh += p.m || 0; }
       });
@@ -3008,13 +3050,13 @@ try {
       det.maps.forEach(function (mp) {
         var dur = (function () { var x = secOf(mp.startTime), y = secOf(mp.endTime); if (x == null || y == null) return 0; if (y < x) y += 86400; return y - x; })();
         mp.players.forEach(function (o) {
-          if (o.b || !G[o.k]) return;
-          var a = G[o.k], sec = (o.sc || 0) + (o.st || 0) || dur;
+          if (o.b || !G[canon(o.k)]) return;
+          var a = G[canon(o.k)], sec = (o.sc || 0) + (o.st || 0) || dur;
           a.dm++; a.sec += sec; a.camp += o.campers || 0; a.nades += o.nades || 0; a.mol += o.molotovs || 0; a.wb += o.wb || 0; a.dom += o.dom || 0; a.rev += o.rev || 0; a.tk += o.tk || 0;
           if ((o.best || 0) > a.best) a.best = o.best;
           (o.w || []).forEach(function (x) { a.w[x[0]] = (a.w[x[0]] || 0) + x[1]; });
-          (o.v || []).forEach(function (x) { if (String(x[0]).indexOf('BOT:') !== 0) a.v[x[0]] = (a.v[x[0]] || 0) + x[1]; });
-          (o.x || []).forEach(function (x) { if (String(x[0]).indexOf('BOT:') !== 0 && x[0] !== o.k) a.x[x[0]] = (a.x[x[0]] || 0) + x[1]; });
+          (o.v || []).forEach(function (x) { if (String(x[0]).indexOf('BOT:') !== 0) a.v[canon(x[0])] = (a.v[canon(x[0])] || 0) + x[1]; });
+          (o.x || []).forEach(function (x) { if (String(x[0]).indexOf('BOT:') !== 0 && canon(x[0]) !== canon(o.k)) a.x[canon(x[0])] = (a.x[canon(x[0])] || 0) + x[1]; });
         });
       });
     });
@@ -3185,7 +3227,7 @@ try {
     { id: 'ts', t: 'Serate vinte di fila', u: 'serate' },
     { id: 'pv', t: 'Presenze in verde di fila', u: 'lunedì' }
   ];
-  function recColor(d, c) { var ov = d.presOv && d.presOv[c.k], e = d.pres && d.pres.p[c.k]; if (ov) return ov; if (e && (c.played || e.c !== 'r')) return e.c; return c.played ? (d.pres ? 'v' : '?') : 'r'; }
+  function recColor(d, c) { var ov = d.presOv && d.presOv[c.k], e = d.pres && d.pres.p[c.k]; if (ov) return ov; if (e && (c.played || presC(e) !== 'r')) return presC(e); return c.played ? (d.pres ? 'v' : '?') : 'r'; }
   /* docs in ordine di data; det = {id: dettaglio}; restituisce per ogni record l'elenco delle imprese */
   function recEntries(docs, det) {
     var E = {}; REC_DEF.forEach(function (r) { E[r.id] = []; });
@@ -3529,7 +3571,19 @@ try {
     A.diag = '';
     if (window.LBG_FB) {
       try { var fb = await Promise.race([window.LBG_FB.ready, new Promise(function (ok, no) { setTimeout(function () { no({ message: 'nessuna risposta (rete assente?)' }); }, 8000); })]); db = fb.db; user = fb.user; }
-      catch (e) { db = null; A.diag = 'database online non raggiungibile: ' + ((e && (e.code || e.message)) || 'errore'); }
+      catch (e) {
+        db = null; A.diag = 'database online non raggiungibile: ' + ((e && (e.code || e.message)) || 'errore');
+        /* rete lenta: se Firebase risponde dopo gli 8 secondi si lascia l'archivio locale e si passa a quello condiviso */
+        if (!A.lateFb) {
+          A.lateFb = true;
+          window.LBG_FB.ready.then(function () {
+            if (A.mode === 'online') return;
+            (A.unsub || []).forEach(function (f) { try { f(); } catch (er) {} });
+            A.unsub = []; A.subscribed = false; A.ok = false; A.ready = false; A.err = null; A.docs = []; A.msg = ''; PL.det = null; /* dettagli letti dall'archivio locale */
+            initArchive();
+          }, function () {});
+        }
+      }
     }
     else if (!(window.claude && window.claude.use)) A.diag = 'la pagina non è collegata al visualizzatore (runtime assente)';
     else {
@@ -3559,12 +3613,14 @@ try {
       if (!A.ready) { A.msg = 'L’archivio non risponde ancora. Riprovo in automatico.'; renderSave(); }
     }, 10000);
     renderArchive(); renderSave();
-    db.collection('battaglie').orderBy('ts', 'desc').limit(500).onSnapshot(function (snap) {
+    A.unsub = [];
+    A.unsub.push(db.collection('battaglie').orderBy('ts', 'desc').limit(500).onSnapshot(function (snap) {
       clearTimeout(timer);
       A.ready = true; A.err = null;
       if (A.msg === 'L’archivio non risponde ancora. Riprovo in automatico.') A.msg = '';
       A.docs = snap.docs.map(function (d) { return d.data(); });
       renderArchive(); renderSave();
+      if (A.pendingOpen) { var po = A.pendingOpen; A.pendingOpen = null; if (inArchive(po) && S.view === 'archivio' && !S.parsed) openBattle(po); }
       if (S.view === 'fazioni') renderFaz();
       if (S.view === 'presenze') renderPres();
       if (S.view === 'stagione') renderStag();
@@ -3574,17 +3630,17 @@ try {
       clearTimeout(timer);
       A.ready = true; A.err = (err && err.code) || 'err';
       renderArchive(); renderSave();
-    });
+    }));
     try {
       db.doc('impostazioni/stagioni').get().then(function (s) { if (s.exists) SEAS.cfg = s.data(); renderAll2(); }, function () {});
       db.doc('impostazioni/fazioni').get().then(function (s) { if (s.exists) { F.saved = s.data(); F.init = false; } if (S.view === 'fazioni') renderFaz(); }, function () {});
     } catch (e) {}
     try {
-      db.collection('volti').limit(300).onSnapshot(function (snap) {
+      A.unsub.push(db.collection('volti').limit(300).onSnapshot(function (snap) {
         var m = {};
         snap.docs.forEach(function (d) { var x = d.data(); if (x && x.k && typeof x.img === 'string' && x.img.indexOf('data:image/') === 0) m[x.k] = x.img; });
         FACES = m; facesChanged();
-      }, function () {});
+      }, function () {}));
     } catch (e) {}
   }
 
@@ -3627,7 +3683,11 @@ try {
   })();
   try { var cw = localStorage.getItem('lbg-cut'); if (cw !== null && $('#cutword')) $('#cutword').value = cw; } catch (e) {}
   var hv = (location.hash || '').slice(1);
-  if (hv === 'serata') openDemo(); else setView(hv || 'archivio');
+  if (hv === 'serata') {
+    var lo = null; try { lo = sessionStorage.getItem('lbg-open'); } catch (e) {}
+    if (lo === 'demo') openDemo();
+    else { A.pendingOpen = lo; setView('archivio'); } /* la battaglia si riapre quando l'archivio è pronto */
+  } else setView(hv || 'archivio');
   initArchive();
 })();
 </script>
