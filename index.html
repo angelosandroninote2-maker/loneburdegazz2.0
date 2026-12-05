@@ -285,9 +285,11 @@ html { -webkit-tap-highlight-color: transparent; }
 
 /* ---------- correzioni debug ---------- */
 body:not(.v-archivio):not(.v-serata) #msg { display: none !important; }
+html body #msg.glob:not(:empty) { display: block !important; } /* accesso e installazione: si vedono su tutte le pagine */
 @media (max-width: 759px) {
   [data-fzmove] { min-height: 36px; padding: 6px 10px !important; }
   select, #rsel, #ssel { min-height: 40px; font-size: 16px; }
+  body .fzctl input { min-height: 40px; font-size: 16px; } /* sotto i 16 px Chrome ingrandisce la pagina quando si tocca il campo */
   #sqname0, #sqname1 { min-height: 40px; font-size: 16px; }
   td.who button[data-open] { min-height: 36px; padding: 6px 0; }
   .chip { min-height: 34px; padding: 6px 11px; }
@@ -295,6 +297,9 @@ body:not(.v-archivio):not(.v-serata) #msg { display: none !important; }
   .ptch button.ptn.x { min-height: 36px; padding: 6px 8px; }
   .kbar i { max-width: 34px; }
   .ptmain { -webkit-overflow-scrolling: touch; }
+  table.ptab tr.ptot td.dt { white-space: normal; min-width: 96px; } /* Presenze: la scritta dei totali allargava la colonna Data */
+  body dialog.pst { max-height: calc(100dvh - 48px); } body dialog.cer { max-height: calc(100dvh - 32px); } /* altezza visibile vera, con la barra di Chrome */
+  .drop .sheethd button { min-height: 44px; padding: 6px 10px; }
 }
 /* ---------- PLOTONE ---------- */
 .tabs button img.ic { width: 30px; height: 30px; border-radius: 50%; }
@@ -369,6 +374,11 @@ button.ptn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
   .tabs button .nl { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
   .tabs button[aria-current="page"] { background: var(--bg); box-shadow: inset 3px 0 0 #f0a830; }
   .tabs .nalt, .navmore { display: none !important; }
+}
+/* telefono in orizzontale: il menu laterale è più alto dello schermo, si deve poter scorrere */
+@media (min-width: 760px) and (pointer: coarse) {
+  .tabs { overflow-y: auto; overscroll-behavior: contain; }
+  body input[type=text], body input[type=date], body select, body .drop .cutl input, body .vteams .tm input.nm { font-size: 16px; }
 }
 @media (max-width: 759px) {
   body { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
@@ -1046,7 +1056,7 @@ try {
   if (btn) btn.addEventListener('click', function () {
     if (auth.currentUser) signOut(auth);
     else signInWithPopup(auth, new GoogleAuthProvider()).catch(function () {
-      var m = document.getElementById('msg'); if (m) m.textContent = 'Accesso non riuscito. Riprova.';
+      if (window.lbgNote) window.lbgNote('Accesso non riuscito. Riprova.'); else { var m = document.getElementById('msg'); if (m) m.textContent = 'Accesso non riuscito. Riprova.'; }
     });
   });
   onAuthStateChanged(auth, function (u) { paint(); if (window.__lbgAuth) window.__lbgAuth(!!u); });
@@ -2025,9 +2035,13 @@ try {
   function dmy(iso) { var p = String(iso).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
   function canSave() { return A.ok && A.canWrite !== false && S.source !== 'demo'; }
 
+  /* messaggio valido su ogni pagina (accesso, installazione) */
+  window.lbgNote = function (t) { var m = $('#msg'); if (!m) return; m.textContent = t; m.classList.toggle('glob', !!t); };
   function setView(v) {
     document.body.classList.toggle('indetail', v === 'serata');
     if (['serata', 'archivio', 'classifica', 'fazioni', 'presenze', 'stagione', 'record', 'plotone'].indexOf(v) < 0) v = 'archivio';
+    if (S.view !== v) { try { window.scrollTo(0, 0); } catch (e) {} } /* la pagina nuova parte dall'inizio */
+    var gm = $('#msg'); if (gm && S.view && S.view !== v && gm.classList.contains('glob')) { gm.classList.remove('glob'); gm.textContent = ''; }
     S.view = v;
     ['serata', 'archivio', 'classifica', 'fazioni', 'presenze', 'stagione', 'record', 'plotone'].forEach(function (x) { document.body.classList.toggle('v-' + x, x === v); });
     document.body.classList.remove('sheet'); try { $('#sheetbg').hidden = true; } catch (e) {}
@@ -2041,14 +2055,18 @@ try {
     if (v === 'stagione') { try { SEAS.confirm = false; renderStag(); } catch (e) {} }
     if (v === 'record') { try { renderRec(); } catch (e) {} }
     if (v === 'plotone') { try { renderPlotone(); } catch (e) {} }
-    if (location.hash !== '#' + v) { try { location.hash = v; } catch (e) {} }
+    if (location.hash !== '#' + v) { try { if (history.state && history.state.lbgOv) history.replaceState(null, '', '#' + v); else location.hash = v; } catch (e) {} }
+    else ovPop();
   }
+  /* telefono: con pannello "Carica log" o menu "Altro" aperti il tasto indietro li chiude, senza cambiare pagina né uscire dall'app */
+  function ovPush() { if (window.matchMedia && matchMedia('(max-width: 759px)').matches && !(history.state && history.state.lbgOv)) { try { history.pushState({ lbgOv: 1 }, ''); } catch (e) {} } }
+  function ovPop() { if (history.state && history.state.lbgOv) { try { history.back(); } catch (e) {} } }
   document.addEventListener('click', function (e) {
     var na = $('#navalt'), nm = $('#navmore'); if (!na) return;
-    if (e.target.closest('#navalt')) { nm.hidden = !nm.hidden; na.setAttribute('aria-expanded', nm.hidden ? 'false' : 'true'); return; }
-    if (!nm.hidden && !e.target.closest('#navmore')) { nm.hidden = true; na.setAttribute('aria-expanded', 'false'); }
+    if (e.target.closest('#navalt')) { nm.hidden = !nm.hidden; na.setAttribute('aria-expanded', nm.hidden ? 'false' : 'true'); if (nm.hidden) ovPop(); else ovPush(); return; }
+    if (!nm.hidden && !e.target.closest('#navmore')) { nm.hidden = true; na.setAttribute('aria-expanded', 'false'); ovPop(); }
   });
-  document.addEventListener('keydown', function (e) { var nm = $('#navmore'); if (e.key === 'Escape' && nm && !nm.hidden) { nm.hidden = true; $('#navalt').setAttribute('aria-expanded', 'false'); $('#navalt').focus(); } });
+  document.addEventListener('keydown', function (e) { var nm = $('#navmore'); if (e.key === 'Escape' && nm && !nm.hidden) { nm.hidden = true; $('#navalt').setAttribute('aria-expanded', 'false'); $('#navalt').focus(); ovPop(); } });
 
   /* ---------- PLOTONE: albero degli ingressi 2003-2023 ---------- */
   var PT_NK = { 'Raijin': 'r41j1n', 'Ciand': 'MarottaLeague', 'Fucker': 'Tickett-one', 'Parè': 'REDLupare', 'Macellaio': 'JackBeauregard', 'Riddick': 'LW_Riddick', 'Patriot': 'LW_THE PATRIOT', 'Innominato': 'innominato94', 'Carnefice': '[LW]ilcarnefice', 'Pio IX': 'PioIX', 'Senzameno': 'senzameno', 'Krupp': 'Krupp', 'Indygesto': 'Indygesto', 'KillBill': 'KILLBILL' };
@@ -2166,11 +2184,18 @@ try {
   (function () {
     var mq = window.matchMedia ? matchMedia('(max-width: 759px)') : null, fab = $('#fab'), bg = $('#sheetbg'), drop = $('#drop'), msg = $('#msg');
     function sheet(on) { document.body.classList.toggle('sheet', on); bg.hidden = !on; fab.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { var l = drop.querySelector('label.btn'); if (l) l.focus(); } }
-    fab.addEventListener('click', function () { sheet(true); });
-    bg.addEventListener('click', function () { sheet(false); });
-    $('#sheetx').addEventListener('click', function () { sheet(false); });
-    $('#file').addEventListener('change', function () { sheet(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('sheet')) sheet(false); });
+    fab.addEventListener('click', function () { sheet(true); ovPush(); });
+    bg.addEventListener('click', function () { sheet(false); ovPop(); });
+    $('#sheetx').addEventListener('click', function () { sheet(false); ovPop(); });
+    $('#file').addEventListener('change', function () { sheet(false); }); /* la voce resta: la sostituisce la serata che si apre */
+    /* telefono e tablet: niente filtro sul tipo, altrimenti Android può mostrare grigi i file .log; i file senza righe di log vengono scartati lo stesso */
+    if (window.matchMedia && matchMedia('(pointer: coarse) and (hover: none)').matches) $('#file').removeAttribute('accept');
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('sheet')) { sheet(false); ovPop(); } });
+    window.addEventListener('popstate', function () {
+      if (history.state && history.state.lbgOv) return;
+      if (document.body.classList.contains('sheet')) sheet(false);
+      var nm = $('#navmore'), na = $('#navalt'); if (nm && !nm.hidden) { nm.hidden = true; na.setAttribute('aria-expanded', 'false'); }
+    });
     /* il messaggio di stato resta visibile anche col pannello chiuso */
     var home = msg.parentNode, after = msg.nextSibling, top = document.querySelector('header.top');
     function place() {
@@ -2771,8 +2796,7 @@ try {
     }
     else if (a === 'share') {
       var bl2 = await fzBlob(); if (!bl2) return;
-      var file = new File([bl2], 'fazioni-' + F.date + '.png', { type: 'image/png' });
-      try { await navigator.share({ files: [file], title: 'Fazioni ' + dmy(F.date) }); } catch (er) {}
+      await pngOut(bl2, 'fazioni-' + F.date + '.png', 'Fazioni ' + dmy(F.date), true); /* se la condivisione non riesce, scarica */
     }
   });
   $('#fzdate').addEventListener('change', function (e) { if (e.target.value) { F.date = e.target.value; F.dateTouched = true; drawFaz(); } });
@@ -3841,11 +3865,13 @@ try {
   }
   /* PNG: scarica oppure condividi (Web Share API) */
   async function pngOut(bl, fname, title, share) {
-    if (!share) {
-      var url = URL.createObjectURL(bl), an = document.createElement('a');
-      an.href = url; an.download = fname; document.body.appendChild(an); an.click();
-      setTimeout(function () { URL.revokeObjectURL(url); an.remove(); }, 1500);
-    } else { try { await navigator.share({ files: [new File([bl], fname, { type: 'image/png' })], title: title }); } catch (er) {} }
+    if (share) {
+      try { await navigator.share({ files: [new File([bl], fname, { type: 'image/png' })], title: title }); return; }
+      catch (er) { if (er && er.name === 'AbortError') return; } /* annullata da chi condivide: niente; altri errori: si scarica l'immagine */
+    }
+    var url = URL.createObjectURL(bl), an = document.createElement('a');
+    an.href = url; an.download = fname; document.body.appendChild(an); an.click();
+    setTimeout(function () { URL.revokeObjectURL(url); an.remove(); }, 1500);
   }
   function canShareFiles() { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'])], 'x.png', { type: 'image/png' })] })); } catch (e) { return false; } }
   function pagBlob() { return new Promise(function (ok) { $('#pagcanvas').toBlob(function (b) { ok(b); }, 'image/png'); }); }
@@ -4039,7 +4065,7 @@ try {
     if (!btn || standalone || !document.querySelector('link[rel=manifest]')) return;
     btn.hidden = false;
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; });
-    window.addEventListener('appinstalled', function () { btn.hidden = true; ev = null; $('#msg').textContent = 'App installata.'; });
+    window.addEventListener('appinstalled', function () { btn.hidden = true; ev = null; window.lbgNote('App installata.'); });
     btn.addEventListener('click', function () {
       var msg = $('#msg');
       if (ev) {
@@ -4048,9 +4074,9 @@ try {
         return;
       }
       var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      msg.textContent = ios
+      window.lbgNote(ios
         ? 'Su iPhone: tocca Condividi, poi “Aggiungi a Home”.'
-        : 'Apri il menu del browser (⋮) e scegli “Installa app” oppure “Aggiungi a schermata Home”. In Edge e Chrome per computer compare anche l’icona di installazione nella barra dell’indirizzo.';
+        : 'Apri il menu del browser (⋮) e scegli “Installa app” oppure “Aggiungi a schermata Home”. In Edge e Chrome per computer compare anche l’icona di installazione nella barra dell’indirizzo.');
     });
   })();
   try { var cw = localStorage.getItem('lbg-cut'); if (cw !== null && $('#cutword')) $('#cutword').value = cw; } catch (e) {}
