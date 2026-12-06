@@ -1175,7 +1175,7 @@ try {
           key: w.key, name: w.name, bot: w.bot, team: null,
           kills: 0, deaths: 0, assists: 0, flashAssists: 0, hs: 0, wb: 0, dom: 0, rev: 0,
           suicides: 0, tk: 0, chicken: 0, molotovs: 0, nades: 0, campers: 0,
-          kh: 0, dh: 0, streak: 0, best: 0, weapons: {}, victims: {}, killers: {}, ws: {}
+          kh: 0, dh: 0, ah: 0, hh: 0, streak: 0, best: 0, weapons: {}, victims: {}, killers: {}, ws: {}
         };
       }
       p.name = w.name;
@@ -1312,13 +1312,14 @@ try {
         inc(pa.weapons, m[9]);
         inc(pa.victims, v.key);
         var fl = (m[10] || '').split(' ');
-        if (fl.indexOf('headshot') >= 0) pa.hs++;
+        if (fl.indexOf('headshot') >= 0) { pa.hs++; if (!v.bot) pa.hh++; }   /* hh: headshot su un umano */
         if (fl.indexOf('penetrated') >= 0) pa.wb++;
         if (fl.indexOf('domination') >= 0) pa.dom++;
         if (fl.indexOf('revenge') >= 0) pa.rev++;
       } else if ((m = RE_ASSIST.exec(body))) {
         a = who(m, 1); if (!a) continue; seen(a);
         pa = rec(cur, a); pa.assists++;
+        v = who(m, 6); if (v && !v.bot) pa.ah++;   /* assist su un umano */
         if (m[5]) pa.flashAssists++;
       } else if ((m = RE_SUICIDE.exec(body))) {
         a = who(m, 1); if (!a) continue; seen(a);
@@ -1364,7 +1365,7 @@ try {
 
   /* ---------- Fase 2: squadre, vincitori, classifiche ---------- */
   var SUM = ['kills', 'deaths', 'assists', 'flashAssists', 'hs', 'wb', 'dom', 'rev', 'suicides', 'tk',
-    'chicken', 'molotovs', 'nades', 'campers', 'kh', 'dh'];
+    'chicken', 'molotovs', 'nades', 'campers', 'kh', 'dh', 'ah', 'hh'];
 
   function analyze(parsed, opts) {
     opts = opts || {};
@@ -1576,6 +1577,8 @@ try {
     var ov = Object.keys(overrides || {}).map(function (k) { return [k, overrides[k]]; });
     var detail = { v: 1, id: id, date: parsed.date, firstTime: parsed.firstTime, lastTime: parsed.lastTime,
       names: names.slice(0, 3), ov: ov, maps: maps };
+    /* hx: assist e headshot su umani presenti (serate salvate prima non li hanno: restano assenti, non 0) */
+    if (!parsed.noHx) detail.hx = 1;
     var d = parsed.date.split('-'), t = String(parsed.firstTime).split(':');
     var e = r.evening;
     var summary = {
@@ -1592,6 +1595,7 @@ try {
           A: p.assists, H: p.hs, Kh: p.kh, Dh: p.dh, ev: e.winner == null || p.squad == null ? null : (p.squad === e.winner ? 1 : 0) };
         /* precisione (solo se il log ha le righe weaponstats): colpi sparati, a segno, danni */
         if (p.wsOn) { o.Sh = p.shots; o.Hi = p.hits; o.Dm = p.dmg; }
+        if (!parsed.noHx) { o.Ah = p.ah; o.Hh = p.hh; }
         return o;
       })
     };
@@ -1621,7 +1625,7 @@ try {
     });
     var overrides = {};
     (detail.ov || []).forEach(function (x) { overrides[x[0]] = x[1]; });
-    return { parsed: { date: detail.date, firstTime: detail.firstTime, lastTime: detail.lastTime, lines: 0, parts: 0, maps: maps },
+    return { parsed: { date: detail.date, firstTime: detail.firstTime, lastTime: detail.lastTime, lines: 0, parts: 0, maps: maps, noHx: !detail.hx },
       names: detail.names || ['Squadra A', 'Squadra B'], overrides: overrides };
   }
 
@@ -2641,7 +2645,7 @@ try {
             var nd = JSON.parse(JSON.stringify(ds[z])), ch = 0;
             (nd.players || []).forEach(function (p) {
               var v = it.p[p.k] || (it.n && it.n[String(p.n || '').toLowerCase()]);
-              if (v && Array.isArray(v) && v.length === 2) { p.Kh = +v[0] || 0; p.Dh = +v[1] || 0; ch++; }
+              if (v && Array.isArray(v) && (v.length === 2 || v.length === 4)) { p.Kh = +v[0] || 0; p.Dh = +v[1] || 0; if (v.length === 4) { p.Ah = +v[2] || 0; p.Hh = +v[3] || 0; } ch++; }
             });
             if (ch) { await A.db.doc('battaglie/' + nd.id).set(nd); nu++; }
           }
@@ -3351,21 +3355,29 @@ try {
     docs.forEach(function (d, i) {
       var wgt = Math.pow(PL.DEC, n - 1 - i);
       (d.players || []).forEach(function (p) {
-        var a = P[canon(p.k)] || (P[canon(p.k)] = { k: canon(p.k), n: p.n, ev: 0, ws: 0, s: 0, wsT: 0, sT: 0, wsU: 0, sU: 0, m: 0, K: 0, D: 0, A: 0, H: 0, pv: 0, pt: 0 });
+        var a = P[canon(p.k)] || (P[canon(p.k)] = { k: canon(p.k), n: p.n, ev: 0, ws: 0, s: 0, wsT: 0, sT: 0, wsU: 0, sU: 0, m: 0, K: 0, D: 0, A: 0, H: 0, pv: 0, pt: 0, mh: 0, Kh: 0, Dh: 0, mx: 0, Ah: 0, Hh: 0, Kx: 0, Sh: 0, Hi: 0 });
         a.n = p.n; a.ev++;
         if (p.m) {
           a.wsT += wgt * p.m; a.sT += wgt * (p.K - p.D);
           if (p.Kh != null) { a.wsU += wgt * p.m; a.sU += wgt * ((p.Kh || 0) - (p.Dh || 0)); }
         }
         a.m += p.m; a.K += p.K; a.D += p.D; a.A += p.A; a.H += p.H;
+        if (p.Kh != null) { a.mh += p.m || 0; a.Kh += p.Kh || 0; a.Dh += p.Dh || 0; }
+        if (p.Ah != null) { a.mx += p.m || 0; a.Ah += p.Ah || 0; a.Hh += p.Hh || 0; a.Kx += p.Kh || 0; }
+        if (p.Sh) { a.Sh += p.Sh; a.Hi += p.Hi || 0; }
         var e = d.pres && d.pres.p[p.k]; if (e) { a.pt++; if (presC(e) === 'v') a.pv++; }
       });
     });
-    var list = Object.keys(P).map(function (k) { var a = P[k]; a.forzaT = a.wsT ? a.sT / a.wsT : null; a.forzaU = a.wsU ? a.sU / a.wsU : null; a.forza = mode === 'umani' ? a.forzaU : a.forzaT; a.pres = n ? a.ev / n : 0; a.punt = a.pt ? a.pv / a.pt : 0.75; var m = Math.max(a.m, 1); a.agg = (a.K + a.D) / m; a.hs = a.H / Math.max(a.K, 1); a.sup = a.A / m; return a; });
+    var list = Object.keys(P).map(function (k) { var a = P[k]; a.forzaT = a.wsT ? a.sT / a.wsT : null; a.forzaU = a.wsU ? a.sU / a.wsU : null; a.forza = mode === 'umani' ? a.forzaU : a.forzaT; a.pres = n ? a.ev / n : 0; a.punt = a.pt ? a.pv / a.pt : 0.75; var m = Math.max(a.m, 1); a.agg = (a.K + a.D) / m; a.hs = a.H / Math.max(a.K, 1); a.sup = a.A / m;
+      a.acc = a.Sh ? a.Hi / a.Sh : null;   /* precisione: colpi a segno / sparati (weaponstats non dice se il bersaglio era un bot) */
+      a.hsU = a.mx ? a.Hh / Math.max(a.Kx, 1) : null; a.supU = a.mx ? a.Ah / a.mx : null;
+      /* modo "solo contro umani": anche lo stile usa i valori contro umani, se ci sono */
+      if (mode === 'umani') { a.agg = a.mh ? (a.Kh + a.Dh) / a.mh : null; a.hs = a.hsU; a.sup = a.supU; }
+      return a; });
     var act = list.filter(function (a) { return a.ev >= 2; });
-    function z(f) { var v = act.map(function (a) { return a[f]; }), mu = v.reduce(function (x, y) { return x + y; }, 0) / (v.length || 1), sd = Math.sqrt(v.reduce(function (x, y) { return x + (y - mu) * (y - mu); }, 0) / (v.length || 1)) || 1; list.forEach(function (a) { a['z_' + f] = (a[f] - mu) / sd; }); }
+    function z(f) { var v = act.map(function (a) { return a[f]; }).filter(function (x) { return x != null; }), mu = v.reduce(function (x, y) { return x + y; }, 0) / (v.length || 1), sd = Math.sqrt(v.reduce(function (x, y) { return x + (y - mu) * (y - mu); }, 0) / (v.length || 1)) || 1; list.forEach(function (a) { a['z_' + f] = a[f] == null ? null : (a[f] - mu) / sd; }); }
     ['agg', 'hs', 'sup'].forEach(z);
-    list.forEach(function (a) { var c = { 'Assaltatore': a.z_agg, 'Preciso': a.z_hs, 'Supporto': a.z_sup }; a.stile = a.ev < 2 ? 'pochi dati' : Object.keys(c).sort(function (x, y) { return c[y] - c[x]; })[0]; });
+    list.forEach(function (a) { var c = { 'Assaltatore': a.z_agg, 'Preciso': a.z_hs, 'Supporto': a.z_sup }; var ck = Object.keys(c).filter(function (x) { return c[x] != null; }); a.stile = a.ev < 2 || !ck.length ? 'pochi dati' : ck.sort(function (x, y) { return c[y] - c[x]; })[0]; });
     var fs = act.map(function (a) { return a.forza; }).filter(function (x) { return x != null; });
     var mn = Math.min.apply(null, fs), mx = Math.max.apply(null, fs), avg = fs.length ? fs.reduce(function (x, y) { return x + y; }, 0) / fs.length : 0;
     /* con meno di 2 valori di forza (es. una sola serata dal 22/06) min/max sono ±Infinity: niente voto invece di NaN */
@@ -3465,12 +3477,13 @@ try {
   function secOf(t) { var a = String(t || '').split(':'); return a.length < 2 ? null : (+a[0]) * 3600 + (+a[1]) * 60 + (+a[2] || 0); }
   function plotAgg(M) {
     var G = {};
-    function g(k, n) { return G[k] || (G[k] = { k: k, n: n, ev: 0, evw: 0, evd: 0, m: 0, mw: 0, K: 0, D: 0, A: 0, H: 0, Kh: 0, Dh: 0, mh: 0, dm: 0, sec: 0, camp: 0, nades: 0, mol: 0, wb: 0, dom: 0, rev: 0, best: 0, tk: 0, w: {}, v: {}, x: {} }); }
+    function g(k, n) { return G[k] || (G[k] = { k: k, n: n, ev: 0, evw: 0, evd: 0, m: 0, mw: 0, K: 0, D: 0, A: 0, H: 0, Kh: 0, Dh: 0, mh: 0, Ah: 0, Hh: 0, Kx: 0, mx: 0, dm: 0, sec: 0, camp: 0, nades: 0, mol: 0, wb: 0, dom: 0, rev: 0, best: 0, tk: 0, w: {}, v: {}, x: {} }); }
     M.docs.forEach(function (d) {
       (d.players || []).forEach(function (p) {
         var a = g(canon(p.k), p.n); a.n = p.n; a.ev++; a.m += p.m || 0; a.mw += p.mw || 0; a.K += p.K || 0; a.D += p.D || 0; a.A += p.A || 0; a.H += p.H || 0;
         if (p.ev != null) { a.evd++; if (p.ev) a.evw++; }
         if (p.Kh != null) { a.Kh += p.Kh; a.Dh += p.Dh || 0; a.mh += p.m || 0; }
+        if (p.Ah != null) { a.Ah += p.Ah; a.Hh += p.Hh || 0; a.Kx += p.Kh || 0; a.mx += p.m || 0; }
       });
       var det = PL.det && PL.det[d.id];
       if (!det) return;
@@ -3515,7 +3528,7 @@ try {
     body.innerHTML = '<div class="ph">' + avHtml(k, a.n, 'sqn', { big: true }) + '<div><h3 id="psttitle">' + esc(a.n) + '</h3><span class="meta">' + plural(a.ev, 'serata', 'serate') + ' · ' + plural(a.m, 'mappa', 'mappe') + ' dal ' + dmy(RULES_SINCE) + (ab && ab.voto != null ? ' · forza ' + ab.voto + ' · ' + esc(ab.stile) : '') + '</span></div><button type="button" class="btn ghost sm x" data-pstx>Chiudi</button></div>' +
       '<div class="pb">' +
       '<section><h4>Media per mappa</h4><div class="sg">' + box(f1(a.K / m), 'kill') + box(f1(a.D / m), 'morti') + box(f1(a.A / m), 'assist') + box(f1(a.K / Math.max(a.D, 1)), 'kill per morte') + '</div></section>' +
-      '<section><h4>Solo contro umani (per mappa)</h4>' + (a.mh ? '<div class="sg">' + box(f1(a.Kh / a.mh), 'kill su umani') + box(f1(a.Dh / a.mh), 'morti da umani') + box(f1(a.Kh / Math.max(a.Dh, 1)), 'kill per morte') + box(pc(a.Kh / Math.max(a.K, 1)), 'delle kill su umani') + '</div>' : '<p class="note">Dati non ancora presenti: importa il file di aggiornamento dalla pagina Archivio.</p>') + '</section>' +
+      '<section><h4>Solo contro umani (per mappa)</h4>' + (a.mh ? '<div class="sg">' + box(f1(a.Kh / a.mh), 'kill su umani') + box(f1(a.Dh / a.mh), 'morti da umani') + box(f1(a.Kh / Math.max(a.Dh, 1)), 'kill per morte') + box(pc(a.Kh / Math.max(a.K, 1)), 'delle kill su umani') + (a.mx ? box(f1(a.Ah / a.mx), 'assist su umani') + box(pc(a.Hh / Math.max(a.Kx, 1)), 'headshot su umani') : '') + '</div>' : '<p class="note">Dati non ancora presenti: importa il file di aggiornamento dalla pagina Archivio.</p>') + '</section>' +
       '<section><h4>Mira</h4><div class="sg">' + box(pc(a.H / Math.max(a.K, 1)), 'headshot') + (a.dm ? box(f1(a.wb / dm), 'kill attraverso i muri per mappa') : '') + (a.best ? box(a.best, 'serie record senza morire') : '') + '</div></section>' +
       '<section><h4>Quanto è statico</h4>' + stat + '</section>' +
       '<section><h4>Squadra</h4><div class="sg">' + box(pc(a.mw / m), 'mappe vinte') + (a.evd ? box(a.evw + ' su ' + a.evd, 'serate vinte') : '') + (a.dm ? box(f1(a.nades / dm), 'granate lanciate per mappa') : '') + '</div></section>' +
@@ -3587,6 +3600,7 @@ try {
     if (e.target && e.target.id === 'pstdlg') { try { e.target.close(); } catch (er) {} }
   });
   function fx(v) { return v == null ? '–' : (v > 0 ? '+' : '') + v.toFixed(1); }
+  function pcx(v) { return v == null ? '–' : Math.round(v * 100) + '%'; }
   function renderPlot() {
     var M = plotModel();
     $('#plotnote').innerHTML = 'Il Plotonometro usa le battaglie in archivio dal <b>' + dmy(RULES_SINCE) + '</b> (divieto di AWP, SCAR-20 e G3SG1): ora sono <b>' + M.docs.length + '</b>. Ogni serata che salvi entra nel calcolo. Conta soprattutto avere lo stesso numero di giocatori: un giocatore in più vale molto più della bravura.' +
@@ -3603,9 +3617,9 @@ try {
     else if (R.err) box.innerHTML = '<p class="note">' + esc(R.err) + '</p>';
     else box.innerHTML = '<div class="plres">' + (R.cur ? plotCard(R.M, R.cur, 'Squadre attuali', -1) : '') + R.top.map(function (s, i) { return plotCard(R.M, s, 'Proposta ' + (i + 1), i); }).join('') + '</div><p class="note" style="margin-top:8px">Combinazioni provate: ' + R.n + '. La percentuale tiene conto di quanto spesso ognuno è presente.</p>';
     var rows = M.list.slice().sort(function (a, b) { return (b.forza == null ? -999 : b.forza) - (a.forza == null ? -999 : a.forza); });
-    $('#plotvoti').innerHTML = rows.length ? '<table class="stab"><thead><tr><th class="l">Giocatore</th><th>Serate</th><th>Forza</th><th>Kill–morti per mappa</th><th>Solo contro umani</th><th>Presenze</th><th>Puntuale</th><th>HS %</th><th class="l">Stile</th></tr></thead><tbody>' +
-      rows.map(function (a) { return '<tr><td class="l"><button type="button" class="pnbtn" data-plst="' + esc(a.k) + '" title="Statistiche medie di ' + esc(a.n) + '">' + avHtml(a.k, a.n, 'sqn') + '<span class="pnn">' + esc(a.n) + '</span></button></td><td>' + a.ev + '</td><td><b>' + (a.voto == null ? '–' : a.voto) + '</b></td><td' + (PL.mode === 'tutti' ? ' style="font-weight:700"' : '') + '>' + fx(a.forzaT) + '</td><td' + (PL.mode === 'umani' ? ' style="font-weight:700"' : '') + '>' + fx(a.forzaU) + '</td><td>' + Math.round(a.pres * 100) + '%</td><td>' + Math.round(a.punt * 100) + '%</td><td>' + Math.round(a.hs * 100) + '%</td><td class="l">' + a.stile + '</td></tr>'; }).join('') + '</tbody></table>' +
-      '<p class="note" style="margin-top:8px">Forza: 0 = il più basso del gruppo, 100 = il più alto, calcolata ' + modeName(PL.mode) + ', con più peso alle serate recenti. Con meno di 2 serate il voto è provvisorio. In grassetto la colonna usata. Clicca un nome per le sue statistiche medie.</p>' : '<div class="empty">Nessuna battaglia dal ' + dmy(RULES_SINCE) + ' in archivio.</div>';
+    $('#plotvoti').innerHTML = rows.length ? '<table class="stab"><thead><tr><th class="l">Giocatore</th><th>Serate</th><th>Forza</th><th>Kill–morti per mappa</th><th>Solo contro umani</th><th>Presenze</th><th>Puntuale</th><th>' + (PL.mode === 'umani' ? 'HS % su umani' : 'HS %') + '</th><th>' + (PL.mode === 'umani' ? 'Assist su umani' : 'Assist') + '/mappa</th><th>Precisione</th><th class="l">Stile</th></tr></thead><tbody>' +
+      rows.map(function (a) { return '<tr><td class="l"><button type="button" class="pnbtn" data-plst="' + esc(a.k) + '" title="Statistiche medie di ' + esc(a.n) + '">' + avHtml(a.k, a.n, 'sqn') + '<span class="pnn">' + esc(a.n) + '</span></button></td><td>' + a.ev + '</td><td><b>' + (a.voto == null ? '–' : a.voto) + '</b></td><td' + (PL.mode === 'tutti' ? ' style="font-weight:700"' : '') + '>' + fx(a.forzaT) + '</td><td' + (PL.mode === 'umani' ? ' style="font-weight:700"' : '') + '>' + fx(a.forzaU) + '</td><td>' + Math.round(a.pres * 100) + '%</td><td>' + Math.round(a.punt * 100) + '%</td><td>' + pcx(a.hs) + '</td><td>' + (a.sup == null ? '–' : a.sup.toFixed(1)) + '</td><td>' + pcx(a.acc) + '</td><td class="l">' + a.stile + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<p class="note" style="margin-top:8px">Forza: 0 = il più basso del gruppo, 100 = il più alto, calcolata ' + modeName(PL.mode) + ', con più peso alle serate recenti. Con meno di 2 serate il voto è provvisorio. In grassetto la colonna usata. Clicca un nome per le sue statistiche medie.' + (PL.mode === 'umani' ? ' HS e assist su umani ci sono solo per le serate salvate con questa versione (o aggiornate dal file): “–” se mancano.' : '') + ' Precisione = colpi a segno su colpi sparati, su tutti i bersagli: il log non dice se hai colpito un bot o un umano.</p>' : '<div class="empty">Nessuna battaglia dal ' + dmy(RULES_SINCE) + ' in archivio.</div>';
   }
   function plotPdfHtml() {
     if (!PL.res || PL.res.err) plotRun();
@@ -3631,8 +3645,8 @@ try {
       (off.length ? '<br><b>Esclusi (' + off.length + '):</b> ' + off.map(function (p) { return esc(p.n) + (p.bench ? ' (panchina)' : ''); }).join(', ') : '') + '</div>' +
       '<div><b>Quanto conta:</b><ul><li>Forza ' + w.forza + '</li><li>Presenze ' + w.pres + '</li><li>Puntualità ' + w.punt + '</li><li>Stile di gioco ' + w.stile + '</li><li>Cambiare poco ' + w.stab + '</li></ul><b>Forza calcolata:</b> ' + modeName(M.mode) + '</div></div>' +
       '<h2>Squadre</h2>' + (R.cur ? card(R.cur, 'Squadre attuali', true) : '') + R.top.map(function (s, i) { return card(s, 'Proposta ' + (i + 1), false); }).join('') +
-      '<h2 style="break-before:page">Voti del Plotonometro</h2><table><thead><tr><th>Giocatore</th><th>Serate</th><th>Forza</th><th>Kill–morti/mappa</th><th>Solo umani</th><th>Presenze</th><th>Puntuale</th><th>HS %</th><th class="l">Stile</th></tr></thead><tbody>' +
-      rows.map(function (a) { return '<tr><td>' + esc(a.n) + '</td><td>' + a.ev + '</td><td><b>' + (a.voto == null ? '–' : a.voto) + '</b></td><td>' + fx(a.forzaT) + '</td><td>' + fx(a.forzaU) + '</td><td>' + Math.round(a.pres * 100) + '%</td><td>' + Math.round(a.punt * 100) + '%</td><td>' + Math.round(a.hs * 100) + '%</td><td class="l">' + a.stile + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<h2 style="break-before:page">Voti del Plotonometro</h2><table><thead><tr><th>Giocatore</th><th>Serate</th><th>Forza</th><th>Kill–morti/mappa</th><th>Solo umani</th><th>Presenze</th><th>Puntuale</th><th>' + (M.mode === 'umani' ? 'HS % umani' : 'HS %') + '</th><th>' + (M.mode === 'umani' ? 'Assist umani' : 'Assist') + '/mappa</th><th>Precisione</th><th class="l">Stile</th></tr></thead><tbody>' +
+      rows.map(function (a) { return '<tr><td>' + esc(a.n) + '</td><td>' + a.ev + '</td><td><b>' + (a.voto == null ? '–' : a.voto) + '</b></td><td>' + fx(a.forzaT) + '</td><td>' + fx(a.forzaU) + '</td><td>' + Math.round(a.pres * 100) + '%</td><td>' + Math.round(a.punt * 100) + '%</td><td>' + pcx(a.hs) + '</td><td>' + (a.sup == null ? '–' : a.sup.toFixed(1)) + '</td><td>' + pcx(a.acc) + '</td><td class="l">' + a.stile + '</td></tr>'; }).join('') + '</tbody></table>' +
       '<div class="pp-foot">Calcolato su ' + plural(M.docs.length, 'battaglia', 'battaglie') + ' dal ' + dmy(RULES_SINCE) + ' (divieto di AWP, SCAR-20 e G3SG1), con più peso alle serate recenti. La prima percentuale tiene conto di quanto spesso ognuno è presente, la seconda vale se vengono tutti. Forza: 0 = il più basso del gruppo, 100 = il più alto. LONEBURDEGAZZ 2.0</div>';
   }
   function plotPdf() {
@@ -3812,17 +3826,22 @@ try {
   }
   /* commento breve per ognuno: prima una caratteristica che lo distingue, poi il voto */
   var PAG_C = {
-    tk: ['Ha confuso i compagni con i nemici', 'Fuoco amico, amicizia finita'],
-    hs: ['Mira solo alle teste, per principio', 'Collezionista ufficiale di elmetti'],
-    camp: ['Ha messo radici in un angolo', 'Affittuario fisso dell’angolo buio'],
-    ass: ['Il miglior amico dei compagni: assist a pioggia', 'Lavora per gli altri, come un mediano'],
-    die: ['Il respawn come stile di vita', 'Ha visto più respawn che mappe'],
-    nade: ['Granate lanciate come coriandoli', 'A carnevale ogni granata vale'],
-    v9: ['Ha fatto il server a fette', 'Imbarazzante per quanto è forte', 'Da mettere in bacheca'],
-    v7: ['Serata da incorniciare (quasi)', 'Solido come un mattone', 'Ha fatto il suo, e pure di più'],
-    v6: ['Compitino fatto, senza lode', 'Né infamia né lode, ma presente', 'Sufficienza piena, si va avanti'],
-    v5: ['Stasera un po’ in ritardo sui riflessi', 'Ha giocato col freno a mano tirato', 'Rimandato a lunedì prossimo'],
-    v4: ['I bot lo salutavano per nome', 'Presente solo nello spirito', 'Ha fatto il turista con il fucile']
+    tk: ['Ha confuso i compagni con i nemici', 'Fuoco amico, amicizia finita', 'Fa più paura alla sua squadra', 'Le divise erano uguali, giura', 'Infiltrato della squadra avversaria?'],
+    hs: ['Mira solo alle teste, per principio', 'Collezionista ufficiale di elmetti', 'Il parrucchiere del server', 'Dal collo in giù non gli interessa', 'Le teste rotolano, lui sorride'],
+    camp: ['Ha messo radici in un angolo', 'Affittuario fisso dell’angolo buio', 'Pianta d’appartamento con fucile', 'Ha pagato l’IMU su quell’angolo', 'Il cerchio a terra lo conosce bene'],
+    ass: ['Il miglior amico dei compagni: assist a pioggia', 'Lavora per gli altri, come un mediano', 'Prepara la cena, gli altri mangiano', 'Assist da regista, gol degli altri', 'Il volontario della serata'],
+    die: ['Il respawn come stile di vita', 'Ha visto più respawn che mappe', 'Abbonato premium al respawn', 'Morire è un’arte e lui è un artista', 'Il bersaglio preferito del server'],
+    nade: ['Granate lanciate come coriandoli', 'A carnevale ogni granata vale', 'Ha svuotato il deposito munizioni', 'Più lanci di un quarterback', 'Le granate le compra all’ingrosso'],
+    mol: ['Barbecue aperto a tutti', 'Ha dato fuoco a mezza mappa', 'Piromane con licenza', 'Grigliata mista sul server'],
+    wb: ['Per lui i muri sono un suggerimento', 'Spara attraverso i muri, ha i raggi X', 'Muratore al contrario'],
+    streak: ['Serie infinita: nessuno lo prendeva', 'Immortale per una sera', 'Ha dimenticato come si muore'],
+    chick: ['Nemico giurato delle galline', 'Stasera pollo per tutti', 'Le galline lo segnalano all’animalista'],
+    sui: ['Il nemico più pericoloso? Se stesso', 'Si è eliminato da solo, per sicurezza', 'Autogol con stile'],
+    v9: ['Ha fatto il server a fette', 'Imbarazzante per quanto è forte', 'Da mettere in bacheca', 'Qualcuno controlli il suo PC', 'I bot chiedono il trasferimento', 'Ha preso il server in affitto', 'Leggenda del lunedì sera', 'Da segnalare per eccesso di bravura'],
+    v7: ['Serata da incorniciare (quasi)', 'Solido come un mattone', 'Ha fatto il suo, e pure di più', 'Affidabile come la pasta della domenica', 'Ottima serata, manca solo la ciliegina', 'Si è fatto rispettare', 'Pericoloso, da tenere d’occhio'],
+    v6: ['Compitino fatto, senza lode', 'Né infamia né lode, ma presente', 'Sufficienza piena, si va avanti', 'Il sei politico se l’è guadagnato', 'Pareggio con se stesso', 'Serata da impiegato del catasto', 'Ordinaria amministrazione'],
+    v5: ['Stasera un po’ in ritardo sui riflessi', 'Ha giocato col freno a mano tirato', 'Rimandato a lunedì prossimo', 'Il mouse aveva le pile scariche', 'Connessione buona, mira meno', 'Si è svegliato a fine serata', 'Più chiacchiere che kill'],
+    v4: ['I bot lo salutavano per nome', 'Presente solo nello spirito', 'Ha fatto il turista con il fucile', 'Giocava a un altro gioco?', 'Ha regalato punti come a Natale', 'Monitor spento? Probabile', 'Lo sponsor ufficiale degli avversari']
   };
   function pagComments(V) {
     var used = {}, out = {}, P = {};
@@ -3835,7 +3854,12 @@ try {
       ['camp', best(function (q) { return (q.campers || 0) / m(q); }, 2)],
       ['ass', best(function (q) { return q.assists / m(q); }, 2)],
       ['die', best(function (q) { return q.deaths / m(q); }, 0)],
-      ['nade', best(function (q) { return (q.nades || 0) / m(q); }, 5)]
+      ['nade', best(function (q) { return (q.nades || 0) / m(q); }, 5)],
+      ['mol', best(function (q) { return (q.molotovs || 0) / m(q); }, 3)],
+      ['wb', best(function (q) { return (q.wb || 0) / m(q); }, 1)],
+      ['streak', best(function (q) { return q.best || 0; }, 14)],
+      ['chick', best(function (q) { return q.chicken || 0; }, 2)],
+      ['sui', best(function (q) { return q.suicides || 0; }, 2)]
     ];
     function pick(list, k) { var j = pagHash(S.r.date + k) % list.length, n = 0; while (used[list[j]] && n < list.length) { j = (j + 1) % list.length; n++; } used[list[j]] = 1; return list[j]; }
     traits.forEach(function (t) { if (t[1] && !out[t[1]]) out[t[1]] = pick(PAG_C[t[0]], t[1]); });
