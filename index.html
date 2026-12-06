@@ -198,6 +198,9 @@ button.av { cursor: pointer; } button.av:hover { filter: brightness(1.12); outli
 .who .rk { font-family: var(--f-mono); font-size: 11px; color: var(--muted); min-width: 2ch; font-weight: 400; }
 .tag { font-family: var(--f-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--line); padding: 0 5px; color: var(--muted); font-weight: 400; white-space: nowrap; }
 .kbar { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; width: 100%; }
+/* tabella giocatori: celle un po' più strette, così la colonna Precisione ci sta senza scorrimento */
+#tbl tr.pl td { padding-left: 8px; padding-right: 8px; }
+#tbl thead th button { padding-left: 8px; padding-right: 8px; }
 .kbar i { display: block; height: 8px; min-width: 2px; }
 .kbar i.sq0 { background: var(--sq0); } .kbar i.sq1 { background: var(--sq1); } .kbar i.sqn { background: var(--muted); }
 .kbar span { min-width: 3.4ch; font-weight: 700; }
@@ -213,6 +216,13 @@ dl.kv dt { color: var(--ink2); } dl.kv dd { margin: 0; font-weight: 700; text-al
 .mini { width: 100%; min-width: 0; font-size: 13px; }
 .mini td, .mini th { padding: 3px 6px 3px 0; white-space: nowrap; }
 .mini td:first-child { text-align: left; }
+/* precisione: dati poco affidabili (meno di 10 colpi) o mancanti in grigio */
+.dim, tr.dim td { color: var(--muted); }
+.mini.acc th { font-family: var(--f-mono); font-size: 10.5px; font-weight: 500; color: var(--muted); text-align: right; }
+.mini.acc th:first-child { text-align: left; }
+.mini.acc td.num { text-align: right; }
+.mini.acc tr.tot td { font-weight: 700; border-bottom: 1px solid var(--line); }
+.mini.acc td:first-child { max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
 .won { font-weight: 700; } .lost { color: var(--muted); }
 .rivals p { margin: 0 0 3px; font-size: 13.5px; }
 .rivals p span { color: var(--muted); }
@@ -980,7 +990,8 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .8); }
       <div class="inner">
         <p class="note"><b>Come si decide.</b> Vince la serata la squadra con più mappe vinte. A parità di mappe decide il totale dei punti di squadra. Il vincitore di ogni mappa viene dal punteggio finale scritto dal server (“Game Over”).</p>
         <p class="note" style="margin-top:10px"><b>Regole della serata.</b> Team deathmatch con bot in entrambe le squadre. Ogni mappa finisce a 300 kill o dopo 10 minuti. Il punteggio di squadra comprende anche le kill dei bot, mentre le statistiche dei giocatori e la classifica contano solo gli umani.</p>
-        <p class="note" style="margin-top:10px"><b>Cosa manca nel log.</b> Il server non scrive i danni inflitti, quindi non sono calcolabili. I suicidi causati da un cambio squadra o da una disconnessione non vengono contati come morti.</p>
+        <p class="note" style="margin-top:10px"><b>Precisione.</b> Viene dalle righe “weaponstats” del server: colpi a segno diviso colpi sparati, per arma e in totale; coltelli e granate non sono contati. Sotto i 10 colpi sparati il dato è in grigio (poco affidabile). I log più vecchi non hanno queste righe: lì la precisione è “n/d”.</p>
+        <p class="note" style="margin-top:10px"><b>Cosa manca nel log.</b> I log vecchi (senza righe “weaponstats”) non hanno colpi e danni inflitti. I suicidi causati da un cambio squadra o da una disconnessione non vengono contati come morti.</p>
       </div>
     </details>
   </div>
@@ -1086,6 +1097,9 @@ try {
   var RE_CAMPER = new RegExp('^' + P + ' triggered "camper"');
   var RE_THREW = new RegExp('^' + P + ' threw (\\w+)');
   var RE_BUY = new RegExp('^' + P + ' purchased "');
+  /* precisione: una riga per giocatore e arma, contatori azzerati dopo ogni riga (vanno sommati) */
+  var RE_WSTATS = new RegExp('^' + P + ' triggered "weaponstats" (.*)$');
+  var RE_WSF = /\((\w+) "([^"]*)"\)/g;
   var RE_STARTED = /^Started map "([^"]+)"/;
   var RE_GAMEOVER = /^Game Over: .*? (\d+):(\d+) after/;
   var RE_GO_MAP = /^Game Over: \S+ \S+ (\S+) score/;
@@ -1112,6 +1126,7 @@ try {
     galilar: 'Galil AR', ssg08: 'SSG 08', scar20: 'SCAR-20', g3sg1: 'G3SG1', sg556: 'SG 553', aug: 'AUG',
     mp9: 'MP9', mac10: 'MAC-10', mp7: 'MP7', mp5sd: 'MP5-SD', ump45: 'UMP-45', p90: 'P90', bizon: 'PP-Bizon',
     nova: 'Nova', xm1014: 'XM1014', mag7: 'MAG-7', sawedoff: 'Sawed-Off', negev: 'Negev', m249: 'M249',
+    usp_silencer_off: 'USP-S', m4a1_silencer_off: 'M4A1-S',
     inferno: 'Molotov', hegrenade: 'Granata HE', taser: 'Zeus x27', decoy: 'Decoy', flashbang: 'Flash',
     world: 'Caduta / mondo'
   };
@@ -1149,7 +1164,7 @@ try {
         now: {}, segs: {}, endAbs: 0,
         players: {}, teams: {}, sui: [], skip: {},
         ctScore: null, tScore: null, complete: false, over: false, closed: false,
-        scored: {}, ms: null, matchStarts: 0
+        scored: {}, ms: null, matchStarts: 0, ws: false
       };
       maps.push(cur);
     }
@@ -1160,7 +1175,7 @@ try {
           key: w.key, name: w.name, bot: w.bot, team: null,
           kills: 0, deaths: 0, assists: 0, flashAssists: 0, hs: 0, wb: 0, dom: 0, rev: 0,
           suicides: 0, tk: 0, chicken: 0, molotovs: 0, nades: 0, campers: 0,
-          kh: 0, dh: 0, streak: 0, best: 0, weapons: {}, victims: {}, killers: {}
+          kh: 0, dh: 0, streak: 0, best: 0, weapons: {}, victims: {}, killers: {}, ws: {}
         };
       }
       p.name = w.name;
@@ -1234,7 +1249,7 @@ try {
         if (!cur || cur.over) { newMap(mm ? mm[1] : 'mappa sconosciuta', t); cur.synth = true; }
         else if (cur.name === 'mappa sconosciuta' && mm) { cur.name = mm[1]; cur.label = mapLabel(mm[1]); }
         if (cur.synth) cur.startTime = t; /* log tagliato: la mappa parte dal Match_Start */
-        cur.players = {}; cur.sui = []; cur.skip = {}; cur.matchStarts++;
+        cur.players = {}; cur.sui = []; cur.skip = {}; cur.matchStarts++; cur.ws = false;
         /* il tempo per squadra si conta dalla partenza vera: chi è già in una squadra riparte da lì */
         cur.segs = {};
         Object.keys(cur.now).forEach(function (k) { cur.segs[k] = cur.now[k] ? [{ t: absT, team: cur.now[k] }] : []; });
@@ -1248,6 +1263,22 @@ try {
           cur.complete = true; cur.over = true; cur.endTime = t; cur.endAbs = absT;
           closeMap(cur);
         }
+        continue;
+      }
+      /* weaponstats: le righe di fine mappa arrivano dopo il "Game Over" e valgono per la mappa appena finita.
+         Non toccano squadre né tempi (seen non viene chiamato): le altre statistiche restano identiche. */
+      if (body.indexOf('" triggered "weaponstats"') > 0 && (m = RE_WSTATS.exec(body))) {
+        a = who(m, 1);
+        if (!a || !cur || (cur.over && !cur.players[a.key])) continue;
+        var f = {}, fm; RE_WSF.lastIndex = 0;
+        while ((fm = RE_WSF.exec(m[5]))) f[fm[1]] = fm[2];
+        if (!f.weapon) continue;
+        var shots = +f.shots || 0, hits = +f.hits || 0;
+        cur.ws = true;
+        if (!shots && !hits && !(+f.damage) && !(+f.kills) && !(+f.headshots) && !(+f.tks)) continue; /* solo deaths (arma del nemico): niente da contare */
+        var wsa = rec(cur, a).ws, wk = String(f.weapon).replace(/^weapon_/, '');
+        var wv = wsa[wk] || (wsa[wk] = [0, 0, 0, 0, 0, 0]);
+        wv[0] += shots; wv[1] += hits; wv[2] += +f.kills || 0; wv[3] += +f.headshots || 0; wv[4] += +f.tks || 0; wv[5] += +f.damage || 0;
         continue;
       }
       if (!cur || cur.over) {
@@ -1435,7 +1466,7 @@ try {
         var p = m.players[k], a = agg[k];
         if (!a) {
           a = agg[k] = { key: k, name: p.name, bot: p.bot, maps: 0, mapsWon: 0, best: 0, agree: 0, of: 0,
-            weapons: {}, victims: {}, killers: {}, perMap: [] };
+            weapons: {}, victims: {}, killers: {}, perMap: [], ws: {}, wsOn: false };
           SUM.forEach(function (f) { a[f] = 0; });
         }
         /* coerenza con la squadra dedotta e cambi di lato nella mappa */
@@ -1455,6 +1486,14 @@ try {
         ['weapons', 'victims', 'killers'].forEach(function (f) {
           Object.keys(p[f]).forEach(function (x) { a[f][x] = (a[f][x] || 0) + p[f][x]; });
         });
+        /* precisione: solo dalle mappe che hanno le righe weaponstats (i log vecchi non le hanno) */
+        if (m.ws) {
+          a.wsOn = true;
+          Object.keys(p.ws || {}).forEach(function (w) {
+            var s = p.ws[w], d = a.ws[w] || (a.ws[w] = [0, 0, 0, 0, 0, 0]);
+            for (var i = 0; i < 6; i++) d[i] += s[i] || 0;
+          });
+        }
         var won = m.winner && p.team ? m.winner === p.team : null;
         if (won) a.mapsWon++;
         a.perMap.push({ map: mi, team: p.team, won: won, kills: p.kills, deaths: p.deaths, assists: p.assists, hs: p.hs });
@@ -1464,6 +1503,7 @@ try {
       var a = agg[k];
       a.squad = a.bot ? null : (side[k] != null ? side[k] : null);
       a.baseSquad = a.bot ? null : (base[k] != null ? base[k] : null);
+      Object.assign(a, wsTotals(a.ws));
       return a;
     });
     list.forEach(function (a) { a.nameOf = function (k) { return agg[k] ? agg[k].name : k; }; });
@@ -1477,7 +1517,15 @@ try {
     });
 
     return { date: parsed.date, firstTime: parsed.firstTime, lastTime: parsed.lastTime, parts: parsed.parts,
-      maps: maps, players: list, squads: squads, evening: evening, notes: notes };
+      maps: maps, players: list, squads: squads, evening: evening, notes: notes,
+      hasWs: maps.some(function (m) { return m.ws; }) };
+  }
+
+  /* totali di precisione da {arma: [colpi, a segno, kill, headshot, compagni uccisi, danni]} */
+  function wsTotals(ws) {
+    var o = { shots: 0, hits: 0, dmg: 0, wsK: 0, wsHs: 0 };
+    Object.keys(ws || {}).forEach(function (w) { var s = ws[w]; o.shots += s[0]; o.hits += s[1]; o.wsK += s[2]; o.wsHs += s[3]; o.dmg += s[5]; });
+    return o;
   }
 
   /* ---------- Archivio: formato compatto salvato nel database ---------- */
@@ -1501,7 +1549,7 @@ try {
     var id = battleId(parsed);
     var NUMS = SUM.concat(['best']);
     var maps = parsed.maps.map(function (m) {
-      return {
+      var mo = {
         name: m.name, label: m.label, startTime: m.startTime, endTime: m.endTime,
         ctScore: m.ctScore, tScore: m.tScore, complete: !!m.complete,
         players: Object.keys(m.players).map(function (k) {
@@ -1516,9 +1564,14 @@ try {
             if (v.length) o.v = v;
             if (x.length) o.x = x;
           }
+          /* precisione per arma: [arma, colpi, a segno, kill, headshot, compagni uccisi, danni] */
+          var ws = Object.keys(p.ws || {}).map(function (w) { return [w].concat(p.ws[w]); });
+          if (m.ws && ws.length) o.ws = ws;
           return o;
         })
       };
+      if (m.ws) mo.ws = 1;
+      return mo;
     });
     var ov = Object.keys(overrides || {}).map(function (k) { return [k, overrides[k]]; });
     var detail = { v: 1, id: id, date: parsed.date, firstTime: parsed.firstTime, lastTime: parsed.lastTime,
@@ -1535,10 +1588,14 @@ try {
           lim: Math.max(m.ctScore || 0, m.tScore || 0) >= MAX_KILL ? 1 : 0, inc: m.complete ? 0 : 1 };
       }),
       players: r.players.filter(function (p) { return !p.bot; }).map(function (p) {
-        return { k: p.key, n: p.name, sq: p.squad, m: p.maps, mw: p.mapsWon, K: p.kills, D: p.deaths,
+        var o = { k: p.key, n: p.name, sq: p.squad, m: p.maps, mw: p.mapsWon, K: p.kills, D: p.deaths,
           A: p.assists, H: p.hs, Kh: p.kh, Dh: p.dh, ev: e.winner == null || p.squad == null ? null : (p.squad === e.winner ? 1 : 0) };
+        /* precisione (solo se il log ha le righe weaponstats): colpi sparati, a segno, danni */
+        if (p.wsOn) { o.Sh = p.shots; o.Hi = p.hits; o.Dm = p.dmg; }
+        return o;
       })
     };
+    if (r.hasWs) summary.ws = 1;
     return { id: id, summary: summary, detail: detail };
   }
 
@@ -1551,10 +1608,12 @@ try {
         SUM.forEach(function (f) { p[f] = o[f] || 0; });
         p.best = o.best || 0; p.streak = 0; p.secCT = o.sc || 0; p.secT = o.st || 0;
         p.weapons = unpairs(o.w); p.victims = unpairs(o.v); p.killers = unpairs(o.x);
+        p.ws = {};
+        (o.ws || []).forEach(function (x) { p.ws[x[0]] = x.slice(1, 7).map(Number); });
         players[p.key] = p;
       });
       var mp = { name: m.name, label: m.label, startTime: m.startTime, endTime: m.endTime,
-        ctScore: m.ctScore, tScore: m.tScore, complete: !!m.complete, incomplete: !m.complete, players: players, kills: 0 };
+        ctScore: m.ctScore, tScore: m.tScore, complete: !!m.complete, incomplete: !m.complete, players: players, kills: 0, ws: !!m.ws };
       Object.keys(players).forEach(function (k) { mp.kills += players[k].kills; });
       mp.winner = mp.ctScore == null || mp.tScore == null ? null :
         mp.ctScore > mp.tScore ? 'CT' : mp.tScore > mp.ctScore ? 'T' : null;
@@ -1566,7 +1625,7 @@ try {
       names: detail.names || ['Squadra A', 'Squadra B'], overrides: overrides };
   }
 
-  root.CSGOLog = { parse: parse, analyze: analyze, weaponName: weaponName, mapLabel: mapLabel,
+  root.CSGOLog = { parse: parse, analyze: analyze, weaponName: weaponName, mapLabel: mapLabel, wsTotals: wsTotals,
     pack: pack, unpack: unpack, battleId: battleId, MAX_KILL: MAX_KILL };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.CSGOLog;
 })(typeof window !== 'undefined' ? window : this);
@@ -1818,7 +1877,7 @@ try {
   }
 
   /* ---------- premi ---------- */
-  /* i 9 premi: [titolo, valore, minimo, testo, icona della medaglia] */
+  /* i 10 premi: [titolo, valore, minimo, testo, icona della medaglia]. Nuovi premi sempre in fondo: l'indice identifica il premio nei conteggi */
   var AW_DEF = [
     ['Re del frag', function (p) { return p.kills; }, 1, function (v) { return v + ' kill'; }, 'M4 17h16l1.5-10-5.5 4-4-6.5-4 6.5-5.5-4z'],
     ['Miglior K/D', function (p) { return p.kills >= 30 ? kd(p.kills, p.deaths) : null; }, 0, function (v) { return v.toFixed(2) + ' kill per morte'; }, 'M5 19 19 5M7 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M17 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5'],
@@ -1828,7 +1887,9 @@ try {
     ['Maestro dei muri', function (p) { return p.wb; }, 1, function (v) { return v + ' kill attraverso i muri'; }, 'M3 5h18v14H3zM3 10h18M3 15h18M9 5v5M15 10v5M9 15v4'],
     ['Cacciatore di polli', function (p) { return p.chicken; }, 1, function (v) { return plural(v, 'gallina', 'galline'); }, 'M12 3c4 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3-11 7-11z'],
     ['Piromane', function (p) { return p.molotovs; }, 1, function (v) { return plural(v, 'molotov lanciata', 'molotov lanciate'); }, 'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 0-5 1-8z'],
-    ['Il bersaglio', function (p) { return p.deaths; }, 1, function (v) { return v + ' morti'; }, 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2']
+    ['Il bersaglio', function (p) { return p.deaths; }, 1, function (v) { return v + ' morti'; }, 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2'],
+    /* precisione più alta, minimo 50 colpi sparati; nelle serate senza righe weaponstats non viene assegnato */
+    ['Mira d’acciaio', function (p) { return p.wsOn && p.shots >= 50 ? p.hits / p.shots : null; }, 0, function (v) { return Math.round(v * 100) + '% dei colpi a segno'; }, 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M14 10l7-7M17 3h4v4']
   ];
   /* vincitori dei premi tra i giocatori di una serata (giocatori come escono da analyze) */
   function awardWinners(players) {
@@ -1887,8 +1948,18 @@ try {
   /* ---------- tabella giocatori ---------- */
   var COLS = [
     ['name', 'Giocatore', 'Nome'], ['won', 'Vitt.', 'Mappe vinte'], ['kills', 'Kill', 'Uccisioni'], ['deaths', 'Morti', 'Morti'],
-    ['assists', 'Assist', 'Assist'], ['kd', 'K/D', 'Kill per morte'], ['hsp', 'HS %', 'Percentuale di headshot'], ['best', 'Serie', 'Più lunga serie di kill senza morire']
+    ['assists', 'Assist', 'Assist'], ['kd', 'K/D', 'Kill per morte'], ['hsp', 'HS %', 'Percentuale di headshot'],
+    ['acc', 'Prec.', 'Precisione: colpi a segno su colpi sparati (n/d = log senza statistiche di precisione)'], ['best', 'Serie', 'Più lunga serie di kill senza morire']
   ];
+  var WS_MIN = 10; /* sotto i 10 colpi sparati il dato è poco affidabile: in grigio */
+  function pct(a, b, nd) { return b ? Math.round(a / b * 100) + '%' : (nd || '–'); }
+  /* cella precisione: n/d se il log non ha le righe weaponstats (non 0%) */
+  function accCell(p) {
+    if (!p.wsOn) return '<span class="dim" title="Log senza statistiche di precisione">n/d</span>';
+    if (!p.shots) return '<span class="dim" title="Nessun colpo sparato registrato">n/d</span>';
+    var tip = nf.format(p.hits) + ' a segno su ' + nf.format(p.shots) + ' colpi' + (p.hits ? ' · ' + (p.dmg / p.hits).toFixed(1) + ' danni per colpo a segno' : '');
+    return '<span' + (p.shots < WS_MIN ? ' class="dim"' : '') + ' title="' + tip + '">' + pct(p.hits, p.shots) + '</span>';
+  }
 
   function rowsFor() {
     var r = S.r, rows;
@@ -1898,11 +1969,11 @@ try {
       var m = r.maps[+S.scope];
       rows = Object.keys(m.players).map(function (k) {
         var p = m.players[k], a = r.players.filter(function (x) { return x.key === k; })[0];
-        return Object.assign({}, p, { squad: a.squad, maps: 1,
+        return Object.assign({}, p, L.wsTotals(m.ws ? p.ws : {}), { squad: a.squad, maps: 1, wsOn: !!m.ws,
           won: p.team && m.winner === p.team ? 1 : 0, wonTxt: p.team ? (m.winner === p.team ? 'Sì' : m.winner ? 'No' : '–') + ' · ' + p.team : '–' });
       });
     }
-    rows.forEach(function (p) { p.kd = kd(p.kills, p.deaths); p.hsp = p.kills ? p.hs / p.kills : 0; });
+    rows.forEach(function (p) { p.kd = kd(p.kills, p.deaths); p.hsp = p.kills ? p.hs / p.kills : 0; p.acc = p.wsOn && p.shots ? p.hits / p.shots : -1; });
     if (!S.bots) rows = rows.filter(function (p) { return !p.bot; });
     var c = S.sort.col, d = S.sort.dir;
     rows.sort(function (a, b) {
@@ -1925,7 +1996,7 @@ try {
       var tr = '<tr class="pl"><td class="who"><div class="whow"><span class="rk num">' + (i + 1) + '</span>' + (p.bot ? '' : avHtml(p.key, p.name, sc, { click: true })) + '<button data-open="' + esc(p.key) + '" aria-expanded="' + (!!S.open[p.key]) + '"><i class="sw ' + sc + '" title="' + esc(p.bot ? 'Bot' : sqn(p.squad)) + '"></i><span class="pn">' + esc(p.name) + '</span>' + (p.bot ? '<span class="tag">bot</span>' : '') + '</button></div></td>' +
         '<td>' + p.wonTxt + '</td>' +
         '<td><span class="kbar"><i class="' + sc + '" style="width:' + Math.round(p.kills / max * 90) + 'px" title="' + p.kills + ' kill"></i><span>' + p.kills + '</span></span></td>' +
-        '<td>' + p.deaths + '</td><td>' + p.assists + '</td><td>' + p.kd.toFixed(2) + '</td><td>' + Math.round(p.hsp * 100) + '%</td><td>' + p.best + '</td></tr>';
+        '<td>' + p.deaths + '</td><td>' + p.assists + '</td><td>' + p.kd.toFixed(2) + '</td><td>' + Math.round(p.hsp * 100) + '%</td><td>' + accCell(p) + '</td><td>' + p.best + '</td></tr>';
       if (S.open[p.key]) tr += '<tr class="det"><td colspan="' + COLS.length + '">' + detail(p.key) + '</td></tr>';
       return tr;
     }).join('');
@@ -1962,7 +2033,20 @@ try {
       move = '<button class="btn ghost" data-move="' + esc(key) + '">Sposta in “' + esc(S.names[1 - p.squad]) + '”</button>' +
         (S.overrides[key] != null ? ' <span class="note">Spostato a mano.</span>' : '');
     }
+    /* precisione per arma (righe weaponstats), in grigio sotto i 10 colpi */
+    var acc;
+    if (!p.wsOn) acc = '<p class="note">n/d · questo log non ha le statistiche di precisione.</p>';
+    else {
+      var wl = Object.keys(p.ws).filter(function (w) { return p.ws[w][0] > 0 || p.ws[w][2] > 0; }) /* via le armi con 0 colpi e 0 kill */.sort(function (a, b) { return p.ws[b][0] - p.ws[a][0]; });
+      acc = wl.length ? '<table class="mini acc"><thead><tr><th>Arma</th><th title="Colpi a segno / colpi sparati">Prec.</th><th title="Colpi a segno / colpi sparati">Colpi</th><th title="Danni per colpo a segno">Danni</th><th title="Headshot / kill con quest’arma">HS</th></tr></thead><tbody>' +
+        '<tr class="tot"><td>Totale</td><td class="num">' + pct(p.hits, p.shots, 'n/d') + '</td><td class="num">' + nf.format(p.hits) + '/' + nf.format(p.shots) + '</td><td class="num">' + (p.hits ? (p.dmg / p.hits).toFixed(1) : '–') + '</td><td class="num">' + pct(p.wsHs, p.wsK) + '</td></tr>' +
+        wl.map(function (w) {
+          var s = p.ws[w];
+          return '<tr' + (s[0] < WS_MIN ? ' class="dim" title="Meno di ' + WS_MIN + ' colpi sparati: dato poco affidabile"' : '') + '><td>' + esc(L.weaponName(w)) + '</td><td class="num">' + pct(s[1], s[0], 'n/d') + '</td><td class="num">' + s[1] + '/' + s[0] + '</td><td class="num">' + (s[1] ? (s[5] / s[1]).toFixed(1) : '–') + '</td><td class="num">' + pct(s[3], s[2]) + '</td></tr>';
+        }).join('') + '</tbody></table>' : '<p class="note">Nessun colpo sparato registrato.</p>';
+    }
     return '<div class="dg"><div><h4>Armi (kill)</h4>' + wh + '</div>' +
+      '<div><h4>Precisione per arma</h4>' + acc + '</div>' +
       '<div><h4>Altre statistiche</h4><dl class="kv">' + kv.map(function (x) { return '<dt>' + x[0] + '</dt><dd class="num">' + x[1] + '</dd>'; }).join('') + '</dl></div>' +
       '<div class="rivals"><h4>Chi lo ha ucciso di più</h4>' + top3(p.killers, byKey) + '<h4 style="margin-top:14px">Chi ha ucciso di più</h4>' + top3(p.victims, byKey) + '</div>' +
       '<div><h4>Mappa per mappa · lato, esito, K–M–A</h4>' + pm + '</div></div>' +
@@ -3022,8 +3106,8 @@ try {
       '<tr class="tot"><td></td><td class="l">Totale</td><td></td><td>' + T.r + '</td><td>' + T.b + '</td><td>' + T.r + '</td><td>' + T.b + '</td><td class="l">' + T.er + ' – ' + T.eb + ' serate</td></tr></tbody></table>' : '<div class="empty">Ancora nessuna serata.</div>';
     renderTrend(s, isCur);
     var pl = seasonPlayers(seasonDocs(s)).sort(function (a, b) { return b.K - a.K; });
-    $('#spl').innerHTML = pl.length ? '<table class="stab"><thead><tr><th class="l">Giocatore</th><th>Serate</th><th>Puntuale</th><th>Mappe</th><th>Mappe vinte</th><th>Kill</th><th>Morti</th><th>K/D</th><th>HS %</th></tr></thead><tbody>' +
-      pl.map(function (a) { return '<tr><td class="l"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:600">' + avHtml(a.k, a.n, 'sqn') + esc(a.n) + '</span></td><td>' + a.ev + '</td><td>' + a.v + '/' + a.ev + '</td><td>' + a.m + '</td><td>' + a.mw + '</td><td>' + a.K + '</td><td>' + a.D + '</td><td>' + kd(a.K, a.D).toFixed(2) + '</td><td>' + (a.K ? Math.round(a.H / a.K * 100) : 0) + '%</td></tr>'; }).join('') + '</tbody></table>' : '<div class="empty">Ancora nessun giocatore.</div>';
+    $('#spl').innerHTML = pl.length ? '<table class="stab"><thead><tr><th class="l">Giocatore</th><th>Serate</th><th>Puntuale</th><th>Mappe</th><th>Mappe vinte</th><th>Kill</th><th>Morti</th><th>K/D</th><th>HS %</th><th title="Colpi a segno su colpi sparati, sommati sulle serate con i dati di precisione">Precisione</th></tr></thead><tbody>' +
+      pl.map(function (a) { return '<tr><td class="l"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:600">' + avHtml(a.k, a.n, 'sqn') + esc(a.n) + '</span></td><td>' + a.ev + '</td><td>' + a.v + '/' + a.ev + '</td><td>' + a.m + '</td><td>' + a.mw + '</td><td>' + a.K + '</td><td>' + a.D + '</td><td>' + kd(a.K, a.D).toFixed(2) + '</td><td>' + (a.K ? Math.round(a.H / a.K * 100) : 0) + '%</td><td>' + seasonAcc(a) + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="empty">Ancora nessun giocatore.</div>';
     var past = L2.filter(function (x) { return x !== cur && seasonDocs(x).length; }).reverse();
     $('#salbo').innerHTML = past.length ? '<table class="stab"><thead><tr><th class="l">Stagione</th><th class="l">Periodo</th><th>Serate</th><th>Rossa</th><th>Blu</th><th class="l">Vincitrice</th><th></th></tr></thead><tbody>' +
       past.map(function (x) { var P = seasonTotals(x); return '<tr><td class="l"><b>' + esc(x.label) + '</b></td><td class="l">' + dmy(x.start) + ' – ' + dmy(x.endC) + '</td><td>' + P.rows.length + '</td><td>' + P.r + '</td><td>' + P.b + '</td><td class="l">' + (P.lead ? '<i class="sw ' + (P.lead === 'r' ? 'ros' : 'blu') + '"></i> Squadra ' + (P.lead === 'r' ? 'Rossa' : 'Blu') : 'Pari') + '</td><td><button type="button" class="btn ghost sm" data-cer="' + x.start + '" title="Riapri la cerimonia di chiusura di ' + esc(x.label) + '">🏆 Cerimonia</button></td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">Le stagioni concluse compariranno qui.</p>';
@@ -3067,12 +3151,20 @@ try {
     var by = {};
     docs.forEach(function (d) {
       (d.players || []).forEach(function (p) {
-        var a = by[canon(p.k)] || (by[canon(p.k)] = { n: p.n, ev: 0, m: 0, mw: 0, K: 0, D: 0, H: 0, v: 0 });
+        var a = by[canon(p.k)] || (by[canon(p.k)] = { n: p.n, ev: 0, m: 0, mw: 0, K: 0, D: 0, H: 0, v: 0, evWs: 0, Sh: 0, Hi: 0, Dm: 0 });
         a.n = p.n; a.ev++; a.m += p.m; a.mw += p.mw; a.K += p.K; a.D += p.D; a.H += p.H;
+        /* precisione: media pesata (somma a segno / somma colpi) solo sulle serate che hanno i dati */
+        if (p.Sh != null) { a.evWs++; a.Sh += p.Sh; a.Hi += p.Hi || 0; a.Dm += p.Dm || 0; }
         var e = d.pres && d.pres.p[p.k]; if (!e || presC(e) === 'v') a.v++;
       });
     });
     return Object.keys(by).map(function (k) { var a = by[k]; a.k = k; return a; });
+  }
+  function seasonAcc(a) {
+    if (!a.evWs) return '<span class="dim" title="Nessuna serata con le statistiche di precisione">n/d</span>';
+    if (!a.Sh) return '<span class="dim" title="Nessun colpo sparato registrato">n/d</span>';
+    var tip = nf.format(a.Hi) + ' a segno su ' + nf.format(a.Sh) + ' colpi in ' + plural(a.evWs, 'serata', 'serate') + ' con i dati' + (a.Hi ? ' · ' + (a.Dm / a.Hi).toFixed(1) + ' danni per colpo a segno' : '');
+    return '<span' + (a.Sh < WS_MIN ? ' class="dim"' : '') + ' title="' + tip + '">' + pct(a.Hi, a.Sh) + '</span>';
   }
   function seasonWeeks(s) { return s.auto ? 8 : Math.floor(isoDiff(s.endC, s.start) / 7) + 1; }
 
