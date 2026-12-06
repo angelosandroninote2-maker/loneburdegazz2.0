@@ -440,6 +440,9 @@ tr.picked td { background: var(--bg); }
 .selr input { accent-color: var(--ink); width: 15px; height: 15px; margin: 0; }
 .barrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 18px; }
 .barrow .danger { margin-top: 0; }
+.barrow .tools { flex-wrap: wrap; }
+.updw { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
+.updw .note { font-size: 12px; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .tools label.btn { cursor: pointer; }
 .btn.ghost.dng { color: var(--ros-ink); border-color: var(--ros-ink); }
@@ -2358,7 +2361,7 @@ try {
   function toolsHtml() {
     return '<div class="tools"><button class="btn ghost" data-act="export"' + (A.busy ? ' disabled' : '') + '>Esporta archivio</button>' +
       '<label class="btn ghost" for="imp">Importa archivio</label><input type="file" id="imp" accept=".json,application/json" hidden>' +
-      (A.canWrite === false ? '' : '<label class="btn ghost" for="updlog" title="Carica i log di una serata già salvata: aggiungo solo i dati che mancano (vittime complete, assist e headshot su umani)">Aggiorna dai log</label><input type="file" id="updlog" accept=".log,.txt,text/plain" multiple hidden>') + '</div>';
+      (A.canWrite === false ? '' : '<span class="updw"><label class="btn ghost" for="updlog" title="Carica i log di una serata già salvata: aggiungo solo i dati che mancano (vittime complete, assist e headshot su umani)">Aggiorna dai log</label><input type="file" id="updlog" accept=".log,.txt,text/plain" multiple hidden><span class="note">Servono i log originali della serata.</span></span>') + '</div>';
   }
 
   function renderTabs() { $('#cnt').textContent = A.ok && A.ready === true ? '(' + A.docs.length + ')' : ''; }
@@ -3780,7 +3783,7 @@ try {
     body.innerHTML = '<div class="ph">' + avHtml(k, a.n, 'sqn', { big: true }) + '<div><h3 id="psttitle">' + esc(a.n) + '</h3><span class="meta">' + plural(a.ev, 'serata', 'serate') + ' · ' + plural(a.m, 'mappa', 'mappe') + ' dal ' + dmy(RULES_SINCE) + (ab && ab.voto != null ? ' · forza ' + ab.voto + ' · ' + esc(ab.stile) : '') + '</span></div><button type="button" class="btn ghost sm x" data-pstx>Chiudi</button></div>' +
       '<div class="pb">' +
       '<section><h4>Media per mappa</h4><div class="sg">' + box(f1(a.K / m), 'kill') + box(f1(a.D / m), 'morti') + box(f1(a.A / m), 'assist') + box(f1(a.K / Math.max(a.D, 1)), 'kill per morte') + '</div></section>' +
-      '<section><h4>Solo contro umani (per mappa)</h4>' + (a.mh ? '<div class="sg">' + box(f1(a.Kh / a.mh), 'kill su umani') + box(f1(a.Dh / a.mh), 'morti da umani') + box(f1(a.Kh / Math.max(a.Dh, 1)), 'kill per morte') + box(pc(a.Kh / Math.max(a.Kk, 1)), 'delle kill su umani') + (a.mx ? box(f1(a.Ah / a.mx), 'assist su umani') + box(pc(a.Hh / Math.max(a.Kx, 1)), 'headshot su umani') : '') + '</div>' : '<p class="note">Dati non ancora presenti: usa “Aggiorna dai log” nella pagina Archivio.</p>') + '</section>' +
+      '<section><h4>Solo contro umani (per mappa)</h4>' + (a.mh ? '<div class="sg">' + box(f1(a.Kh / a.mh), 'kill su umani') + box(f1(a.Dh / a.mh), 'morti da umani') + box(f1(a.Kh / Math.max(a.Dh, 1)), 'kill per morte') + box(pc(a.Kh / Math.max(a.Kk, 1)), 'delle kill su umani') + (a.mx ? box(f1(a.Ah / a.mx), 'assist su umani') + box(pc(a.Hh / Math.max(a.Kx, 1)), 'headshot su umani') : box('n/d', 'assist su umani · dati presenti dalle serate dal 7/12/2026') + box('n/d', 'headshot su umani · dati presenti dalle serate dal 7/12/2026')) + '</div>' : '<p class="note">Dati non ancora presenti: usa “Aggiorna dai log” nella pagina Archivio.</p>') + '</section>' +
       '<section><h4>Mira</h4><div class="sg">' + (a.evWs && a.Sh ? box(pc(a.Hi / a.Sh), 'precisione · ' + nf.format(a.Hi) + ' a segno su ' + nf.format(a.Sh) + ' colpi') : box('n/d', 'precisione · ancora nessuna serata con i colpi registrati')) + box(pc(a.H / Math.max(a.K, 1)), 'headshot') + (a.dm ? box(f1(a.wb / dm), 'kill attraverso i muri per mappa') : '') + (a.best ? box(a.best, 'serie record senza morire') : '') + '</div></section>' +
       '<section><h4>Quanto è statico</h4>' + stat + '</section>' +
       '<section><h4>Squadra</h4><div class="sg">' + box(pc(a.mw / m), 'mappe vinte') + (a.evd ? box(a.evw + ' su ' + a.evd, 'serate vinte') : '') + (a.dm ? box(f1(a.nades / dm), 'granate lanciate per mappa') : '') + '</div></section>' +
@@ -3823,6 +3826,7 @@ try {
     var sel = kil && G[kil] ? kil : vic && G[vic] ? vic : others[0];
     RIV = { k: k, G: G, M: M, o: sel, aw: null };
     return '<section><h4>Rivalità</h4><div class="riv">' + rivCard(G, M, k, kil, 'bn') + rivCard(G, M, k, vic, 'vp') + '</div>' +
+      '<p class="note" style="margin-top:8px">Le serate salvate prima del 7/12/2026 contano solo i primi 6 avversari per mappa: i numeri tra voi possono essere un po’ più bassi del vero.</p>' +
       (others.length ? '<div class="rvcmp" style="margin-top:10px"><label>⚔ <b>Confronto diretto</b> con <select data-rivsel aria-label="Giocatore da confrontare">' +
         others.map(function (x) { return '<option value="' + esc(x) + '"' + (x === sel ? ' selected' : '') + '>' + esc(G[x].n) + '</option>'; }).join('') + '</select></label><div id="rivtab"></div></div>' : '') + '</section>';
   }
