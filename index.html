@@ -756,6 +756,17 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .8); }
 .cbox span.t { font-size: 13px; color: var(--ink2); }
 .cbox .csq { font-family: var(--f-display); font-weight: 900; font-size: 30px; line-height: 1; }
 .cbox .csq .b { color: var(--blu); } .cbox .csq .r { color: var(--ros); }
+.cmed { text-align: left; border-top: 1px solid var(--line); padding-top: 12px; }
+.cmed h3 { font-family: var(--f-display); font-weight: 900; font-size: 24px; text-transform: uppercase; color: #f0a830; text-align: center; margin: 0 0 8px; }
+.cmed .mr { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.cmed .mr .av { width: 40px; height: 40px; font-size: 16px; grid-row: span 2; }
+.cmed .mr b { font-size: 15px; overflow-wrap: anywhere; }
+.cmed .mr .mt { font-family: var(--f-display); font-weight: 900; font-size: 20px; color: #f0a830; white-space: nowrap; }
+.cmed .mr .mm { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.cmed .mc { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
+.cmed .mc b { color: var(--ink); font-size: 13px; }
+.cmed .mc svg { width: 20px; height: 27px; }
+.cmed .none { font-size: 13px; color: var(--muted); }
 .cer .cbtn { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .cer .btn.ghost { color: var(--ink); border-color: var(--ink2); }
 </style>
@@ -3238,7 +3249,12 @@ try {
     return { v: 1, label: s.label, start: s.start, end: endD, mon: Math.floor(isoDiff(endD, s.start) / 7) + 1, ev: docs.length,
       pod: pod, med: med ? { k: med.a.k, n: med.a.n, c: med.a.c } : null,
       cec: cec ? { k: cec.a.k, n: cec.a.n, hs: Math.round(cec.v * 100), K: cec.a.K } : null,
-      pun: pun ? { k: pun.a.k, n: pun.a.n, v: pun.a.v, ev: pun.a.ev } : null, sq: { b: T.eb, r: T.er } };
+      pun: pun ? { k: pun.a.k, n: pun.a.n, v: pun.a.v, ev: pun.a.ev } : null, sq: { b: T.eb, r: T.er }, meds: cerMeds(P, C) };
+  }
+  /* medagliere: tutti i soldati della stagione con le medaglie vinte, premio per premio (by: {indice premio: volte}) */
+  function cerMeds(P, C) {
+    return P.map(function (a) { var c = C[a.k] || { tot: 0, by: {} }; return { k: a.k, n: a.n, tot: c.tot, by: c.by }; })
+      .sort(function (a, b) { return b.tot - a.tot || a.n.localeCompare(b.n); });
   }
   var CER = { c: null };
   var CROWN = '<svg class="crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 23h34l2-17-9 7-10-11-10 11-9-7z" fill="#f0a830" stroke="#a87b10" stroke-width="1.5" stroke-linejoin="round"/><circle cx="20" cy="15" r="2.6" fill="#e5484d"/></svg>';
@@ -3261,14 +3277,32 @@ try {
       box('🎯 Cecchino della stagione', C.cec, C.cec ? C.cec.hs + '% headshot su ' + C.cec.K + ' kill' : '') +
       box('⏰ Il più puntuale', C.pun, C.pun ? C.pun.v + ' presenze in verde su ' + C.pun.ev : '') +
       '<div class="cbox"><div><h4>⚔ Serate vinte</h4><div class="csq"><span class="b">Blu ' + C.sq.b + '</span> – <span class="r">' + C.sq.r + ' Rossa</span></div></div></div>' +
-      '</div><div class="cbtn"><button type="button" class="btn go" data-cerx="png">Scarica PNG</button>' + (canShareFiles() ? '<button type="button" class="btn ghost" data-cerx="share">Condividi</button>' : '') + '<button type="button" class="btn ghost" data-cerx="close">Chiudi</button></div></div>';
+      '</div>' + (C.meds && C.meds.length ? '<div class="cmed"><h3>🏅 Medagliere della stagione</h3>' + C.meds.map(function (m) {
+        var ch = Object.keys(m.by).sort(function (a, b) { return m.by[b] - m.by[a] || a - b; }).map(function (i) { return AW_DEF[i] ? '<span class="mc">' + medalSvg(+i) + esc(AW_DEF[i][0]) + ' <b>×' + m.by[i] + '</b></span>' : ''; }).join('');
+        return '<div class="mr">' + avHtml(m.k, m.n, 'sqn') + '<b>' + esc(m.n) + '</b><span class="mt">' + m.tot + ' 🏅</span><div class="mm">' + (ch || '<span class="none">Nessuna medaglia</span>') + '</div></div>';
+      }).join('') + '</div>' : '') +
+      '<div class="cbtn"><button type="button" class="btn go" data-cerx="png">Scarica PNG</button>' + (canShareFiles() ? '<button type="button" class="btn ghost" data-cerx="share">Condividi</button>' : '') + '<button type="button" class="btn ghost" data-cerx="close">Chiudi</button></div></div>';
     try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
   }
   async function drawCer(C) {
-    var cv = document.createElement('canvas'), W = 1600, H = 1000; cv.width = W; cv.height = H;
+    var MD = C.meds || [], MY = 990, MCW = 1440, MX0 = (1600 - MCW) / 2, cv = document.createElement('canvas'), W = 1600, H = 1000; cv.width = W; cv.height = H;
     var x = cv.getContext('2d'), DISP = '"Barlow Condensed", Impact, "Arial Narrow", sans-serif', BODY = '"Barlow", Arial, sans-serif';
     try { if (document.fonts) await Promise.all([document.fonts.load('900 80px "Barlow Condensed"'), document.fonts.load('700 26px "Barlow"'), document.fonts.load('600 22px "Barlow"')]); } catch (e) {}
-    var ppl = (C.pod || []).concat([C.med, C.cec, C.pun]).filter(Boolean), imgs = {};
+    /* impaginazione del medagliere: misura i premi e li manda a capo (font già caricati) */
+    var MLAY = MD.map(function (m) {
+      var lines = [], cur = [], cx = 0, maxW = MCW - 92 - 20;
+      Object.keys(m.by).sort(function (a, b) { return m.by[b] - m.by[a] || a - b; }).forEach(function (i) {
+        if (!AW_DEF[i]) return;
+        var t = AW_DEF[i][0], c = '×' + m.by[i];
+        x.font = '600 20px ' + BODY; var tw = x.measureText(t).width; x.font = '800 20px ' + BODY; var w = 30 + tw + 6 + x.measureText(c).width + 26;
+        if (cx + w > maxW && cur.length) { lines.push(cur); cur = []; cx = 0; }
+        cur.push({ i: +i, t: t, c: c, tw: tw, x: cx }); cx += w;
+      });
+      if (cur.length) lines.push(cur);
+      return lines;
+    });
+    if (MD.length) { H = 1000 + 90 + MLAY.reduce(function (a, l) { return a + 60 + Math.max(l.length, 1) * 40; }, 0) + 30; cv.height = H; }
+    var ppl = (C.pod || []).concat([C.med, C.cec, C.pun], MD).filter(Boolean), imgs = {};
     await Promise.all(ppl.map(function (p) { return fzImg(FACES[p.k] ? p.k : (ALIAS_REV[p.k] || p.k)).then(function (im) { imgs[p.k] = im; }); }));
     var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#151a1f'); g.addColorStop(1, '#0b0e11'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.strokeStyle = 'rgba(255,255,255,0.035)'; x.lineWidth = 1;
@@ -3318,8 +3352,41 @@ try {
       x.textAlign = 'left'; x.fillStyle = '#eceef0'; x.fillText(fit(b[1].n, bw - 120, '700 26px ' + BODY), bx + 108, by + 98);
       x.fillStyle = '#b3bac1'; x.fillText(fit(b[2], bw - 120, '600 18px ' + BODY), bx + 108, by + 126);
     });
+    /* medagliere: una riga per soldato con le medaglie premio per premio (nome del premio e volte) */
+    if (MD.length) {
+      x.textAlign = 'center'; x.fillStyle = '#f0a830'; x.font = '900 44px ' + DISP; x.fillText('MEDAGLIERE DELLA STAGIONE', W / 2, MY + 40);
+      var ry = MY + 70;
+      MD.forEach(function (m, j) {
+        var lay = MLAY[j], rh = 60 + Math.max(lay.length, 1) * 40, rx = MX0;
+        x.fillStyle = 'rgba(255,255,255,0.04)'; x.fillRect(rx, ry, MCW, rh - 10);
+        cvAvatar(x, imgs[m.k], m.n, rx + 44, ry + (rh - 10) / 2, 30, m.tot && j === 0 ? GOLD : GREY, DISP);
+        x.textAlign = 'left'; x.fillStyle = '#eceef0'; x.fillText(fit(m.n, MCW - 340, '700 28px ' + BODY), rx + 92, ry + 38);
+        x.textAlign = 'right'; x.fillStyle = '#f0a830'; x.font = '900 34px ' + DISP; x.fillText(m.tot + (m.tot === 1 ? ' MEDAGLIA' : ' MEDAGLIE'), rx + MCW - 20, ry + 40);
+        if (!lay.length) { x.textAlign = 'left'; x.fillStyle = '#838c95'; x.font = '600 20px ' + BODY; x.fillText('Nessuna medaglia', rx + 92, ry + 74); }
+        lay.forEach(function (line, li) {
+          var cy = ry + 78 + li * 40;
+          line.forEach(function (c) {
+            cvMedal(x, c.i, rx + 92 + c.x + 12, cy - 4, 12);
+            x.textAlign = 'left'; x.font = '600 20px ' + BODY; x.fillStyle = '#d4d8dc'; x.fillText(c.t, rx + 92 + c.x + 30, cy + 4);
+            x.font = '800 20px ' + BODY; x.fillStyle = '#f0a830'; x.fillText(c.c, rx + 92 + c.x + 30 + c.tw + 6, cy + 4);
+          });
+        });
+        ry += rh;
+      });
+    }
     x.fillStyle = '#838c95'; x.font = '600 20px ' + BODY; x.textAlign = 'center'; x.fillText('LONEBURDEGAZZ 2.0', W / 2, H - 18);
     return cv;
+  }
+  /* medaglia disegnata sul canvas (stessa grafica di medalSvg): centro del disco in cx, cy, raggio r */
+  function cvMedal(x, i, cx, cy, r) {
+    var s = r / 14;
+    x.save(); x.translate(cx - 17 * s, cy - 30 * s); x.scale(s, s);
+    x.fillStyle = '#3987e5'; x.beginPath(); x.moveTo(5, 0); x.lineTo(14, 0); x.lineTo(19, 17); x.lineTo(10, 17); x.closePath(); x.fill();
+    x.fillStyle = '#e5484d'; x.beginPath(); x.moveTo(29, 0); x.lineTo(20, 0); x.lineTo(15, 17); x.lineTo(24, 17); x.closePath(); x.fill();
+    x.beginPath(); x.arc(17, 30, 14, 0, Math.PI * 2); x.fillStyle = '#f0a830'; x.fill(); x.strokeStyle = '#a87b10'; x.lineWidth = 1.6; x.stroke();
+    x.beginPath(); x.arc(17, 30, 10.6, 0, Math.PI * 2); x.strokeStyle = '#ffd77a'; x.lineWidth = 1; x.stroke();
+    try { x.translate(9.8, 22.8); x.scale(.6, .6); x.strokeStyle = '#5a3d00'; x.lineWidth = 2.4; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(new Path2D(AW_DEF[i][4])); } catch (e) {}
+    x.restore();
   }
   document.addEventListener('click', async function (e) {
     var b = e.target.closest && e.target.closest('[data-cer],[data-cerx]'); if (!b) return;
@@ -3327,7 +3394,7 @@ try {
     if (b.dataset.cer) {
       var s = seasons().filter(function (x) { return x.start === b.dataset.cer; })[0]; if (!s) return;
       b.disabled = true;
-      try { openCer(s.cer || await buildCer(s)); } catch (er) { $('#smsg').textContent = 'Non riesco a preparare la cerimonia.'; }
+      try { var cc = s.cer; if (cc && !cc.meds) { try { var dd = seasonDocs(s).filter(function (d) { return d.date <= cc.end; }); cc = Object.assign({}, cc, { meds: cerMeds(seasonPlayers(dd), await awardCounts(dd)) }); } catch (e2) {} } openCer(cc || await buildCer(s)); } catch (er) { $('#smsg').textContent = 'Non riesco a preparare la cerimonia.'; }
       b.disabled = false; return;
     }
     var a = b.dataset.cerx;
