@@ -22,10 +22,10 @@
   --surface: #ffffff;
   --ink: #12171c;
   --ink2: #444d57;
-  --muted: #6c7680;
+  --muted: #555e67;
   --line: #8a959f;
   /* solo tema chiaro: nel tema scuro valgono "initial" e ogni regola usa il suo valore di riserva */
-  --frame: #3f4852; --th-bg: #d9dfe4; --th-bd: 2px solid #12171c; --th-tx: #1f262d; --row-bd: #aeb7bf; --row-alt: #f0f3f5; --sep: #aeb7bf;
+  --frame: #3f4852; --th-bg: #d9dfe4; --th-bd: 2px solid #12171c; --th-tx: #1f262d; --row-bd: #aeb7bf; --row-alt: #f0f3f5; --sep: #aeb7bf; --logo-acc: #9a5c08;
   --blu: #2a78d6;
   --ros: #d63a3a;
   --blu-ink: #1d5aa3;
@@ -40,14 +40,14 @@
   :root:not([data-theme="light"]) {
     --bg: #0f1215; --surface: #171b1f; --ink: #eceef0; --ink2: #b3bac1; --muted: #838c95; --line: #2a3138;
     --blu: #3987e5; --ros: #e5484d; --blu-ink: #7db0f0; --ros-ink: #f58a8d; --focus: #eceef0;
-    --frame: initial; --th-bg: initial; --th-bd: initial; --th-tx: initial; --row-bd: initial; --row-alt: initial; --sep: initial;
+    --frame: initial; --th-bg: initial; --th-bd: initial; --th-tx: initial; --row-bd: initial; --row-alt: initial; --sep: initial; --logo-acc: initial;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0f1215; --surface: #171b1f; --ink: #eceef0; --ink2: #b3bac1; --muted: #838c95; --line: #2a3138;
   --blu: #3987e5; --ros: #e5484d; --blu-ink: #7db0f0; --ros-ink: #f58a8d; --focus: #eceef0;
-  --frame: initial; --th-bg: initial; --th-bd: initial; --th-tx: initial; --row-bd: initial; --row-alt: initial; --sep: initial;
+  --frame: initial; --th-bg: initial; --th-bd: initial; --th-tx: initial; --row-bd: initial; --row-alt: initial; --sep: initial; --logo-acc: initial;
   color-scheme: dark;
 }
 :root[data-swap="1"] { --sq0: var(--ros); --sq1: var(--blu); --sq0-ink: var(--ros-ink); --sq1-ink: var(--blu-ink); }
@@ -87,8 +87,8 @@ body.indetail .drop { justify-content: flex-start !important; max-width: 560px; 
 .tools .btn { height: 38px; display: inline-flex; align-items: center; gap: 7px; }
 #auth { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; line-height: 38px; padding-top: 0; padding-bottom: 0; }
 #auth[hidden], #install[hidden] { display: none; }
-.btn.go { background: #178a45; border-color: #178a45; color: #fff; font-weight: 700; }
-.btn.go:hover { background: #12733a; border-color: #12733a; }
+.btn.go { background: #137a3c; border-color: #137a3c; color: #fff; font-weight: 700; }
+.btn.go:hover { background: #0f6631; border-color: #0f6631; }
 .btn.go:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .bulb { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 .bulb:hover { border-color: var(--ink); }
@@ -185,8 +185,8 @@ thead th { font-family: var(--f-mono); font-size: 11px; font-weight: 500; letter
 thead th button { background: none; border: 0; padding: 10px; width: 100%; text-align: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
 thead th button:hover { color: var(--ink); }
 thead th[aria-sort] button { color: var(--ink); }
-thead th[aria-sort="ascending"] button::after { content: " ▲"; font-size: 9px; }
-thead th[aria-sort="descending"] button::after { content: " ▼"; font-size: 9px; }
+thead th[aria-sort="ascending"] button::after { content: " ▲"; font-size: 11px; }
+thead th[aria-sort="descending"] button::after { content: " ▼"; font-size: 11px; }
 tbody tr.pl td { border-bottom: 1px solid var(--row-bd, var(--line)); }
 :where(tbody tr.pl:nth-child(even)) > td { background: var(--row-alt, transparent); }
 tbody tr.pl:hover td { background: var(--bg); }
@@ -201,7 +201,7 @@ button.av { cursor: pointer; } button.av:hover { filter: brightness(1.12); outli
 .whow { display: flex; align-items: center; gap: 9px; }
 .facebar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .who .rk { font-family: var(--f-mono); font-size: 11px; color: var(--muted); min-width: 2ch; font-weight: 400; }
-.tag { font-family: var(--f-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--line); padding: 0 5px; color: var(--muted); font-weight: 400; white-space: nowrap; }
+.tag { font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--line); padding: 0 5px; color: var(--muted); font-weight: 400; white-space: nowrap; }
 .kbar { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; width: 100%; }
 /* tabella giocatori: celle un po' più strette, così la colonna Precisione ci sta senza scorrimento */
 #tbl tr.pl td { padding-left: 8px; padding-right: 8px; }
@@ -223,7 +223,7 @@ dl.kv dt { color: var(--ink2); } dl.kv dd { margin: 0; font-weight: 700; text-al
 .mini td:first-child { text-align: left; }
 /* precisione: dati poco affidabili (meno di 10 colpi) o mancanti in grigio */
 .dim, tr.dim td { color: var(--muted); }
-.mini.acc th { font-family: var(--f-mono); font-size: 10.5px; font-weight: 500; color: var(--muted); text-align: right; }
+.mini.acc th { font-family: var(--f-mono); font-size: 11px; font-weight: 500; color: var(--muted); text-align: right; }
 .mini.acc th:first-child { text-align: left; }
 .mini.acc td.num { text-align: right; }
 .mini.acc tr.tot td { font-weight: 700; border-bottom: 1px solid var(--line); }
@@ -238,6 +238,27 @@ dl.kv dt { color: var(--ink2); } dl.kv dd { margin: 0; font-weight: 700; text-al
 
 /* ---------- app su telefono (Android) ---------- */
 html { -webkit-tap-highlight-color: transparent; }
+/* elenco battaglie: a schede finché la tabella (circa 880px, più la barra laterale) non entra nello schermo */
+@media (max-width: 1099px) {
+  .tablewrap:has(.archt) { overflow: visible; border: 0; background: none; }
+  table.archt { min-width: 0 !important; display: block; }
+  table.archt thead { display: none; }
+  table.archt tbody { display: grid; gap: 10px; }
+  table.archt tr { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "n d t" "n w s" "n p a"; align-items: center; gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--frame, var(--line)); background: var(--surface); }
+  table.archt tr.cur { border-color: #f0a830; }
+  table.archt td { display: block; padding: 0 !important; border: 0 !important; background: none !important; text-align: left; white-space: nowrap; }
+  table.archt td:nth-child(1) { grid-area: n; align-self: stretch; display: flex; align-items: center; font-family: var(--f-display); font-weight: 800; font-size: 22px; }
+  table.archt td:nth-child(1) input { width: 20px; height: 20px; }
+  table.archt td:nth-child(2) { grid-area: d; font-weight: 700; font-size: 16px; }
+  table.archt td:nth-child(3) { grid-area: t; text-align: right; color: var(--muted); font-size: 13px; }
+  table.archt td:nth-child(4), table.archt td:nth-child(5) { display: none; }
+  table.archt td:nth-child(6) { grid-area: s; text-align: right; font-family: var(--f-display); font-weight: 800; font-size: 26px; line-height: 1; }
+  table.archt td:nth-child(7) { grid-area: p; color: var(--muted); font-size: 13px; }
+  table.archt td:nth-child(7)::before { content: "Punti "; }
+  table.archt td:nth-child(8) { grid-area: w; white-space: normal; }
+  table.archt td:nth-child(9) { grid-area: a; text-align: right; }
+  table.archt td:nth-child(9) .btn { min-height: 38px; padding: 8px 18px; }
+}
 .fab, .sheetbg, .sheethd { display: none; }
 @media (max-width: 759px) {
   body { padding-top: 0; }
@@ -273,25 +294,6 @@ html { -webkit-tap-highlight-color: transparent; }
   body.v-archivio .fab { display: inline-flex; }
   body.sheet .fab { display: none; }
   body.v-archivio .barrow { padding-bottom: 64px; }
-  /* elenco battaglie a schede */
-  .tablewrap:has(.archt) { overflow: visible; border: 0; background: none; }
-  table.archt { min-width: 0 !important; display: block; }
-  table.archt thead { display: none; }
-  table.archt tbody { display: grid; gap: 10px; }
-  table.archt tr { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "n d t" "n w s" "n p a"; align-items: center; gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--frame, var(--line)); background: var(--surface); }
-  table.archt tr.cur { border-color: #f0a830; }
-  table.archt td { display: block; padding: 0 !important; border: 0 !important; background: none !important; text-align: left; white-space: nowrap; }
-  table.archt td:nth-child(1) { grid-area: n; align-self: stretch; display: flex; align-items: center; font-family: var(--f-display); font-weight: 800; font-size: 22px; }
-  table.archt td:nth-child(1) input { width: 20px; height: 20px; }
-  table.archt td:nth-child(2) { grid-area: d; font-weight: 700; font-size: 16px; }
-  table.archt td:nth-child(3) { grid-area: t; text-align: right; color: var(--muted); font-size: 13px; }
-  table.archt td:nth-child(4), table.archt td:nth-child(5) { display: none; }
-  table.archt td:nth-child(6) { grid-area: s; text-align: right; font-family: var(--f-display); font-weight: 800; font-size: 26px; line-height: 1; }
-  table.archt td:nth-child(7) { grid-area: p; color: var(--muted); font-size: 13px; }
-  table.archt td:nth-child(7)::before { content: "Punti "; }
-  table.archt td:nth-child(8) { grid-area: w; white-space: normal; }
-  table.archt td:nth-child(9) { grid-area: a; text-align: right; }
-  table.archt td:nth-child(9) .btn { min-height: 38px; padding: 8px 18px; }
   /* tocchi più comodi */
   .btn, .btn.sm { min-height: 40px; }
   .navmore .navacc { font-family: var(--f-body); font-size: 14px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); border-radius: 0; white-space: normal; text-align: left; }
@@ -377,9 +379,9 @@ button.ptn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
 .tabs button[aria-current="page"] { color: var(--ink); }
 .tabs button[aria-current="page"] svg { color: #f0a830; }
 .tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.tabs .cnt { font-family: var(--f-mono); font-size: 10px; color: var(--muted); font-weight: 400; }
+.tabs .cnt { font-family: var(--f-mono); font-size: 11px; color: var(--muted); font-weight: 400; }
 .navlogo { font-family: var(--f-display); font-weight: 900; font-size: 22px; letter-spacing: .02em; color: var(--ink); text-align: center; }
-.navlogo b { color: #f0a830; }
+.navlogo b { color: var(--logo-acc, #f0a830); }
 .navmore[hidden] { display: none !important; }
 @media (min-width: 760px) {
   body { padding-left: calc(112px + max(16px, env(safe-area-inset-left, 0px))); }
@@ -738,6 +740,14 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 .stchart .lab { font-family: var(--f-body); font-size: 12px; font-weight: 700; fill: var(--ink); }
 .stchart .hit { fill: transparent; cursor: pointer; }
 .stchart .cap { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
+.stbars { display: grid; gap: 8px; padding: 6px 4px; }
+.sbr { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 3ch; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; transition: opacity .2s; }
+.sbr.dim { opacity: .35; }
+.sbr.on .sbn { font-weight: 800; }
+.sbr .sbn { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbr .sbt { display: block; height: 14px; background: var(--bg); }
+.sbr .sbt i { display: block; height: 100%; }
+.sbr b { font-family: var(--f-mono); font-size: 13px; text-align: right; }
 :root { --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647; --c9: #8c5a2b; --c10: #0f9fc0; --c11: #8a9a00; --c12: #b23fb8; }
 :root[data-theme="dark"] { --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263; --c9: #b9824e; --c10: #2ab8d8; --c11: #a9b81c; --c12: #d062d6; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263; --c9: #b9824e; --c10: #2ab8d8; --c11: #a9b81c; --c12: #d062d6; } }
@@ -3366,6 +3376,16 @@ try {
       return '<button type="button" role="listitem" data-strk="' + esc(a.k) + '" aria-pressed="' + (hl === a.k) + '" class="' + (hl === a.k ? 'on' : hl ? 'dim' : '') + '" title="Evidenzia la linea di ' + esc(a.n) + '">' +
         '<span class="rk">' + a.rk + '</span><i class="sw" style="background:' + a.c + '"></i>' + avHtml(a.k, a.n, 'sqn') + '<span class="nm">' + esc(a.n) + '</span><span class="pt">' + a.mw + '</span></button>';
     }).join('') + '</div>' + (tie ? '<p class="note" style="margin-top:6px">A parità di punti l’ordine segue le kill.</p>' : '') + '</div>';
+    /* con un solo lunedì giocato le linee non dicono nulla: barre orizzontali dei punti */
+    var wks = {}; docs.forEach(function (d) { wks[wkOf(d)] = 1; });
+    if (Object.keys(wks).length < 2) {
+      var bmx = Math.max(1, pl.length ? pl[0].mw : 1);
+      var bars = '<div class="stbars" role="img" aria-label="Punti di ogni giocatore dopo il primo lunedì">' + pl.map(function (a) {
+        return '<div class="sbr' + (hl ? (a.k === hl ? ' on' : ' dim') : '') + '" data-strk="' + esc(a.k) + '" title="' + esc(a.n) + ': ' + plural(a.mw, 'punto', 'punti') + '"><span class="sbn">' + esc(a.n) + '</span><span class="sbt"><i style="width:' + (a.mw / bmx * 100).toFixed(1) + '%;background:' + a.c + '"></i></span><b>' + a.mw + '</b></div>';
+      }).join('') + '</div>';
+      box.innerHTML = '<div class="strend">' + list + '<div class="stchart">' + bars + '<p class="cap">Punti = mappe vinte nel primo lunedì. Dal secondo lunedì giocato qui compare l’andamento, settimana per settimana.</p></div></div>';
+      return;
+    }
     /* grafico */
     /* larghezza reale del riquadro: i testi restano leggibili anche sul telefono */
     var cw = box.clientWidth || 640, W = Math.round(Math.max(300, Math.min(760, innerWidth >= 760 ? cw - 314 - 18 : cw - 18))), H = W < 480 ? 250 : 340, L0 = 30, T0 = 14, B0 = 30;
