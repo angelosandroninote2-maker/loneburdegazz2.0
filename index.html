@@ -605,6 +605,9 @@ dialog.pst::backdrop { background: rgba(10, 12, 15, .55); }
 .recv small { font-family: var(--f-body); font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 4px; }
 .recwho { font-weight: 700; }
 .recx { font-size: 13px; color: var(--muted); }
+.reccard.shame { background: repeating-linear-gradient(135deg, var(--surface) 0 9px, color-mix(in srgb, var(--ink) 5%, var(--surface)) 9px 18px); border-style: dashed; }
+.reccard.shame .recv { color: var(--ink2); }
+h3.recsh { margin-top: 28px; }
 .recpod { display: grid; gap: 2px; border-top: 1px dashed var(--line); padding-top: 8px; }
 .recpod div { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
 .recpod span:last-child { font-family: var(--f-mono); font-size: 12px; color: var(--ink2); }
@@ -4039,7 +4042,15 @@ try {
     { id: 'mv', t: 'Mappa più veloce', u: '' },
     { id: 'mc', t: 'Mappa più combattuta', u: '' },
     { id: 'md', t: 'Più danni in una mappa', u: 'danni' },
-    { id: 'co', t: 'Collezionista', u: 'medaglie' }
+    { id: 'co', t: 'Collezionista', u: 'medaglie' },
+    /* record della vergogna (sh: 1): sezione a parte, non finiscono nell'avviso "record battuti" del pagellone */
+    { id: 'xd', t: 'Più morti in una mappa', u: 'morti', sh: 1 },
+    { id: 'xc', t: 'Più avvisi anticamping in una mappa', u: 'avvisi', sh: 1 },
+    { id: 'xk', t: 'Peggior K/D in una serata', u: 'kill per morte', sh: 1 },
+    { id: 'xp', t: 'Peggior precisione in una serata', u: 'a segno', sh: 1 },
+    { id: 'xv', t: 'Vittima preferita', u: 'volte', sh: 1 },
+    { id: 'xt', t: 'Più compagni uccisi in una serata', u: 'compagni', sh: 1 },
+    { id: 'xs', t: 'Più suicidi in una serata', u: 'suicidi', sh: 1 }
   ];
   function mmss(sec) { return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
   function recColor(d, c) { var ov = d.presOv && d.presOv[c.k], e = d.pres && d.pres.p[c.k]; if (ov) return ov; if (e && (c.played || presC(e) !== 'r')) return presC(e); return c.played ? (d.pres ? 'v' : '?') : 'r'; }
@@ -4050,6 +4061,11 @@ try {
     docs.forEach(function (d) {
       (d.players || []).forEach(function (p) { nm[canon(p.k)] = p.n; });
       (d.players || []).forEach(function (p) { if (p.K) E.ek.push({ k: canon(p.k), n: p.n, v: p.K, tb: 0, d: d.date, id: d.id, x: plural(p.m, 'mappa', 'mappe') }); });
+      (d.players || []).forEach(function (p) {
+        /* vergogna: K/D più basso (almeno 30 morti) e precisione più bassa (almeno 100 colpi, solo serate con weaponstats); valori negativi così la classifica resta "dal più grande" */
+        if ((p.D || 0) >= 30) { var r0 = (p.K || 0) / p.D; E.xk.push({ k: canon(p.k), n: p.n, v: -r0, tb: p.D, d: d.date, id: d.id, x: (p.K || 0) + ' kill, ' + p.D + ' morti', disp: r0.toFixed(2) }); }
+        if (p.Sh != null && p.Sh >= 100) { var a0 = (p.Hi || 0) / p.Sh; E.xp.push({ k: canon(p.k), n: p.n, v: -a0, tb: p.Sh, d: d.date, id: d.id, x: thou(p.Hi || 0) + ' su ' + thou(p.Sh) + ' colpi', disp: Math.round(a0 * 100) + '%' }); }
+      });
       votesOf((d.players || []).map(function (p) { return { k: p.k, n: p.n, sq: p.sq, m: p.m, K: p.K, D: p.D, A: p.A, mw: p.mw }; })).forEach(function (v) {
         E.vo.push({ k: canon(v.k), n: v.n, v: v.v, tb: v.z, d: d.date, id: d.id, x: '', disp: pagFmt(v.v) });
       });
@@ -4057,12 +4073,18 @@ try {
         var ri = redIdxOf(d), r = d.wins[ri], b = d.wins[1 - ri], diff = Math.abs(r - b);
         if (diff > 0) E.ne.push({ k: null, team: r > b ? 'Rossa' : 'Blu', n: 'Squadra ' + (r > b ? 'Rossa' : 'Blu'), v: diff, tb: r + b, d: d.date, id: d.id, disp: Math.max(r, b) + '–' + Math.min(r, b), x: '' });
       }
-      var dt = det && det[d.id];
+      var dt = det && det[d.id], ev = {};
       if (dt) (dt.maps || []).forEach(function (mp, mi) {
         var lab = mp.label || mp.name || 'mappa';
         (mp.players || []).forEach(function (o) {
           if (o.b) return;
           var k = canon(o.k), n = nm[k] || o.n;
+          /* vergogna per mappa; per serata si somma in ev */
+          if (o.deaths) E.xd.push({ k: k, n: n, v: o.deaths, tb: 0, d: d.date, id: d.id, x: lab });
+          if (o.campers) E.xc.push({ k: k, n: n, v: o.campers, tb: 0, d: d.date, id: d.id, x: lab });
+          var g0 = ev[k] || (ev[k] = { n: n, tk: 0, su: 0, by: {} });
+          g0.tk += o.tk || 0; g0.su += o.suicides || 0;
+          (o.x || []).forEach(function (y) { var kk = canon(y[0]); if (String(y[0]).indexOf('BOT:') === 0 || kk === k) return; g0.by[kk] = (g0.by[kk] || 0) + y[1]; });
           if (o.kills) E.mk.push({ k: k, n: n, v: o.kills, tb: 0, d: d.date, id: d.id, x: lab });
           if (o.best) E.ms.push({ k: k, n: n, v: o.best, tb: 0, d: d.date, id: d.id, x: lab });
           if (o.hs) E.mh.push({ k: k, n: n, v: o.hs, tb: 0, d: d.date, id: d.id, x: lab });
@@ -4078,6 +4100,13 @@ try {
           if (b0 > a0) E.mv.push({ k: null, team: team, n: 'Squadra ' + team, v: -(b0 - a0), tb: 0, d: d.date, id: d.id, u: u, x: lab, disp: mmss(b0 - a0) });
         }
         E.mc.push({ k: null, team: team, n: 'Squadra ' + team, v: -(hi - lo), tb: 0, d: d.date, id: d.id, u: u, x: lab, disp: hi + '–' + lo });
+      });
+      Object.keys(ev).forEach(function (k) {
+        var g0 = ev[k];
+        if (g0.tk) E.xt.push({ k: k, n: g0.n, v: g0.tk, tb: 0, d: d.date, id: d.id, x: '' });
+        if (g0.su) E.xs.push({ k: k, n: g0.n, v: g0.su, tb: 0, d: d.date, id: d.id, x: '' });
+        var bk = null; Object.keys(g0.by).forEach(function (kk) { if (!bk || g0.by[kk] > g0.by[bk]) bk = kk; });
+        if (bk && g0.by[bk] >= 2) E.xv.push({ k: k, n: g0.n, v: g0.by[bk], tb: 0, d: d.date, id: d.id, x: 'ucciso da ' + (nm[bk] || String(bk).replace(/^NAME:/, '')) });
       });
       /* medaglie della serata (premi ricalcolati dal dettaglio) */
       if (dt) awardsOfDoc(d, det).forEach(function (w) {
@@ -4120,7 +4149,7 @@ try {
     return out;
   }
   function recDisp(r, e) { return e.disp || String(e.v); }
-  function recUnit(r, e) { return r.id === 'ne' || r.id === 'vo' || r.id === 'mv' || r.id === 'mc' ? '' : (e.v === 1 && r.id === 'ts' ? 'serata' : e.v === 1 && r.id === 'pv' ? 'lunedì' : e.v === 1 && r.id === 'co' ? 'medaglia' : r.u); }
+  function recUnit(r, e) { return r.id === 'ne' || r.id === 'vo' || r.id === 'mv' || r.id === 'mc' || r.id === 'xp' ? '' : e.v === 1 && r.id === 'xv' ? 'volta' : e.v === 1 && r.id === 'xt' ? 'compagno' : e.v === 1 && r.id === 'xs' ? 'suicidio' : e.v === 1 && r.id === 'xc' ? 'avviso' : (e.v === 1 && r.id === 'ts' ? 'serata' : e.v === 1 && r.id === 'pv' ? 'lunedì' : e.v === 1 && r.id === 'co' ? 'medaglia' : r.u); }
   var REC = { det: null };
   async function renderRec() {
     var box = $('#rec'); if (!box) return;
@@ -4130,17 +4159,21 @@ try {
     var need = docs.some(function (d) { return !PL.det || PL.det[d.id] === undefined; });
     if (need) { if (!box.innerHTML) box.innerHTML = '<p class="note">Carico i record…</p>'; await plotDetails(docs); if (S.view !== 'record') return; }
     var E = recEntries(docs, PL.det);
-    box.innerHTML = '<div class="recgrid">' + REC_DEF.map(function (r) {
-      var R = recRank(E[r.id], true), a = R[0];
-      if (!a) return '<div class="reccard"><h3>' + r.t + '</h3><p class="note">Ancora nessun dato.</p></div>';
+    function card(r) {
+      var R = recRank(E[r.id], true), a = R[0], cl = 'reccard' + (r.sh ? ' shame' : '');
+      if (!a) return '<div class="' + cl + '"><h3>' + r.t + '</h3><p class="note">Ancora nessun dato.</p></div>';
       var pic = a.k ? avHtml(a.k, a.n, 'sqn') : '<span class="recsw" style="background:var(--' + (a.team === 'Rossa' ? 'ros' : 'blu') + ')" aria-hidden="true"></span>';
       var when = r.id === 'ts' || r.id === 'pv' || r.id === 'co' ? a.x : dmy(a.d) + (a.x ? ' · ' + esc(a.x) : '');
-      return '<div class="reccard"><h3>' + r.t + '</h3>' +
+      return '<div class="' + cl + '"><h3>' + r.t + '</h3>' +
         '<div class="recmain">' + pic + '<div><div class="recv">' + esc(recDisp(r, a)) + (recUnit(r, a) ? '<small>' + recUnit(r, a) + '</small>' : '') + '</div>' +
         '<div class="recwho">' + esc(a.n) + (a.live ? '<span class="reclive">in corso</span>' : '') + '</div><div class="recx">' + when + '</div></div></div>' +
         (R.length > 1 ? '<div class="recpod">' + R.slice(1, 3).map(function (e, i) { return '<div><span>' + (i + 2) + '. ' + esc(e.n) + (e.live ? ' · in corso' : '') + '</span><span>' + esc(recDisp(r, e)) + (recUnit(r, e) ? ' ' + recUnit(r, e) : '') + ' · ' + (r.id === 'ts' || r.id === 'pv' ? dmy(e.d) : dmy(e.d)) + '</span></div>'; }).join('') + '</div>' : '') +
         '</div>';
-    }).join('') + '</div><p class="note" style="margin-top:12px">A parità vale chi ci è arrivato prima. Nel voto del pagellone, a parità di voto vince la prestazione più netta rispetto agli altri presenti. “In corso” vuol dire che la serie non si è ancora interrotta. Mappa più veloce e più combattuta contano solo le mappe finite al limite di ' + L.MAX_KILL + ' kill; il tempo va dall’inizio della mappa alla fine. I danni ci sono solo dalle serate con le statistiche di precisione (dal 6 dicembre 2026).</p>';
+    }
+    var norm = REC_DEF.filter(function (r) { return !r.sh; }), sham = REC_DEF.filter(function (r) { return r.sh; });
+    box.innerHTML = '<div class="recgrid">' + norm.map(card).join('') + '</div>' +
+      '<h3 class="sh3 recsh">Albo della vergogna</h3><p class="note">I primati che nessuno vuole. Il K/D conta dalle 30 morti in su, la precisione dai 100 colpi in su (solo serate con le statistiche di precisione), la vittima preferita è chi è stato ucciso più volte dallo stesso avversario in una serata.</p>' +
+      '<div class="recgrid">' + sham.map(card).join('') + '</div><p class="note" style="margin-top:12px">A parità vale chi ci è arrivato prima. Nel voto del pagellone, a parità di voto vince la prestazione più netta rispetto agli altri presenti. “In corso” vuol dire che la serie non si è ancora interrotta. Mappa più veloce e più combattuta contano solo le mappe finite al limite di ' + L.MAX_KILL + ' kill; il tempo va dall’inizio della mappa alla fine. I danni ci sono solo dalle serate con le statistiche di precisione (dal 6 dicembre 2026).</p>';
   }
   /* record battuti dalla serata aperta, rispetto alle serate precedenti */
   async function recNew() {
@@ -4155,6 +4188,7 @@ try {
     var det = {}; Object.keys(PL.det || {}).forEach(function (k) { det[k] = PL.det[k]; }); det[pk.id] = pk.detail;
     var Ep = recEntries(prev, det), En = recEntries(prev.concat([cd]), det), out = [];
     REC_DEF.forEach(function (r) {
+      if (r.sh) return; /* i record della vergogna non vanno nell'avviso del pagellone */
       var bp = recRank(Ep[r.id])[0], mine = recRank(En[r.id].filter(function (e) { return e.d === cd.date; }))[0];
       if (!bp || !mine) return;
       var better = mine.v > bp.v || (mine.v === bp.v && mine.tb > bp.tb + 1e-9), same = mine.v === bp.v && Math.abs(mine.tb - bp.tb) < 1e-9;
