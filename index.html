@@ -4049,8 +4049,11 @@ try {
     { id: 'xk', t: 'Peggior K/D in una serata', u: 'kill per morte', sh: 1 },
     { id: 'xp', t: 'Peggior precisione in una serata', u: 'a segno', sh: 1 },
     { id: 'xv', t: 'Vittima preferita', u: 'volte', sh: 1 },
-    { id: 'xt', t: 'Più compagni uccisi in una serata', u: 'compagni', sh: 1 },
-    { id: 'xs', t: 'Più suicidi in una serata', u: 'suicidi', sh: 1 }
+    { id: 'xs', t: 'Più suicidi in una serata', u: 'suicidi', sh: 1 },
+    { id: 'xa', t: 'Assenze di fila', u: 'lunedì', sh: 1 },
+    { id: 'xr', t: 'Ritardi di fila', u: 'lunedì', sh: 1 },
+    { id: 'ta', t: 'Più assenze in totale', u: 'assenze', sh: 1 },
+    { id: 'tr', t: 'Più ritardi in totale', u: 'ritardi', sh: 1 }
   ];
   function mmss(sec) { return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
   function recColor(d, c) { var ov = d.presOv && d.presOv[c.k], e = d.pres && d.pres.p[c.k]; if (ov) return ov; if (e && (c.played || presC(e) !== 'r')) return presC(e); return c.played ? (d.pres ? 'v' : '?') : 'r'; }
@@ -4082,8 +4085,8 @@ try {
           /* vergogna per mappa; per serata si somma in ev */
           if (o.deaths) E.xd.push({ k: k, n: n, v: o.deaths, tb: 0, d: d.date, id: d.id, x: lab });
           if (o.campers) E.xc.push({ k: k, n: n, v: o.campers, tb: 0, d: d.date, id: d.id, x: lab });
-          var g0 = ev[k] || (ev[k] = { n: n, tk: 0, su: 0, by: {} });
-          g0.tk += o.tk || 0; g0.su += o.suicides || 0;
+          var g0 = ev[k] || (ev[k] = { n: n, su: 0, by: {} });
+          g0.su += o.suicides || 0;
           (o.x || []).forEach(function (y) { var kk = canon(y[0]); if (String(y[0]).indexOf('BOT:') === 0 || kk === k) return; g0.by[kk] = (g0.by[kk] || 0) + y[1]; });
           if (o.kills) E.mk.push({ k: k, n: n, v: o.kills, tb: 0, d: d.date, id: d.id, x: lab });
           if (o.best) E.ms.push({ k: k, n: n, v: o.best, tb: 0, d: d.date, id: d.id, x: lab });
@@ -4103,7 +4106,6 @@ try {
       });
       Object.keys(ev).forEach(function (k) {
         var g0 = ev[k];
-        if (g0.tk) E.xt.push({ k: k, n: g0.n, v: g0.tk, tb: 0, d: d.date, id: d.id, x: '' });
         if (g0.su) E.xs.push({ k: k, n: g0.n, v: g0.su, tb: 0, d: d.date, id: d.id, x: '' });
         var bk = null; Object.keys(g0.by).forEach(function (kk) { if (!bk || g0.by[kk] > g0.by[bk]) bk = kk; });
         if (bk && g0.by[bk] >= 2) E.xv.push({ k: k, n: g0.n, v: g0.by[bk], tb: 0, d: d.date, id: d.id, x: 'ucciso da ' + (nm[bk] || String(bk).replace(/^NAME:/, '')) });
@@ -4134,6 +4136,32 @@ try {
       });
     });
     Object.keys(run).forEach(function (k) { run[k].live = true; E.pv.push(run[k]); });
+    /* vergogna delle presenze: stesse celle della pagina Presenze (rosso = non ha giocato e non era in panchina; panchina e serate senza giocare in panchina non contano).
+       Assenze di fila: lunedì rossi consecutivi; ritardi di fila: gialli o arancioni consecutivi. Verde e panchina interrompono entrambe, il rosso interrompe i ritardi. */
+    try {
+      var PM = presModel(), inDocs = {}, ra = {}, rr = {}, tot = {};
+      docs.forEach(function (d) { inDocs[d.id] = 1; });
+      var prow = PM.rows.filter(function (w) { return inDocs[w.d.id]; });
+      var pn = function (k) { return nm[k] || PM.names[k] || String(k).replace(/^name:/, ''); };
+      var close = function (o, L, k) { if (o[k]) { L.push(o[k]); delete o[k]; } };
+      var grow = function (o, k, d) { var r = o[k] || (o[k] = { k: k, n: pn(k), v: 0, tb: 0, from: d.date }); r.v++; r.d = d.date; r.id = d.id; };
+      prow.forEach(function (w) {
+        w.cells.forEach(function (c) {
+          var k = c.k, t = tot[k] || (tot[k] = { r: 0, g: 0, a: 0, dr: null, dl: null });
+          if (c.c === 'r') { grow(ra, k, w.d); close(rr, E.xr, k); t.r++; t.dr = w.d; }
+          else if (c.c === 'g' || c.c === 'a') { grow(rr, k, w.d); close(ra, E.xa, k); t[c.c]++; t.dl = w.d; }
+          else { close(ra, E.xa, k); close(rr, E.xr, k); }
+        });
+      });
+      Object.keys(ra).forEach(function (k) { ra[k].live = true; E.xa.push(ra[k]); });
+      Object.keys(rr).forEach(function (k) { rr[k].live = true; E.xr.push(rr[k]); });
+      [E.xa, E.xr].forEach(function (L) { L.forEach(function (r) { r.x = r.v > 1 ? 'dal ' + dmy(r.from) + ' al ' + dmy(r.d) : dmy(r.d); }); });
+      Object.keys(tot).forEach(function (k) {
+        var t = tot[k];
+        if (t.r) E.ta.push({ k: k, n: pn(k), v: t.r, tb: 0, d: t.dr.date, id: t.dr.id, x: 'l’ultima il ' + dmy(t.dr.date) });
+        if (t.g + t.a) E.tr.push({ k: k, n: pn(k), v: t.g + t.a, tb: t.a, d: t.dl.date, id: t.dl.id, x: plural(t.g, 'giallo', 'gialli') + ', ' + plural(t.a, 'arancione', 'arancioni') });
+      });
+    } catch (e) {}
     E.pv.forEach(function (r) { r.n = nm[r.k] || r.n; r.x = r.v > 1 ? 'dal ' + dmy(r.from) + ' al ' + dmy(r.d) : dmy(r.d); });
     E.ts.forEach(function (r) { r.x = r.v > 1 ? 'dal ' + dmy(r.from) + ' al ' + dmy(r.d) : dmy(r.d); });
     /* collezionista: medaglie in totale; la data è quella in cui ha raggiunto il totale */
@@ -4149,7 +4177,7 @@ try {
     return out;
   }
   function recDisp(r, e) { return e.disp || String(e.v); }
-  function recUnit(r, e) { return r.id === 'ne' || r.id === 'vo' || r.id === 'mv' || r.id === 'mc' || r.id === 'xp' ? '' : e.v === 1 && r.id === 'xv' ? 'volta' : e.v === 1 && r.id === 'xt' ? 'compagno' : e.v === 1 && r.id === 'xs' ? 'suicidio' : e.v === 1 && r.id === 'xc' ? 'avviso' : (e.v === 1 && r.id === 'ts' ? 'serata' : e.v === 1 && r.id === 'pv' ? 'lunedì' : e.v === 1 && r.id === 'co' ? 'medaglia' : r.u); }
+  function recUnit(r, e) { return r.id === 'ne' || r.id === 'vo' || r.id === 'mv' || r.id === 'mc' || r.id === 'xp' ? '' : e.v === 1 && r.id === 'xv' ? 'volta' : e.v === 1 && r.id === 'ta' ? 'assenza' : e.v === 1 && r.id === 'tr' ? 'ritardo' : e.v === 1 && r.id === 'xs' ? 'suicidio' : e.v === 1 && r.id === 'xc' ? 'avviso' : (e.v === 1 && r.id === 'ts' ? 'serata' : e.v === 1 && r.id === 'pv' ? 'lunedì' : e.v === 1 && r.id === 'co' ? 'medaglia' : r.u); }
   var REC = { det: null };
   async function renderRec() {
     var box = $('#rec'); if (!box) return;
@@ -4163,7 +4191,7 @@ try {
       var R = recRank(E[r.id], true), a = R[0], cl = 'reccard' + (r.sh ? ' shame' : '');
       if (!a) return '<div class="' + cl + '"><h3>' + r.t + '</h3><p class="note">Ancora nessun dato.</p></div>';
       var pic = a.k ? avHtml(a.k, a.n, 'sqn') : '<span class="recsw" style="background:var(--' + (a.team === 'Rossa' ? 'ros' : 'blu') + ')" aria-hidden="true"></span>';
-      var when = r.id === 'ts' || r.id === 'pv' || r.id === 'co' ? a.x : dmy(a.d) + (a.x ? ' · ' + esc(a.x) : '');
+      var when = r.id === 'ts' || r.id === 'pv' || r.id === 'co' || r.id === 'xa' || r.id === 'xr' || r.id === 'ta' || r.id === 'tr' ? a.x : dmy(a.d) + (a.x ? ' · ' + esc(a.x) : '');
       return '<div class="' + cl + '"><h3>' + r.t + '</h3>' +
         '<div class="recmain">' + pic + '<div><div class="recv">' + esc(recDisp(r, a)) + (recUnit(r, a) ? '<small>' + recUnit(r, a) + '</small>' : '') + '</div>' +
         '<div class="recwho">' + esc(a.n) + (a.live ? '<span class="reclive">in corso</span>' : '') + '</div><div class="recx">' + when + '</div></div></div>' +
@@ -4172,7 +4200,7 @@ try {
     }
     var norm = REC_DEF.filter(function (r) { return !r.sh; }), sham = REC_DEF.filter(function (r) { return r.sh; });
     box.innerHTML = '<div class="recgrid">' + norm.map(card).join('') + '</div>' +
-      '<h3 class="sh3 recsh">Albo della vergogna</h3><p class="note">I primati che nessuno vuole. Il K/D conta dalle 30 morti in su, la precisione dai 100 colpi in su (solo serate con le statistiche di precisione), la vittima preferita è chi è stato ucciso più volte dallo stesso avversario in una serata.</p>' +
+      '<h3 class="sh3 recsh">Albo della vergogna</h3><p class="note">I primati che nessuno vuole. Il K/D conta dalle 30 morti in su, la precisione dai 100 colpi in su (solo serate con le statistiche di precisione), la vittima preferita è chi è stato ucciso più volte dallo stesso avversario in una serata. Assenze e ritardi vengono dalla pagina Presenze: un’assenza è un lunedì in rosso (non ha giocato e non era in panchina), un ritardo un lunedì in giallo o arancione. Una serata in verde o in panchina interrompe le serie, un’assenza interrompe quella dei ritardi.</p>' +
       '<div class="recgrid">' + sham.map(card).join('') + '</div><p class="note" style="margin-top:12px">A parità vale chi ci è arrivato prima. Nel voto del pagellone, a parità di voto vince la prestazione più netta rispetto agli altri presenti. “In corso” vuol dire che la serie non si è ancora interrotta. Mappa più veloce e più combattuta contano solo le mappe finite al limite di ' + L.MAX_KILL + ' kill; il tempo va dall’inizio della mappa alla fine. I danni ci sono solo dalle serate con le statistiche di precisione (dal 6 dicembre 2026).</p>';
   }
   /* record battuti dalla serata aperta, rispetto alle serate precedenti */
