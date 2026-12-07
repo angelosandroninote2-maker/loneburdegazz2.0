@@ -694,6 +694,8 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 .award .an { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .award .acnt { flex: none; text-align: right; font-family: var(--f-mono); font-size: 13px; line-height: 1.15; white-space: nowrap; }
 .award .acnt b { font-size: 15px; }
+.award.shame { background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in srgb, var(--ink) 5%, transparent) 9px 18px); }
+.award .shtag { margin-left: 8px; padding: 0 5px; border: 1px solid var(--muted); border-radius: 3px; font-size: 11px; letter-spacing: .06em; color: var(--ink2); }
 .award .acnt small { display: block; font-family: var(--f-body); font-size: 11px; color: var(--muted); }
 /* ---- rivalità nel profilo ---- */
 .pst .pb { grid-template-columns: minmax(0, 1fr); }
@@ -1500,7 +1502,7 @@ try {
         var p = m.players[k], a = agg[k];
         if (!a) {
           a = agg[k] = { key: k, name: p.name, bot: p.bot, maps: 0, mapsWon: 0, best: 0, agree: 0, of: 0,
-            weapons: {}, victims: {}, killers: {}, perMap: [], ws: {}, wsOn: false };
+            weapons: {}, victims: {}, killers: {}, perMap: [], ws: {}, wsOn: false, wsKills: 0 };
           SUM.forEach(function (f) { a[f] = 0; });
         }
         /* coerenza con la squadra dedotta e cambi di lato nella mappa */
@@ -1522,7 +1524,7 @@ try {
         });
         /* precisione: solo dalle mappe che hanno le righe weaponstats (i log vecchi non le hanno) */
         if (m.ws) {
-          a.wsOn = true;
+          a.wsOn = true; a.wsKills += p.kills;
           Object.keys(p.ws || {}).forEach(function (w) {
             var s = p.ws[w], d = a.ws[w] || (a.ws[w] = [0, 0, 0, 0, 0, 0]);
             for (var i = 0; i < 6; i++) d[i] += s[i] || 0;
@@ -1695,6 +1697,8 @@ try {
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var nf = new Intl.NumberFormat('it-IT');
+  /* migliaia sempre col punto (Intl in italiano non lo mette sotto i 10.000) */
+  function thou(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   var S = { parsed: null, r: null, names: ['Squadra Blu', 'Squadra Rossa'], swap: false, overrides: {}, scope: 'all', bots: false,
     sort: { col: 'kills', dir: -1 }, open: {}, label: '', view: 'serata', source: 'demo', savedId: null };
 
@@ -1921,7 +1925,7 @@ try {
   }
 
   /* ---------- premi ---------- */
-  /* i 10 premi: [titolo, valore, minimo, testo, icona della medaglia]. Nuovi premi sempre in fondo: l'indice identifica il premio nei conteggi */
+  /* i premi: [titolo, valore, minimo, testo, icona della medaglia, premio della vergogna]. Nuovi premi sempre in fondo: l'indice identifica il premio nei conteggi */
   var AW_DEF = [
     ['Re del frag', function (p) { return p.kills; }, 1, function (v) { return v + ' kill'; }, 'M4 17h16l1.5-10-5.5 4-4-6.5-4 6.5-5.5-4z'],
     ['Miglior K/D', function (p) { return p.kills >= 30 ? kd(p.kills, p.deaths) : null; }, 0, function (v) { return v.toFixed(2) + ' kill per morte'; }, 'M5 19 19 5M7 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M17 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5'],
@@ -1933,7 +1937,16 @@ try {
     ['Piromane', function (p) { return p.molotovs; }, 1, function (v) { return plural(v, 'molotov lanciata', 'molotov lanciate'); }, 'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 0-5 1-8z'],
     ['Il bersaglio', function (p) { return p.deaths; }, 1, function (v) { return v + ' morti'; }, 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2'],
     /* precisione più alta, minimo 50 colpi sparati; nelle serate senza righe weaponstats non viene assegnato */
-    ['Mira d’acciaio', function (p) { return p.wsOn && p.shots >= 50 ? p.hits / p.shots : null; }, 0, function (v) { return Math.round(v * 100) + '% dei colpi a segno'; }, 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M14 10l7-7M17 3h4v4']
+    ['Mira d’acciaio', function (p) { return p.wsOn && p.shots >= 50 ? p.hits / p.shots : null; }, 0, function (v) { return Math.round(v * 100) + '% dei colpi a segno'; }, 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M14 10l7-7M17 3h4v4'],
+    /* kill sui giocatori veri, senza bot */
+    ['Cacciatore di umani', function (p) { return p.kh || 0; }, 1, function (v) { return plural(v, 'kill su umani', 'kill su umani'); }, 'M12 6.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M7.5 18c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4M12 2v3M12 19v3M2 12h3M19 12h3'],
+    /* danni inflitti: solo dalle serate con le righe weaponstats */
+    ['Spaccaossa', function (p) { return p.wsOn && p.dmg ? p.dmg : null; }, 1, function (v) { return thou(v) + ' danni'; }, 'M12 2l2 6 6-2-4 5 5 4h-6l1 6-4-4-4 4 1-6H3l5-4-4-5 6 2z'],
+    ['Vendicatore', function (p) { return p.rev || 0; }, 2, function (v) { return plural(v, 'vendetta', 'vendette'); }, 'M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4M9.5 9.5l5 5M14.5 9.5l-5 5'],
+    /* premi della vergogna: medaglia grigia */
+    ['La statua', function (p) { return p.campers || 0; }, 3, function (v) { return plural(v, 'avviso', 'avvisi'); }, 'M12 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M9 9.5h6l-1 6.5h-4zM6 16h12v5H6z', 1],
+    /* colpi sparati per kill, contando solo le kill delle mappe con weaponstats */
+    ['Grilletto facile', function (p) { return p.wsOn && p.shots >= 50 && p.wsKills >= 10 ? p.shots / p.wsKills : null; }, 0, function (v) { return v.toFixed(1).replace('.', ',') + ' colpi per kill'; }, 'M5 20V9.5L6.5 5 8 9.5V20zM10.5 20V9.5L12 5l1.5 4.5V20zM16 20V9.5L17.5 5 19 9.5V20z', 1]
   ];
   /* vincitori dei premi tra i giocatori di una serata (giocatori come escono da analyze) */
   function awardWinners(players) {
@@ -1944,15 +1957,21 @@ try {
       return best ? { i: i, d: d, p: best.p, v: best.v } : null;
     }).filter(Boolean);
   }
+  /* colori della medaglia: oro, oppure grigio ferro per i premi della vergogna */
+  function medalCol(i) {
+    return AW_DEF[i] && AW_DEF[i][5] ? { r0: '#5d656d', r1: '#5d656d', disk: '#9aa3ab', edge: '#5d656d', ring: '#cfd5da', ico: '#22272c' }
+      : { r0: null, r1: null, disk: '#f0a830', edge: '#a87b10', ring: '#ffd77a', ico: '#5a3d00' };
+  }
   function medalSvg(i) {
-    return '<svg viewBox="0 0 34 46" aria-hidden="true"><path d="M5 0h9l5 17h-9z" style="fill:var(--blu)"/><path d="M29 0h-9l-5 17h9z" style="fill:var(--ros)"/>' +
-      '<circle cx="17" cy="30" r="14" fill="#f0a830" stroke="#a87b10" stroke-width="1.6"/><circle cx="17" cy="30" r="10.6" fill="none" stroke="#ffd77a" stroke-width="1"/>' +
-      '<g transform="translate(9.8 22.8) scale(.6)" fill="none" stroke="#5a3d00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + AW_DEF[i][4] + '"/></g></svg>';
+    var c = medalCol(i);
+    return '<svg viewBox="0 0 34 46" aria-hidden="true"><path d="M5 0h9l5 17h-9z" style="fill:' + (c.r0 || 'var(--blu)') + '"/><path d="M29 0h-9l-5 17h9z" style="fill:' + (c.r1 || 'var(--ros)') + '"/>' +
+      '<circle cx="17" cy="30" r="14" fill="' + c.disk + '" stroke="' + c.edge + '" stroke-width="1.6"/><circle cx="17" cy="30" r="10.6" fill="none" stroke="' + c.ring + '" stroke-width="1"/>' +
+      '<g transform="translate(9.8 22.8) scale(.6)" fill="none" stroke="' + c.ico + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + AW_DEF[i][4] + '"/></g></svg>';
   }
   /* premi di una serata archiviata, ricalcolati dai suoi dettagli (stessa regola della serata aperta) */
   var AWC = {};
-  function awardsOfDoc(d) {
-    var det = PL.det && PL.det[d.id];
+  function awardsOfDoc(d, dets) {
+    var det = (dets || PL.det || {})[d.id];
     if (!det) return [];
     if (AWC[d.id] && AWC[d.id].det === det) return AWC[d.id].list;
     var list = [];
@@ -1978,7 +1997,7 @@ try {
     box.className = 'awards md';
     box.innerHTML = W.map(function (w) {
       var b = w.p;
-      return '<div class="award"><span class="medal">' + medalSvg(w.i) + '</span><div class="ab"><div class="eyebrow">' + w.d[0] + '</div><div class="who"><i class="sw ' + sqc(b.squad) + '"></i>' + avHtml(b.key, b.name, sqc(b.squad)) + '<span class="an">' + esc(b.name) + '</span></div><div class="val num">' + w.d[3](w.v) + '</div></div>' +
+      return '<div class="award' + (w.d[5] ? ' shame' : '') + '"><span class="medal">' + medalSvg(w.i) + '</span><div class="ab"><div class="eyebrow">' + w.d[0] + (w.d[5] ? '<span class="shtag">vergogna</span>' : '') + '</div><div class="who"><i class="sw ' + sqc(b.squad) + '"></i>' + avHtml(b.key, b.name, sqc(b.squad)) + '<span class="an">' + esc(b.name) + '</span></div><div class="val num">' + w.d[3](w.v) + '</div></div>' +
         '<span class="acnt" data-awk="' + esc(canon(b.key)) + '" data-awi="' + w.i + '" title="Quante volte ' + esc(b.name) + ' ha vinto questo premio nella stagione in corso (serate archiviate)">🏅×<b>…</b><small>in stagione</small></span></div>';
     }).join('');
     var docs = [];
@@ -3597,11 +3616,12 @@ try {
   function cvMedal(x, i, cx, cy, r) {
     var s = r / 14;
     x.save(); x.translate(cx - 17 * s, cy - 30 * s); x.scale(s, s);
-    x.fillStyle = '#3987e5'; x.beginPath(); x.moveTo(5, 0); x.lineTo(14, 0); x.lineTo(19, 17); x.lineTo(10, 17); x.closePath(); x.fill();
-    x.fillStyle = '#e5484d'; x.beginPath(); x.moveTo(29, 0); x.lineTo(20, 0); x.lineTo(15, 17); x.lineTo(24, 17); x.closePath(); x.fill();
-    x.beginPath(); x.arc(17, 30, 14, 0, Math.PI * 2); x.fillStyle = '#f0a830'; x.fill(); x.strokeStyle = '#a87b10'; x.lineWidth = 1.6; x.stroke();
-    x.beginPath(); x.arc(17, 30, 10.6, 0, Math.PI * 2); x.strokeStyle = '#ffd77a'; x.lineWidth = 1; x.stroke();
-    try { x.translate(9.8, 22.8); x.scale(.6, .6); x.strokeStyle = '#5a3d00'; x.lineWidth = 2.4; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(new Path2D(AW_DEF[i][4])); } catch (e) {}
+    var c = medalCol(i);
+    x.fillStyle = c.r0 || '#3987e5'; x.beginPath(); x.moveTo(5, 0); x.lineTo(14, 0); x.lineTo(19, 17); x.lineTo(10, 17); x.closePath(); x.fill();
+    x.fillStyle = c.r1 || '#e5484d'; x.beginPath(); x.moveTo(29, 0); x.lineTo(20, 0); x.lineTo(15, 17); x.lineTo(24, 17); x.closePath(); x.fill();
+    x.beginPath(); x.arc(17, 30, 14, 0, Math.PI * 2); x.fillStyle = c.disk; x.fill(); x.strokeStyle = c.edge; x.lineWidth = 1.6; x.stroke();
+    x.beginPath(); x.arc(17, 30, 10.6, 0, Math.PI * 2); x.strokeStyle = c.ring; x.lineWidth = 1; x.stroke();
+    try { x.translate(9.8, 22.8); x.scale(.6, .6); x.strokeStyle = c.ico; x.lineWidth = 2.4; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(new Path2D(AW_DEF[i][4])); } catch (e) {}
     x.restore();
   }
   document.addEventListener('click', async function (e) {
@@ -4015,13 +4035,18 @@ try {
     { id: 'vo', t: 'Voto più alto al pagellone', u: '' },
     { id: 'ne', t: 'Serata più netta', u: '' },
     { id: 'ts', t: 'Serate vinte di fila', u: 'serate' },
-    { id: 'pv', t: 'Presenze in verde di fila', u: 'lunedì' }
+    { id: 'pv', t: 'Presenze in verde di fila', u: 'lunedì' },
+    { id: 'mv', t: 'Mappa più veloce', u: '' },
+    { id: 'mc', t: 'Mappa più combattuta', u: '' },
+    { id: 'md', t: 'Più danni in una mappa', u: 'danni' },
+    { id: 'co', t: 'Collezionista', u: 'medaglie' }
   ];
+  function mmss(sec) { return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
   function recColor(d, c) { var ov = d.presOv && d.presOv[c.k], e = d.pres && d.pres.p[c.k]; if (ov) return ov; if (e && (c.played || presC(e) !== 'r')) return presC(e); return c.played ? (d.pres ? 'v' : '?') : 'r'; }
   /* docs in ordine di data; det = {id: dettaglio}; restituisce per ogni record l'elenco delle imprese */
   function recEntries(docs, det) {
     var E = {}; REC_DEF.forEach(function (r) { E[r.id] = []; });
-    var nm = {};
+    var nm = {}, med = {};
     docs.forEach(function (d) {
       (d.players || []).forEach(function (p) { nm[canon(p.k)] = p.n; });
       (d.players || []).forEach(function (p) { if (p.K) E.ek.push({ k: canon(p.k), n: p.n, v: p.K, tb: 0, d: d.date, id: d.id, x: plural(p.m, 'mappa', 'mappe') }); });
@@ -4033,15 +4058,31 @@ try {
         if (diff > 0) E.ne.push({ k: null, team: r > b ? 'Rossa' : 'Blu', n: 'Squadra ' + (r > b ? 'Rossa' : 'Blu'), v: diff, tb: r + b, d: d.date, id: d.id, disp: Math.max(r, b) + '–' + Math.min(r, b), x: '' });
       }
       var dt = det && det[d.id];
-      if (dt) dt.maps.forEach(function (mp) {
+      if (dt) (dt.maps || []).forEach(function (mp, mi) {
         var lab = mp.label || mp.name || 'mappa';
-        mp.players.forEach(function (o) {
+        (mp.players || []).forEach(function (o) {
           if (o.b) return;
           var k = canon(o.k), n = nm[k] || o.n;
           if (o.kills) E.mk.push({ k: k, n: n, v: o.kills, tb: 0, d: d.date, id: d.id, x: lab });
           if (o.best) E.ms.push({ k: k, n: n, v: o.best, tb: 0, d: d.date, id: d.id, x: lab });
           if (o.hs) E.mh.push({ k: k, n: n, v: o.hs, tb: 0, d: d.date, id: d.id, x: lab });
+          /* danni: solo dalle mappe con le righe weaponstats ([arma, colpi, a segno, kill, headshot, compagni uccisi, danni]) */
+          if (mp.ws && o.ws) { var dm = 0; o.ws.forEach(function (x) { dm += +x[6] || 0; }); if (dm > 0) E.md.push({ k: k, n: n, v: dm, tb: 0, d: d.date, id: d.id, x: lab, disp: thou(dm) }); }
         });
+        /* mappe finite al limite di kill: durata e scarto; vince la squadra che ha vinto la mappa */
+        var sm = (d.maps || [])[mi], hi = Math.max(mp.ctScore || 0, mp.tScore || 0), lo = Math.min(mp.ctScore || 0, mp.tScore || 0);
+        if (!mp.complete || hi < L.MAX_KILL || !sm || (sm.s !== 0 && sm.s !== 1)) return;
+        var team = sm.s === redIdxOf(d) ? 'Rossa' : 'Blu', u = d.id + '#' + mi, a0 = secOf(mp.startTime), b0 = secOf(mp.endTime);
+        if (a0 != null && b0 != null) {
+          if (b0 < a0) b0 += 86400;
+          if (b0 > a0) E.mv.push({ k: null, team: team, n: 'Squadra ' + team, v: -(b0 - a0), tb: 0, d: d.date, id: d.id, u: u, x: lab, disp: mmss(b0 - a0) });
+        }
+        E.mc.push({ k: null, team: team, n: 'Squadra ' + team, v: -(hi - lo), tb: 0, d: d.date, id: d.id, u: u, x: lab, disp: hi + '–' + lo });
+      });
+      /* medaglie della serata (premi ricalcolati dal dettaglio) */
+      if (dt) awardsOfDoc(d, det).forEach(function (w) {
+        var c = med[w.k] || (med[w.k] = { k: w.k, n: w.n, v: 0, tb: 0 });
+        c.v++; c.d = d.date; c.id = d.id;
       });
     });
     /* serie di serate vinte dalla stessa squadra */
@@ -4066,6 +4107,8 @@ try {
     Object.keys(run).forEach(function (k) { run[k].live = true; E.pv.push(run[k]); });
     E.pv.forEach(function (r) { r.n = nm[r.k] || r.n; r.x = r.v > 1 ? 'dal ' + dmy(r.from) + ' al ' + dmy(r.d) : dmy(r.d); });
     E.ts.forEach(function (r) { r.x = r.v > 1 ? 'dal ' + dmy(r.from) + ' al ' + dmy(r.d) : dmy(r.d); });
+    /* collezionista: medaglie in totale; la data è quella in cui ha raggiunto il totale */
+    Object.keys(med).forEach(function (k) { var c = med[k]; c.n = nm[k] || c.n; c.x = 'l’ultima il ' + dmy(c.d); E.co.push(c); });
     return E;
   }
   /* classifica: valore, poi spareggio, poi chi ci è arrivato prima; un posto per ogni giocatore o squadra */
@@ -4073,11 +4116,11 @@ try {
     var L2 = list.slice().sort(function (a, b) { return b.v - a.v || b.tb - a.tb || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0); });
     if (!distinct) return L2;
     var seen = {}, out = [];
-    L2.forEach(function (e) { var h = e.k || (e.team && e.from ? e.team + e.from : e.id); if (!seen[h]) { seen[h] = 1; out.push(e); } });
+    L2.forEach(function (e) { var h = e.u || e.k || (e.team && e.from ? e.team + e.from : e.id); if (!seen[h]) { seen[h] = 1; out.push(e); } });
     return out;
   }
   function recDisp(r, e) { return e.disp || String(e.v); }
-  function recUnit(r, e) { return r.id === 'ne' || r.id === 'vo' ? '' : (e.v === 1 && r.id === 'ts' ? 'serata' : e.v === 1 && r.id === 'pv' ? 'lunedì' : r.u); }
+  function recUnit(r, e) { return r.id === 'ne' || r.id === 'vo' || r.id === 'mv' || r.id === 'mc' ? '' : (e.v === 1 && r.id === 'ts' ? 'serata' : e.v === 1 && r.id === 'pv' ? 'lunedì' : e.v === 1 && r.id === 'co' ? 'medaglia' : r.u); }
   var REC = { det: null };
   async function renderRec() {
     var box = $('#rec'); if (!box) return;
@@ -4091,13 +4134,13 @@ try {
       var R = recRank(E[r.id], true), a = R[0];
       if (!a) return '<div class="reccard"><h3>' + r.t + '</h3><p class="note">Ancora nessun dato.</p></div>';
       var pic = a.k ? avHtml(a.k, a.n, 'sqn') : '<span class="recsw" style="background:var(--' + (a.team === 'Rossa' ? 'ros' : 'blu') + ')" aria-hidden="true"></span>';
-      var when = r.id === 'ts' || r.id === 'pv' ? a.x : dmy(a.d) + (a.x ? ' · ' + esc(a.x) : '');
+      var when = r.id === 'ts' || r.id === 'pv' || r.id === 'co' ? a.x : dmy(a.d) + (a.x ? ' · ' + esc(a.x) : '');
       return '<div class="reccard"><h3>' + r.t + '</h3>' +
         '<div class="recmain">' + pic + '<div><div class="recv">' + esc(recDisp(r, a)) + (recUnit(r, a) ? '<small>' + recUnit(r, a) + '</small>' : '') + '</div>' +
         '<div class="recwho">' + esc(a.n) + (a.live ? '<span class="reclive">in corso</span>' : '') + '</div><div class="recx">' + when + '</div></div></div>' +
         (R.length > 1 ? '<div class="recpod">' + R.slice(1, 3).map(function (e, i) { return '<div><span>' + (i + 2) + '. ' + esc(e.n) + (e.live ? ' · in corso' : '') + '</span><span>' + esc(recDisp(r, e)) + (recUnit(r, e) ? ' ' + recUnit(r, e) : '') + ' · ' + (r.id === 'ts' || r.id === 'pv' ? dmy(e.d) : dmy(e.d)) + '</span></div>'; }).join('') + '</div>' : '') +
         '</div>';
-    }).join('') + '</div><p class="note" style="margin-top:12px">A parità vale chi ci è arrivato prima. Nel voto del pagellone, a parità di voto vince la prestazione più netta rispetto agli altri presenti. “In corso” vuol dire che la serie non si è ancora interrotta.</p>';
+    }).join('') + '</div><p class="note" style="margin-top:12px">A parità vale chi ci è arrivato prima. Nel voto del pagellone, a parità di voto vince la prestazione più netta rispetto agli altri presenti. “In corso” vuol dire che la serie non si è ancora interrotta. Mappa più veloce e più combattuta contano solo le mappe finite al limite di ' + L.MAX_KILL + ' kill; il tempo va dall’inizio della mappa alla fine. I danni ci sono solo dalle serate con le statistiche di precisione (dal 6 dicembre 2026).</p>';
   }
   /* record battuti dalla serata aperta, rispetto alle serate precedenti */
   async function recNew() {
@@ -4205,7 +4248,7 @@ try {
       x.textAlign = 'center';
       RN.forEach(function (o, i) {
         var r = o.r, e = o.e, u = recUnit(r, e);
-        var txt = (o.eq ? '★ RECORD EGUAGLIATO · ' : '★ NUOVO RECORD · ') + e.n + ' · ' + recDisp(r, e) + (u ? ' ' + u : '') + ' · ' + r.t.toLowerCase().replace(/^più /, 'più ') + (e.x && r.id !== 'ts' && r.id !== 'pv' && r.id !== 'ek' ? ' (' + e.x + ')' : '');
+        var txt = (o.eq ? '★ RECORD EGUAGLIATO · ' : '★ NUOVO RECORD · ') + e.n + ' · ' + recDisp(r, e) + (u ? ' ' + u : '') + ' · ' + r.t.toLowerCase().replace(/^più /, 'più ') + (e.x && r.id !== 'ts' && r.id !== 'pv' && r.id !== 'ek' && r.id !== 'co' ? ' (' + e.x + ')' : '');
         x.font = '900 28px ' + DISP; x.fillStyle = '#f0a830';
         var t2 = txt; while (x.measureText(t2).width > bw - 40 && t2.length > 10) t2 = t2.slice(0, -2) + '…';
         x.fillText(t2.toUpperCase(), W / 2, by + 36 + i * 34);
