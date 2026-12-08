@@ -595,23 +595,86 @@ dialog.pst::backdrop { background: rgba(10, 12, 15, .55); }
 .pst .row:last-child { border-bottom: 0; }
 .pst .row .num { font-family: var(--f-mono); font-size: 13px; }
 .pst .note { font-size: 12px; }
-.recgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
-.reccard { border: 1px solid var(--line); background: var(--surface); padding: 14px 16px; display: grid; gap: 10px; }
-.reccard h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.recmain { display: flex; align-items: center; gap: 12px; }
-.recmain .av { width: 56px; height: 56px; font-size: 22px; flex-shrink: 0; }
-.recsw { width: 56px; height: 56px; flex-shrink: 0; border: 1px solid var(--line); }
-.recv { font-family: var(--f-display); font-weight: 900; font-size: 44px; line-height: 1; }
+/* pagina Record: il trono e le mattonelle */
+.rech { font-family: var(--f-body); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); margin: 22px 0 10px; }
+.rech:first-child { margin-top: 0; }
+.rectr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.rectile, .rectc { position: relative; overflow: hidden; text-align: left; font: inherit; color: var(--ink); cursor: pointer; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); min-width: 0; }
+.rectile:hover, .rectc:hover { border-color: var(--ink2); }
+.rectile:focus-visible, .rectc:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.recemo { position: absolute; right: 12px; top: 50%; transform: translateY(-50%) rotate(-12deg); font-size: 40px; line-height: 1; opacity: .85; pointer-events: none; user-select: none; }
+.rectc { display: flex; align-items: center; gap: 16px; padding: 18px 20px; background: linear-gradient(135deg, color-mix(in srgb, #f0a830 11%, var(--surface)), var(--surface) 70%); border-color: color-mix(in srgb, #f0a830 40%, var(--line)); }
+.rectc .av { width: 76px; height: 76px; font-size: 30px; }
+.rectc .recemo { font-size: 58px; right: 16px; }
+.rectc > div { min-width: 0; }
+.recl { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--logo-acc, #f0a830); }
+.recv { font-family: var(--f-display); font-weight: 900; font-size: 34px; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .recv small { font-family: var(--f-body); font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 4px; }
-.recwho { font-weight: 700; }
-.recx { font-size: 13px; color: var(--muted); }
-.reccard.shame { background: repeating-linear-gradient(135deg, var(--surface) 0 9px, color-mix(in srgb, var(--ink) 5%, var(--surface)) 9px 18px); border-style: dashed; }
-.reccard.shame .recv { color: var(--ink2); }
-h3.recsh { margin-top: 28px; }
-.recpod { display: grid; gap: 2px; border-top: 1px dashed var(--line); padding-top: 8px; }
-.recpod div { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
-.recpod span:last-child { font-family: var(--f-mono); font-size: 12px; color: var(--ink2); }
-.reclive { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; border: 1px solid currentColor; color: #c98a12; margin-left: 6px; }
+.rectc .recv { font-size: 56px; line-height: 1; }
+.recsub { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.rectc .recsub { padding-right: 66px; }
+.recsub b { font-size: 16px; color: var(--ink); }
+.recgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.rectile { display: grid; gap: 4px; padding: 12px 14px; }
+.rectile h3 { font-family: var(--f-body); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rectile .recv { display: flex; align-items: center; gap: 8px; }
+.rectile .rvv { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; }
+.rectile .rvv small { margin-left: 0; }
+.rectile .rvv .reclive { margin-left: 2px; align-self: center; white-space: nowrap; }
+.rectile .recemo { position: static; transform: rotate(-12deg); font-size: 30px; flex: none; }
+.rectile .rvn { white-space: nowrap; }
+.recwho { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
+.recwho > span.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.recwho .av, .recwho .recsw { width: 24px; height: 24px; font-size: 11px; border-width: 1.5px; }
+.recsw { display: inline-block; flex: none; width: 24px; height: 24px; border-radius: 50%; }
+.rectc .recsw { width: 76px; height: 76px; }
+.rectile.empty { cursor: default; }
+.rectile.empty .note { font-size: 13px; }
+.rectile.shame { background: repeating-linear-gradient(135deg, var(--surface) 0 9px, color-mix(in srgb, var(--ink) 5%, var(--surface)) 9px 18px); border-style: dashed; }
+.rectile.shame .recv { color: var(--ink2); }
+.recinfo { font-size: 13px; color: var(--muted); margin: -4px 0 10px; }
+.recinfo summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+.recinfo summary::-webkit-details-marker { display: none; }
+.recinfo summary i { font-style: normal; font-weight: 800; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.recinfo p { margin-top: 4px; max-width: 80ch; }
+.recfoot { font-size: 12px; color: var(--muted); margin-top: 18px; max-width: 110ch; }
+dialog.recdlg { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 0; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; }
+dialog.recdlg::backdrop { background: rgba(10, 12, 15, .55); }
+.recdlg .rdb { position: relative; padding: 10px 20px 20px; }
+.recdlg .grab { display: none; }
+.recdlg .x { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; padding: 8px; min-height: 40px; cursor: pointer; }
+.recdlg .recl { margin: 8px 70px 10px 0; }
+.recdlg .rdm { display: flex; align-items: center; gap: 14px; }
+.recdlg .rdm .av, .recdlg .rdm .recsw { width: 64px; height: 64px; font-size: 26px; }
+.recdlg .rdm > div { min-width: 0; }
+.recdlg .recv { font-size: 46px; line-height: 1; }
+.recdlg .rdn { font-weight: 800; font-size: 18px; overflow-wrap: anywhere; }
+.recdlg .rdpod { list-style: none; margin: 16px 0 0; padding: 10px 0 0; border-top: 1px dashed var(--line); display: grid; gap: 6px; }
+.recdlg .rdpod li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.recdlg .rdpod li span:last-child { font-family: var(--f-mono); font-size: 12px; color: var(--ink2); text-align: right; white-space: nowrap; }
+.recdlg .rdpod li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 1099px) { .recgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rectr { grid-template-columns: 1fr; } }
+@media (max-width: 759px) {
+  .rectr { gap: 10px; }
+  .rectc { padding: 12px 14px; gap: 12px; }
+  .rectc .recsub { padding-right: 52px; }
+  .rectc .av, .rectc .recsw { width: 54px; height: 54px; font-size: 22px; }
+  .rectc .recv { font-size: 40px; }
+  .rectc .recemo { font-size: 40px; right: 12px; }
+  .recgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .rectile { padding: 10px 12px; }
+  .rectile h3 { font-size: 11px; letter-spacing: .06em; }
+  .rectile .recv { font-size: 26px; gap: 4px; }
+  .rectile .recwho { font-size: 14px; }
+  .rectile .recemo { font-size: 24px; }
+  dialog.recdlg { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: 0; max-height: 85vh; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  dialog.recdlg[open] { animation: recup .22s ease-out; }
+  .recdlg .grab { display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 6px; }
+  .recdlg .rdb { padding-top: 10px; touch-action: none; }
+}
+@keyframes recup { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { dialog.recdlg[open] { animation: none; } }
+.reclive { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; border: 1px solid currentColor; color: var(--logo-acc, #f0a830); margin-left: 6px; }
 .plmode { display: inline-flex; border: 1px solid var(--line); margin-bottom: 14px; }
 .plmode button { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 12px; border: 0; background: var(--bg); color: var(--muted); cursor: pointer; }
 .plmode button + button { border-left: 1px solid var(--line); }
@@ -950,6 +1013,7 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .8); }
     <section class="sec">
       <header><h2>Albo dei record</h2><p id="recnote"></p></header>
       <div id="rec"></div>
+      <dialog id="recdlg" class="recdlg" aria-labelledby="recdt"><div class="rdb" id="recdb"></div></dialog>
     </section>
   </div>
 
@@ -4055,6 +4119,13 @@ try {
     { id: 'ta', t: 'Più assenze in totale', u: 'assenze', sh: 1 },
     { id: 'tr', t: 'Più ritardi in totale', u: 'ritardi', sh: 1 }
   ];
+  /* emoji delle mattonelle, per id di REC_DEF */
+  var REC_EMO = { mk: '💀', ek: '☠️', co: '🏅', ms: '🔥', mh: '🎯', md: '💥', mv: '⚡', mc: '⚔️', vo: '📝', ne: '🧹', ts: '🏆', pv: '✅',
+    xd: '🪦', xc: '⛺', xk: '📉', xp: '🙈', xv: '😵', xs: '🤦', xa: '👻', xr: '🐢', ta: '🛋️', tr: '⏰' };
+  var REC_TRONO = ['mk', 'ek', 'co'];
+  var REC_ORD = ['ms', 'mh', 'md', 'mv', 'mc', 'vo', 'ne', 'ts', 'pv'];
+  var REC_SHORTU = { xk: 'K/D' };
+  function recU(r, e) { return REC_SHORTU[r.id] || recUnit(r, e); }
   function mmss(sec) { return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
   function recColor(d, c) { var ov = d.presOv && d.presOv[c.k], e = d.pres && d.pres.p[c.k]; if (ov) return ov; if (e && (c.played || presC(e) !== 'r')) return presC(e); return c.played ? (d.pres ? 'v' : '?') : 'r'; }
   /* docs in ordine di data; det = {id: dettaglio}; restituisce per ogni record l'elenco delle imprese */
@@ -4187,22 +4258,62 @@ try {
     var need = docs.some(function (d) { return !PL.det || PL.det[d.id] === undefined; });
     if (need) { if (!box.innerHTML) box.innerHTML = '<p class="note">Carico i record…</p>'; await plotDetails(docs); if (S.view !== 'record') return; }
     var E = recEntries(docs, PL.det);
-    function card(r) {
-      var R = recRank(E[r.id], true), a = R[0], cl = 'reccard' + (r.sh ? ' shame' : '');
-      if (!a) return '<div class="' + cl + '"><h3>' + r.t + '</h3><p class="note">Ancora nessun dato.</p></div>';
-      var pic = a.k ? avHtml(a.k, a.n, 'sqn') : '<span class="recsw" style="background:var(--' + (a.team === 'Rossa' ? 'ros' : 'blu') + ')" aria-hidden="true"></span>';
-      var when = r.id === 'ts' || r.id === 'pv' || r.id === 'co' || r.id === 'xa' || r.id === 'xr' || r.id === 'ta' || r.id === 'tr' ? a.x : dmy(a.d) + (a.x ? ' · ' + esc(a.x) : '');
-      return '<div class="' + cl + '"><h3>' + r.t + '</h3>' +
-        '<div class="recmain">' + pic + '<div><div class="recv">' + esc(recDisp(r, a)) + (recUnit(r, a) ? '<small>' + recUnit(r, a) + '</small>' : '') + '</div>' +
-        '<div class="recwho">' + esc(a.n) + (a.live ? '<span class="reclive">in corso</span>' : '') + '</div><div class="recx">' + when + '</div></div></div>' +
-        (R.length > 1 ? '<div class="recpod">' + R.slice(1, 3).map(function (e, i) { return '<div><span>' + (i + 2) + '. ' + esc(e.n) + (e.live ? ' · in corso' : '') + '</span><span>' + esc(recDisp(r, e)) + (recUnit(r, e) ? ' ' + recUnit(r, e) : '') + ' · ' + (r.id === 'ts' || r.id === 'pv' ? dmy(e.d) : dmy(e.d)) + '</span></div>'; }).join('') + '</div>' : '') +
-        '</div>';
+    REC.E = E;
+    function pic(a) { return a.k ? avHtml(a.k, a.n, 'sqn') : '<span class="recsw" style="background:var(--' + (a.team === 'Rossa' ? 'ros' : 'blu') + ')" aria-hidden="true"></span>'; }
+    function val(r, a) { return '<div class="recv">' + esc(recDisp(r, a)) + (recU(r, a) ? '<small>' + recU(r, a) + '</small>' : '') + '</div>'; }
+    function emo(r) { return REC_EMO[r.id] ? '<span class="recemo" aria-hidden="true">' + REC_EMO[r.id] + '</span>' : ''; }
+    var live = '<span class="reclive">in corso</span>';
+    function throne(r) {
+      var a = recRank(E[r.id], true)[0];
+      if (!a) return '<div class="rectc"><div><span class="recl">' + r.t + '</span><p class="note">Ancora nessun dato.</p></div>' + emo(r) + '</div>';
+      return '<button type="button" class="rectc" data-rec="' + r.id + '" aria-haspopup="dialog" aria-label="' + esc(r.t + ': ' + recDisp(r, a) + ' ' + recU(r, a) + ', ' + a.n + '. Apri il podio') + '">' + pic(a) +
+        '<div><span class="recl">' + r.t + '</span>' + val(r, a) + '<div class="recsub"><b>' + esc(a.n) + '</b> · ' + recWhen(r, a) + (a.live ? live : '') + '</div></div>' + emo(r) + '</button>';
     }
-    var norm = REC_DEF.filter(function (r) { return !r.sh; }), sham = REC_DEF.filter(function (r) { return r.sh; });
-    box.innerHTML = '<div class="recgrid">' + norm.map(card).join('') + '</div>' +
-      '<h3 class="sh3 recsh">Albo della vergogna</h3><p class="note">I primati che nessuno vuole. Il K/D conta dalle 30 morti in su, la precisione dai 100 colpi in su (solo serate con le statistiche di precisione), la vittima preferita è chi è stato ucciso più volte dallo stesso avversario in una serata. Assenze e ritardi vengono dalla pagina Presenze: un’assenza è un lunedì in rosso (non ha giocato e non era in panchina), un ritardo un lunedì in giallo o arancione. Una serata in verde o in panchina interrompe le serie, un’assenza interrompe quella dei ritardi.</p>' +
-      '<div class="recgrid">' + sham.map(card).join('') + '</div><p class="note" style="margin-top:12px">A parità vale chi ci è arrivato prima. Nel voto del pagellone, a parità di voto vince la prestazione più netta rispetto agli altri presenti. “In corso” vuol dire che la serie non si è ancora interrotta. Mappa più veloce e più combattuta contano solo le mappe finite al limite di ' + L.MAX_KILL + ' kill; il tempo va dall’inizio della mappa alla fine. I danni ci sono solo dalle serate con le statistiche di precisione (dal 6 dicembre 2026).</p>';
+    function tile(r) {
+      var a = recRank(E[r.id], true)[0], cl = 'rectile' + (r.sh ? ' shame' : '');
+      if (!a) return '<div class="' + cl + ' empty"><h3 title="' + r.t + '">' + r.t + '</h3><p class="note">Ancora nessun dato.</p>' + emo(r) + '</div>';
+      return '<button type="button" class="' + cl + '" data-rec="' + r.id + '" aria-haspopup="dialog" aria-label="' + esc(r.t + ': ' + recDisp(r, a) + ' ' + recU(r, a) + ', ' + a.n + (a.live ? ', in corso' : '') + '. Apri il podio') + '"><h3 title="' + r.t + '">' + r.t + '</h3>' +
+        '<div class="recv"><span class="rvv"><span class="rvn">' + esc(recDisp(r, a)) + '</span>' + (recU(r, a) ? '<small>' + recU(r, a) + '</small>' : '') + (a.live ? live : '') + '</span>' + emo(r) + '</div>' +
+        '<div class="recwho">' + pic(a) + '<span class="nm">' + esc(a.n) + '</span></div></button>';
+    }
+    var byId = {}; REC_DEF.forEach(function (r) { byId[r.id] = r; });
+    var norm = REC_ORD.map(function (id) { return byId[id]; }).concat(REC_DEF.filter(function (r) { return !r.sh && REC_TRONO.indexOf(r.id) < 0 && REC_ORD.indexOf(r.id) < 0; })), sham = REC_DEF.filter(function (r) { return r.sh; });
+    box.innerHTML = '<h3 class="rech">Il trono</h3><div class="rectr">' + REC_TRONO.map(function (id) { return throne(byId[id]); }).join('') + '</div>' +
+      '<h3 class="rech">Tutti i record · tocca per il podio</h3><div class="recgrid">' + norm.map(tile).join('') + '</div>' +
+      '<h3 class="rech">Albo della vergogna</h3><details class="recinfo"><summary><i aria-hidden="true">i</i>I primati che nessuno vuole: come si contano</summary><p>K/D dalle 30 morti in su; precisione dai 100 colpi in su, solo nelle serate con le statistiche di precisione. Vittima preferita: chi è stato ucciso più volte dallo stesso avversario in una serata. Assenze e ritardi vengono dalla pagina Presenze: assenza = lunedì in rosso (non ha giocato e non era in panchina), ritardo = lunedì in giallo o arancione. Una serata in verde o in panchina interrompe le serie, un’assenza interrompe quella dei ritardi.</p></details>' +
+      '<div class="recgrid">' + sham.map(tile).join('') + '</div><p class="recfoot">A parità vale chi ci è arrivato prima. Nel voto del pagellone, a parità di voto vince la prestazione più netta rispetto agli altri presenti. “In corso” vuol dire che la serie non si è ancora interrotta. Mappa più veloce e più combattuta contano solo le mappe finite al limite di ' + L.MAX_KILL + ' kill; il tempo va dall’inizio della mappa alla fine. I danni ci sono solo dalle serate con le statistiche di precisione (dal 6 dicembre 2026).</p>';
   }
+  function recWhen(r, a) { return r.id === 'ts' || r.id === 'pv' || r.id === 'co' || r.id === 'xa' || r.id === 'xr' || r.id === 'ta' || r.id === 'tr' ? a.x : dmy(a.d) + (a.x ? ' · ' + esc(a.x) : ''); }
+  /* dettaglio di un record: pannello dal basso su telefono, finestrella al centro su computer */
+  function recOpen(id) {
+    var dlg = $('#recdlg'), body = $('#recdb'), r = REC_DEF.filter(function (x) { return x.id === id; })[0];
+    if (!dlg || !r || !REC.E) return;
+    var R = recRank(REC.E[r.id], true), a = R[0]; if (!a) return;
+    if (dlg.parentNode !== document.body) document.body.appendChild(dlg);
+    if (!dlg._w) { dlg._w = 1; dlg.addEventListener('close', function () { ovPop(); }); }
+    var pic = a.k ? avHtml(a.k, a.n, 'sqn') : '<span class="recsw" style="background:var(--' + (a.team === 'Rossa' ? 'ros' : 'blu') + ')" aria-hidden="true"></span>';
+    body.innerHTML = '<span class="grab" aria-hidden="true"></span><button type="button" class="x" data-recx>Chiudi</button>' +
+      '<h2 class="recl" id="recdt">' + r.t + '</h2><div class="rdm">' + pic + '<div><div class="recv">' + esc(recDisp(r, a)) + (recU(r, a) ? '<small>' + recU(r, a) + '</small>' : '') + '</div>' +
+      '<div class="rdn">' + esc(a.n) + (a.live ? '<span class="reclive">in corso</span>' : '') + '</div><div class="recsub">' + recWhen(r, a) + '</div></div></div>' +
+      (R.length > 1 ? '<ol class="rdpod">' + R.slice(1, 3).map(function (e, i) { return '<li><span>' + (i + 2) + '. ' + esc(e.n) + (e.live ? ' · in corso' : '') + '</span><span>' + esc(recDisp(r, e)) + (recU(r, e) ? ' ' + recU(r, e) : '') + ' · ' + dmy(e.d) + '</span></li>'; }).join('') + '</ol>' : '<p class="note" style="margin-top:14px">Nessun altro in classifica.</p>');
+    body.style.transform = '';
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
+    ovPush();
+  }
+  function recClose() { var d = $('#recdlg'); if (!d || !d.open) return; try { d.close(); } catch (e) { d.removeAttribute('open'); } }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var b = t.closest('[data-rec]'); if (b && !t.closest('#recdlg')) { recOpen(b.getAttribute('data-rec')); return; }
+    if (t.closest('[data-recx]') || t.id === 'recdlg') recClose();
+  });
+  (function () {
+    var y0 = null, dy = 0;
+    document.addEventListener('pointerdown', function (e) { var b = e.target.closest && e.target.closest('#recdb'); if (!b || e.target.closest('button') || !matchMedia('(max-width: 759px)').matches) return; y0 = e.clientY; dy = 0; b.style.transition = 'none'; });
+    document.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); $('#recdb').style.transform = dy ? 'translateY(' + dy + 'px)' : ''; });
+    function end() { if (y0 === null) return; var b = $('#recdb'); y0 = null; b.style.transition = 'transform .15s'; if (dy > 80) { b.style.transform = ''; recClose(); } else b.style.transform = ''; dy = 0; }
+    document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  })();
+  window.addEventListener('popstate', function () { if (!(history.state && history.state.lbgOv)) recClose(); });
   /* record battuti dalla serata aperta, rispetto alle serate precedenti */
   async function recNew() {
     if (!S.r || !S.parsed || S.r.date < RULES_SINCE || !A.docs) return [];
