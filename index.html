@@ -4053,7 +4053,7 @@ try {
     var w = PL.w, half = Math.floor(n / 2), seen = {}, sols = [];
     /* criteri grezzi (più basso = meglio): forza = distanza dal 50% a ranghi completi, presenze e puntualità = differenza tra le squadre,
        stile = differenza di aggressività, cambiare poco = giocatori spostati rispetto alle squadre attuali */
-    function rawOf(E, mv) { return { forza: Math.abs(E.pFull - 0.5), pres: Math.abs(E.ex1 - E.ex2), punt: Math.abs(E.pu1 - E.pu2), stile: E.dag, stab: mv }; }
+    function rawOf(E, mv) { return { forza: Math.abs(E.pFull - 0.5), pres: Math.abs(E.p - 0.5), punt: Math.abs(E.pu1 - E.pu2), stile: E.dag, stab: mv }; }
     function cost(t1, t2) {
       var E = plotEval(M, t1, t2);
       var moves = Math.min(t1.filter(function (k) { return red.indexOf(k) < 0; }).length + t2.filter(function (k) { return blue.indexOf(k) < 0; }).length,
@@ -4100,13 +4100,15 @@ try {
     PL.res = { M: M, top: top, cur: cur, n: sols.length, nOk: ok.length, alt: altMode, stab: red.length > 0 && blue.length > 0 };
   }
   /* entro il limite: la percentuale mostrata (arrotondata) sta tra 45 e 55 */
-  function plotOk(E) { var x = Math.round(E.pFull * 100); return x >= 100 - PL_LIM && x <= PL_LIM; }
+  function plotIn(p) { var x = Math.round(p * 100); return x >= 100 - PL_LIM && x <= PL_LIM; }
+  /* con Presenze > 0 anche la percentuale "con le presenze" deve stare nel limite */
+  function plotOk(E) { return plotIn(E.pFull) && (!PL.w.pres || plotIn(E.p)); }
   /* dettaglio dei criteri: barretta vuota = la combinazione migliore, piena = la peggiore tra quelle provate */
   function plotDet(s, R, txt) {
     if (!s.nrm) return '';
     var r = s.raw, f2 = function (v) { return v.toFixed(1); };
     var it = [['forza', 'Forza', '±' + Math.round(r.forza * 100) + '%', 'distanza dal 50% a ranghi completi'],
-      ['pres', 'Presenze', '±' + f2(r.pres), 'differenza di presenze attese tra le squadre'],
+      ['pres', 'Presenze', '±' + Math.round(r.pres * 100) + '%', 'distanza dal 50% con le presenze'],
       ['punt', 'Puntualità', '±' + Math.round(r.punt * 100) + '%', 'differenza di puntualità media tra le squadre'],
       ['stile', 'Stile', '±' + f2(r.stile), 'differenza di aggressività tra le squadre']];
     if (R.stab) it.push(['stab', 'Spostamenti', String(r.stab), 'giocatori spostati rispetto alle squadre attuali']);
@@ -4128,7 +4130,7 @@ try {
   }
   function plotCard(M, s, title, idx, R) {
     var E = s.E, pr = Math.round(E.pFull * 100), pp = Math.round(E.p * 100);
-    return '<div class="plcard' + (idx < 0 ? ' cur' : '') + (s.ok === false ? ' out' : '') + '"><h5><span>' + title + '</span><span class="pct">' + pr + '% – ' + (100 - pr) + '%</span><span class="meta">a ranghi completi' + (s.ok === false ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + ' · con le presenze ' + pp + '% – ' + (100 - pp) + '%' + (s.moves != null ? ' · ' + plural(s.moves, 'spostamento', 'spostamenti') + ' rispetto ad ora' : '') + '</span>' + altTxt(s, M) + '</h5>' +
+    return '<div class="plcard' + (idx < 0 ? ' cur' : '') + (s.ok === false ? ' out' : '') + '"><h5><span>' + title + '</span><span class="pct">' + pr + '% – ' + (100 - pr) + '%</span><span class="meta">a ranghi completi' + (s.ok === false && !plotIn(E.pFull) ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + ' · con le presenze ' + pp + '% – ' + (100 - pp) + '%' + (s.ok === false && PL.w.pres && !plotIn(E.p) ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + (s.moves != null ? ' · ' + plural(s.moves, 'spostamento', 'spostamenti') + ' rispetto ad ora' : '') + '</span>' + altTxt(s, M) + '</h5>' +
       '<div class="plbar"><i class="r" style="width:' + pr + '%"></i><i class="b" style="width:' + (100 - pr) + '%"></i></div>' +
       '<div class="plteams">' + plotTeamHtml(M, s.t1, true, { ex: E.ex1, pu: E.pu1 }) + plotTeamHtml(M, s.t2, false, { ex: E.ex2, pu: E.pu2 }) + '</div>' +
       plotDet(s, R) +
@@ -4313,7 +4315,7 @@ try {
     var vt = function (k) { var a = M.by[k]; return a && a.voto != null ? ' (' + a.voto + ')' : ''; };
     function card(s, title, cur) {
       var E = s.E, p = Math.round(E.pFull * 100), pp = Math.round(E.p * 100);
-      return '<div class="pp-card' + (cur ? ' cur' : '') + '"><h3><span>' + title + '</span><b>' + p + '% – ' + (100 - p) + '%</b><span class="m">a ranghi completi' + (s.ok === false ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + ' · con le presenze ' + pp + '% – ' + (100 - pp) + '%' + (s.moves != null ? ' · ' + plural(s.moves, 'spostamento', 'spostamenti') + ' rispetto ad ora' : '') + (s.Ea ? ' · calcolata ' + modeName(M.mode === 'umani' ? 'tutti' : 'umani') + ' ' + Math.round(s.Ea.pFull * 100) + '% – ' + (100 - Math.round(s.Ea.pFull * 100)) + '%' : '') + '</span></h3>' +
+      return '<div class="pp-card' + (cur ? ' cur' : '') + '"><h3><span>' + title + '</span><b>' + p + '% – ' + (100 - p) + '%</b><span class="m">a ranghi completi' + (s.ok === false && !plotIn(E.pFull) ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + ' · con le presenze ' + pp + '% – ' + (100 - pp) + '%' + (s.ok === false && PL.w.pres && !plotIn(E.p) ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + (s.moves != null ? ' · ' + plural(s.moves, 'spostamento', 'spostamenti') + ' rispetto ad ora' : '') + (s.Ea ? ' · calcolata ' + modeName(M.mode === 'umani' ? 'tutti' : 'umani') + ' ' + Math.round(s.Ea.pFull * 100) + '% – ' + (100 - Math.round(s.Ea.pFull * 100)) + '%' : '') + '</span></h3>' +
         '<div class="pp-bar"><i style="width:' + p + '%;background:#d63a3a"></i><i style="width:' + (100 - p) + '%;background:#2a78d6"></i></div>' +
         '<div class="pp-t"><div><b>Squadra Rossa</b> · ' + s.t1.length + '<br>' + s.t1.map(function (k) { return esc(nm(k) + vt(k)); }).join(', ') + '<div class="m">presenze attese ' + E.ex1.toFixed(1) + ' · puntualità ' + Math.round(E.pu1 * 100) + '%</div></div>' +
         '<div class="b"><b>Squadra Blu</b> · ' + s.t2.length + '<br>' + s.t2.map(function (k) { return esc(nm(k) + vt(k)); }).join(', ') + '<div class="m">presenze attese ' + E.ex2.toFixed(1) + ' · puntualità ' + Math.round(E.pu2 * 100) + '%</div></div></div>' +
