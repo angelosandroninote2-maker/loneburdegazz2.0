@@ -802,11 +802,11 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 .stk .str .rk { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
 .stk .str .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stk .spk { display: block; width: 150px; height: 34px; overflow: visible; }
-.stk .spk .tk { stroke: var(--line); stroke-width: 1; }
-.stk .spk .tk.on { stroke: var(--muted); }
-.stk .spk .bl { stroke: var(--line); stroke-width: 1; opacity: .6; }
-.stk .spk .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.stk .spk .dot { stroke-width: 6; stroke-linecap: round; }
+.spk .tk { stroke: var(--line); stroke-width: 1; }
+.spk .tk.on { stroke: var(--muted); }
+.spk .bl { stroke: var(--line); stroke-width: 1; opacity: .6; }
+.spk .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spk .dot { stroke-width: 6; stroke-linecap: round; }
 .stk .str .lw, .stk .str .gap, .stk .str .pt { font-family: var(--f-mono); font-size: 13px; text-align: right; white-space: nowrap; }
 .stk .str .lw.hi { color: var(--pt-live, #2fbf71); font-weight: 700; }
 .stk .str .lw.z, .stk .str .gap { color: var(--muted); }
@@ -820,12 +820,22 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 .stk .std td { font-family: var(--f-mono); }
 .stk .std td:first-child, .stk .std td.l { font-family: var(--f-body); }
 .stk .std td.z { color: var(--muted); }
-.stk ~ .note { margin-top: 6px; }
+/* riquadro "Come si legge" sotto la classifica */
+.stleg { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 12px 24px; align-items: start; margin-top: 14px; padding: 14px 18px 16px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--logo-acc, #f0a830); border-radius: 0 6px 6px 0; color: var(--ink); }
+.stleg .lt { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 800; }
+.stleg .lt i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--logo-acc, #f0a830); color: var(--bg); font-family: Georgia, serif; font-style: italic; font-size: 13px; font-weight: 700; line-height: 1; }
+.stleg .ex { display: block; width: 100%; max-width: 300px; height: auto; overflow: visible; }
+.stleg .ex .el { font-family: var(--f-body); font-size: 11px; fill: var(--ink2); }
+.stleg .ex .ld { stroke: var(--muted); stroke-width: 1; fill: none; }
+.stleg ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.45; }
+.stleg .mob { display: none; }
 @media (max-width: 559px) {
   .stk .sth, .stk .str { grid-template-columns: 2.5ch 26px minmax(0, 1fr) 76px 6.5ch 3.5ch; column-gap: 7px; padding-left: 4px; padding-right: 4px; }
   .stk .sth .lw, .stk .str .lw { display: none; }
   .stk .spk { width: 76px; }
   .stk .std { padding-left: 12px; }
+  .stleg { grid-template-columns: minmax(0, 1fr); padding: 12px 12px 14px; }
+  .stleg .mob { display: inline; }
 }
 :root { --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647; --c9: #8c5a2b; --c10: #0f9fc0; --c11: #8a9a00; --c12: #b23fb8; }
 :root[data-theme="dark"] { --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263; --c9: #b9824e; --c10: #2ab8d8; --c11: #a9b81c; --c12: #d062d6; }
@@ -3444,6 +3454,39 @@ try {
 
   /* ---- classifica della stagione: punti cumulati (mappe vinte) lunedì per lunedì, un mini-grafico per riga ---- */
   var STR = { open: {} };
+  /* mini-grafico: cum[0..last] punti cumulati, nW lunedì della stagione, top = massimo della scala (uguale per tutti).
+     at: attributi del tag <svg> (classe nelle righe; posizione e misure nell'esempio del riquadro) */
+  function sparkSvg(o) {
+    var SW = 150, SH = 34, PX = 4, BASE = 28, nW = o.nW, last = o.last;
+    var X = function (w) { return (PX + (SW - 2 * PX) * w / nW).toFixed(1); }, Y = function (v) { return (BASE - (BASE - 3) * v / o.top).toFixed(1); };
+    var g = '<line class="bl" x1="' + X(0) + '" x2="' + X(nW) + '" y1="' + BASE + '" y2="' + BASE + '" vector-effect="non-scaling-stroke"/>';
+    for (var w = 1; w <= nW; w++) g += '<line class="tk' + (w <= last ? ' on' : '') + '" x1="' + X(w) + '" x2="' + X(w) + '" y1="' + (BASE + 2) + '" y2="' + SH + '" vector-effect="non-scaling-stroke"/>';
+    if (last) {
+      var pts = o.cum.slice(0, last + 1).map(function (v, w2) { return X(w2) + ',' + Y(v); }).join(' '), ex = X(last), ey = Y(o.cum[last]);
+      g += '<polyline class="ln" points="' + pts + '" style="stroke:' + o.c + (o.dash ? ';stroke-dasharray:5 3' : '') + '" vector-effect="non-scaling-stroke"/>' +
+        '<line class="dot" x1="' + ex + '" x2="' + ex + '" y1="' + ey + '" y2="' + ey + '" style="stroke:' + o.c + '" vector-effect="non-scaling-stroke"/>';
+    }
+    return '<svg ' + (o.at || 'class="spk"') + ' viewBox="0 0 ' + SW + ' ' + SH + '" preserveAspectRatio="none"' + (o.lbl ? ' role="img" aria-label="' + o.lbl + '"><title>' + o.lbl + '</title>' : ' aria-hidden="true">') + g + '</svg>';
+  }
+  /* riquadro "Come si legge": esempio disegnato con sparkSvg (3 lunedì: +5, +0, +4) e spiegazione delle colonne.
+     L'esempio è grande 180×60 dentro un disegno di 300×118; le coordinate delle etichette seguono quelle di sparkSvg */
+  function trendLegend() {
+    var ox = 16, oy = 30, sx = 180 / 150, sy = 60 / 34, nW = 8;
+    var px = function (w) { return ox + (4 + 142 * w / nW) * sx; }, py = function (v) { return oy + (28 - 25 * v / 10) * sy; };
+    var dx = px(3), dy = py(9), fx = (px(1) + px(2)) / 2, fy = py(5), tx = px(8), ty = oy + 32 * sy, f = function (n) { return n.toFixed(1); };
+    var ex = '<svg class="ex" viewBox="0 0 300 118" role="img" aria-label="Esempio di mini-grafico: 3 lunedì giocati su 8, con 5, 0 e 4 mappe vinte">' +
+      sparkSvg({ cum: [0, 5, 5, 9], nW: nW, last: 3, top: 10, c: 'var(--c1)', at: 'class="spk" x="' + ox + '" y="' + oy + '" width="180" height="60"' }) +
+      '<path class="ld" d="M' + f(dx + 3) + ' ' + f(dy - 4) + 'L100 19"/><text class="el" x="102" y="16">pallino = ultimo lunedì giocato</text>' +
+      '<path class="ld" d="M' + f(fx) + ' ' + f(fy + 4) + 'V99"/><text class="el" x="4" y="111">tratto piatto = 0 mappe o assente</text>' +
+      '<path class="ld" d="M' + f(tx + 3) + ' ' + f(ty) + 'L206 ' + f(ty - 7) + '"/><text class="el" x="208" y="' + f(ty - 14) + '"><tspan x="208">ogni tacca</tspan><tspan x="208" dy="13">= un lunedì</tspan></text></svg>';
+    return '<div class="stleg"><p class="lt"><i aria-hidden="true">i</i>Come si legge</p>' + ex + '<ul>' +
+      '<li><b>Pt</b>: mappe vinte in tutta la stagione. Vince la stagione chi ne ha di più dopo 8 lunedì.</li>' +
+      '<li><b>Andamento</b>: la linea sale ogni lunedì di quante mappe hai vinto quella sera. Più è ripida, più hai vinto. La scala è la stessa per tutti, così si possono confrontare le righe. Le tacche chiare sono i lunedì ancora da giocare.</li>' +
+      '<li><b>Ultimo lun.</b><span class="mob"> (visibile da PC)</span>: mappe vinte nell’ultima serata. In verde se sono 5 o più.</li>' +
+      '<li><b>Distacco</b>: quante mappe mancano per raggiungere il primo.</li>' +
+      '<li><b>Pari punti</b>: stessa posizione; l’ordine dentro il gruppo segue le kill.</li>' +
+      '<li><b>Tocca una riga</b> per vedere le serate di quel giocatore, lunedì per lunedì (mappe vinte, kill, assenze).</li></ul></div>';
+  }
   function renderTrend(s) {
     var box = $('#strend'); if (!box) return;
     var docs = seasonDocs(s);
@@ -3453,10 +3496,8 @@ try {
     var last = 0, evs = {}; docs.forEach(function (d) { var w = wkOf(d); last = Math.max(last, w); (evs[w] || (evs[w] = [])).push(d.date); });
     var pl = seasonPlayers(docs).sort(function (a, b) { return b.mw - a.mw || b.K - a.K || a.n.localeCompare(b.n, 'it'); });
     /* a pari punti stessa posizione (1, 1, 1, 4): le kill decidono solo l'ordine */
-    var tie = false;
     pl.forEach(function (a, i) {
       a.rk = i && a.mw === pl[i - 1].mw ? pl[i - 1].rk : i + 1;
-      if (i && a.mw === pl[i - 1].mw) tie = true;
       /* 12 colori distinti; dal 13° si ripetono, ma con la linea tratteggiata */
       a.c = 'var(--c' + (i % 12 + 1) + ')'; a.dash = i >= 12;
       a.cum = []; for (var w = 0; w <= last; w++) a.cum.push(0);
@@ -3473,19 +3514,9 @@ try {
     });
     Object.keys(STR.open).forEach(function (k) { if (!byK[k]) delete STR.open[k]; });
     /* stessa scala per tutti: massimo = punti del primo (almeno 10) */
-    var lead = pl.length ? pl[0].mw : 0, top = Math.max(10, lead), SW = 150, SH = 34, PX = 4, BASE = 28;
-    var X = function (w) { return (PX + (SW - 2 * PX) * w / nW).toFixed(1); }, Y = function (v) { return (BASE - (BASE - 3) * v / top).toFixed(1); };
-    var ticks = '<line class="bl" x1="' + X(0) + '" x2="' + X(nW) + '" y1="' + BASE + '" y2="' + BASE + '" vector-effect="non-scaling-stroke"/>';
-    for (var w = 1; w <= nW; w++) ticks += '<line class="tk' + (w <= last ? ' on' : '') + '" x1="' + X(w) + '" x2="' + X(w) + '" y1="' + (BASE + 2) + '" y2="' + SH + '" vector-effect="non-scaling-stroke"/>';
+    var lead = pl.length ? pl[0].mw : 0, top = Math.max(10, lead);
     function spark(a) {
-      var lbl = esc(a.n) + ': ' + plural(a.mw, 'punto', 'punti') + ' dopo ' + plural(last, 'lunedì', 'lunedì') + ' su ' + nW;
-      var line = '';
-      if (last) {
-        var pts = a.cum.map(function (v, w2) { return X(w2) + ',' + Y(v); }).join(' '), ex = X(last), ey = Y(a.cum[last]);
-        line = '<polyline class="ln" points="' + pts + '" style="stroke:' + a.c + (a.dash ? ';stroke-dasharray:5 3' : '') + '" vector-effect="non-scaling-stroke"/>' +
-          '<line class="dot" x1="' + ex + '" x2="' + ex + '" y1="' + ey + '" y2="' + ey + '" style="stroke:' + a.c + '" vector-effect="non-scaling-stroke"/>';
-      }
-      return '<svg class="spk" viewBox="0 0 ' + SW + ' ' + SH + '" preserveAspectRatio="none" role="img" aria-label="' + lbl + '"><title>' + lbl + '</title>' + ticks + line + '</svg>';
+      return sparkSvg({ cum: a.cum, nW: nW, last: last, top: top, c: a.c, dash: a.dash, lbl: esc(a.n) + ': ' + plural(a.mw, 'punto', 'punti') + ' dopo ' + plural(last, 'lunedì', 'lunedì') + ' su ' + nW });
     }
     function detail(a) {
       var rows = '';
@@ -3504,8 +3535,7 @@ try {
         '<span class="gap' + (gap ? '' : ' lead1') + '">' + (gap ? '−' + gap : 'in testa') + '</span><span class="pt">' + a.mw + '</span></button>' + (on ? detail(a) : '');
     }).join('');
     box.innerHTML = '<div class="stk"><div class="sth" aria-hidden="true"><span class="g">Giocatore</span><span>Andamento</span><span class="lw r">Ultimo lun.</span><span class="r">Distacco</span><span class="r">Pt</span></div>' + rows + '</div>' +
-      (tie ? '<p class="note">A parità di punti l’ordine segue le kill.</p>' : '') +
-      '<p class="note">Punti = mappe vinte. Tocca una riga per vedere le serate del giocatore.</p>';
+      trendLegend();
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-strk]'); if (!b) return;
