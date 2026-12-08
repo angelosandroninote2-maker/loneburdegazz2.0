@@ -836,6 +836,17 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 .stleg .ex .ld { stroke: var(--muted); stroke-width: 1; fill: none; }
 .stleg ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.45; }
 .stleg .mob { display: none; }
+.stleg .pfall { margin-top: 4px; }
+.stleg .pfall summary { display: inline-block; cursor: pointer; font-size: 12.5px; color: var(--ink2); text-decoration: underline; text-underline-offset: 2px; list-style: none; }
+.stleg .pfall summary::-webkit-details-marker { display: none; }
+.stleg .pfall summary:focus-visible { outline: 2px solid var(--logo-acc, #f0a830); outline-offset: 2px; }
+.stleg ul.pfl { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.35; max-width: 380px; }
+.stleg ul.pfl li { display: grid; grid-template-columns: minmax(0, 1fr) 3ch 4.5ch; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--line); }
+.stleg ul.pfl li.h { color: var(--muted); font-size: 11.5px; }
+.stleg ul.pfl b, .stleg ul.pfl small { text-align: right; font-variant-numeric: tabular-nums; }
+.stleg ul.pfl small { color: var(--ink2); font-size: 12px; }
+.stleg ul.pfl em { font-style: normal; color: var(--muted); }
+.stleg .pfall p { margin: 6px 0 0; font-size: 12.5px; color: var(--ink2); max-width: 520px; }
 @media (max-width: 559px) {
   .stk .sth, .stk .str { grid-template-columns: 2.5ch 26px minmax(0, 1fr) 76px 6.5ch 3.5ch; column-gap: 7px; padding-left: 4px; padding-right: 4px; }
   .stk .sth .lw, .stk .str .lw { display: none; }
@@ -1809,12 +1820,13 @@ try {
      Ogni statistica: [peso, nome (debug), funzione(p) -> numero o null se manca, verso (1 = più è meglio, −1 = meno è
      meglio), nome breve per il riquadro "Come si legge"]. p = giocatore come esce da analyze(), più:
      p.min = minuti giocati (tempo in squadra, dai log), p.minWs = minuti nelle mappe con le righe weaponstats,
-     p.aw = premi della serata (+1 ciascuno, −1 quelli in PERF.contro). per(p, x) = x al minuto giocato (o per mappa). */
+     p.aw = premi della serata (+1 ciascuno, −1 quelli della vergogna, 0 quelli in PERF.neutri). per(p, x) = x al minuto
+     giocato (o per mappa). */
   var PERF = {
     scala: 15,
-    /* premi che nel voto contano −1: quelli della vergogna (AW_DEF[i][5]) e questi, che premiano un dato negativo.
-       Solo per il voto: in pagina restano premi normali */
-    contro: ['Il bersaglio'],   /* più morti della serata */
+    /* premi che nel voto contano 0 (le morti contano già da sole). Solo per il voto: in pagina restano premi normali.
+       I premi della vergogna (AW_DEF[i][5]) contano −1 */
+    neutri: ['Il bersaglio'],   /* più morti della serata */
     stat: [
       /* i più importanti */
       [25, 'kill per minuto giocato', function (p) { return per(p, p.kills); }, 1, 'kill'],
@@ -1830,7 +1842,7 @@ try {
       [5, 'serie più lunga senza morire', function (p) { return p.best; }, 1, 'serie di kill'],
       [5, 'kill su umani per minuto', function (p) { return p.kh == null ? null : per(p, p.kh); }, 1, 'kill sugli umani'],
       /* premi della serata, stessa regola della pagina Serata (awardWinners). Nessun premio dipende dalla squadra
-         vincente; quelli in PERF.contro e quelli della vergogna tolgono 1 */
+         vincente; quelli della vergogna tolgono 1, quelli in PERF.neutri non contano */
       [5, 'premi della serata', function (p) { return p.aw; }, 1, 'premi'],
       [3, 'kill attraverso i muri per minuto', function (p) { return per(p, p.wb); }, 1, 'kill attraverso i muri'],
       /* colpi sparati per kill (come il premio "Grilletto facile"): solo mappe con weaponstats */
@@ -3538,7 +3550,7 @@ try {
           });
         });
         var aw = {};
-        awardWinners(r.players).forEach(function (w) { aw[w.p.key] = (aw[w.p.key] || 0) + (AW_DEF[w.i][5] || PERF.contro.indexOf(AW_DEF[w.i][0]) >= 0 ? -1 : 1); });
+        awardWinners(r.players).forEach(function (w) { aw[w.p.key] = (aw[w.p.key] || 0) + (PERF.neutri.indexOf(AW_DEF[w.i][0]) >= 0 ? 0 : AW_DEF[w.i][5] ? -1 : 1); });
         var ps = r.players.filter(function (p) { return !p.bot && p.maps > 0; }).map(function (p) {
           return Object.assign({}, p, { k: p.key, min: (sec[p.key] || 0) / 60, minWs: (secWs[p.key] || 0) / 60, aw: aw[p.key] || 0 });
         });
@@ -3605,20 +3617,23 @@ try {
     return '<div class="stleg"><p class="lt"><i aria-hidden="true">i</i>Come si legge</p>' + ex + '<ul>' +
       '<li><b>Pt</b>: mappe vinte dalla tua squadra mentre giocavi. Decide la classifica: vince la stagione chi ne ha di più dopo 8 lunedì.</li>' +
       '<li><b>Distacco</b>: mappe che mancano per raggiungere il primo.</li>' +
-      '<li><b>Prestazione</b>: come hai giocato TU ogni lunedì. Conta solo il tuo gioco, non le mappe vinte né il risultato della squadra. Il voto va da 0 a 100 e unisce ' + perfStatNames() + ', confrontate con gli altri giocatori presenti quella sera (i bot non contano). 50 = nella media: sopra la linea tratteggiata hai giocato meglio della media, sotto peggio. Un buco nella linea vuol dire che eri assente.</li>' +
+      '<li><b>Prestazione</b>: come hai giocato TU ogni lunedì. Conta solo il tuo gioco, non le mappe vinte né il risultato della squadra. Il voto va da 0 a 100 e unisce kill, K/D, danni, headshot, assist e precisione, più altre statistiche minori; morti, suicidi, compagni uccisi e campeggio tolgono punti. Le statistiche sono confrontate con gli altri giocatori presenti quella sera (i bot non contano). 50 = nella media: sopra la linea tratteggiata hai giocato meglio della media, sotto peggio. Un buco nella linea vuol dire che eri assente.' + perfStatList() + '</li>' +
       '<li><b>Forma</b><span class="mob"> (visibile da PC)</span>: il voto dell’ultima serata; la freccia dice se è sopra ▲ o sotto ▼ la tua media della stagione. “—” se eri assente l’ultimo lunedì.</li>' +
       '<li><b>Pari punti</b>: stessa posizione; l’ordine segue le kill.</li>' +
       '<li><b>Tocca una riga</b> per vedere le serate di quel soldato, con voto, mappe vinte e kill.</li></ul></div>';
   }
-  /* statistiche con peso > 0, per il testo del riquadro: le principali (peso ≥ 10), le altre, quelle che tolgono */
-  function perfStatNames() {
-    var and = function (n) { return n.length > 1 ? n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1] : n.join(''); };
-    var on = PERF.stat.filter(function (st) { return st[0] > 0; }), nm = function (st) { return st[4]; };
-    var big = on.filter(function (st) { return st[3] !== -1 && st[0] >= 10; }).map(nm), small = on.filter(function (st) { return st[3] !== -1 && st[0] < 10; }).map(nm),
-      neg = on.filter(function (st) { return st[3] === -1; }).map(nm);
-    if (on.some(function (st) { return st[1] === 'premi della serata'; })) neg.push('premi della vergogna');
-    return and(big) + (small.length ? ' (le più importanti), poi ' + and(small) : '') + (neg.length ? ' (' + and(neg) + ' tolgono punti)' : '');
+  /* "tutte le statistiche" nel riquadro: elenco completo con i pesi, generato da PERF (peso > 0). Resta aperto
+     anche quando la classifica si ridisegna (STR.leg) */
+  function perfStatList() {
+    var on = PERF.stat.filter(function (st) { return st[0] > 0; }), tot = on.reduce(function (a, st) { return a + st[0]; }, 0);
+    var li = on.map(function (st) {
+      return '<li><span>' + esc(st[1]) + (st[3] === -1 ? ' <em>(toglie punti)</em>' : '') + '</span><b>' + st[0] + '</b><small>' + Math.round(st[0] / tot * 100) + '%</small></li>';
+    }).join('');
+    var nt = on.some(function (st) { return st[1] === 'premi della serata'; }) ? '<p>Premi: +1 ciascuno; quelli della vergogna −1' +
+      (PERF.neutri.length ? '; ' + esc(PERF.neutri.join(', ')) + ' 0 (le morti contano già)' : '') + '. Tutto è diviso per i minuti giocati dove serve; danni, precisione e colpi per kill solo nelle serate che li hanno: altrimenti il loro peso passa alle altre.</p>' : '';
+    return '<details class="pfall"' + (STR.leg ? ' open' : '') + '><summary>tutte le statistiche</summary><ul class="pfl"><li class="h"><span>statistica</span><b>peso</b><small>quota</small></li>' + li + '</ul>' + nt + '</details>';
   }
+  document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('pfall')) STR.leg = e.target.open; }, true);
   function renderTrend(s) {
     var box = $('#strend'); if (!box) return;
     var docs = seasonDocs(s);
