@@ -695,6 +695,13 @@ dialog.recdlg::backdrop { background: rgba(10, 12, 15, .55); }
 .plteam .meta { font-size: 12px; color: var(--ink2); }
 .plbar { height: 8px; display: flex; margin: 6px 0 2px; }
 .plbar i { display: block; } .plbar .r { background: var(--ros); } .plbar .b { background: var(--blu); }
+.pldet { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12px; color: var(--ink2); }
+.pldet span { display: inline-flex; align-items: center; gap: 5px; }
+.pldet span.z { opacity: .45; }
+.pldet i { display: inline-block; width: 36px; height: 5px; background: var(--line); position: relative; }
+.pldet i b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink2); }
+.plcard.out h5 .pct { color: var(--ros); }
+.plwarn { border-left: 4px solid var(--ros); padding: 6px 10px; margin-bottom: 10px; font-size: 14px; }
 @media (max-width: 760px) { .plotgrid, .plteams { grid-template-columns: 1fr; } }
 .fzrest h4 { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
 .fzprev { margin-top: 18px; border: 1px solid var(--line); background: #0f1215; }
@@ -3982,6 +3989,7 @@ try {
   var RULES_SINCE = '2026-06-22';      /* divieto di AWP, SCAR-20 e G3SG1 */
   /* costanti tarate sulle mappe dal 22/06: con i bot (kill e morti totali) e solo contro umani */
   var PLC = { tutti: { HUM: 13.6, B: 0.072 }, umani: { HUM: 18, B: 0.084 } };
+  var PL_LIM = 55;                     /* le proposte non superano mai 55%-45% di forza a ranghi completi */
   var PL = { mode: 'tutti', HUM: 13.6, B: 0.072, DEC: 0.85, off: {}, res: null, w: { forza: 100, pres: 30, punt: 10, stile: 10, stab: 0 } };
   function hasHum(d) { return (d.players || []).some(function (p) { return p.Kh != null; }); }
   function plotModel(mode) {
@@ -4043,13 +4051,14 @@ try {
     if (M.mode === 'umani' && !M.nH) { PL.res = { err: 'Le battaglie in archivio non hanno ancora le kill contro umani. Importa il file di aggiornamento (pulsante “Importa archivio” nella pagina Archivio) oppure scegli “Con i bot”.' }; return; }
     var red = resolveList(F.red).map(function (p) { return p.k; }), blue = resolveList(F.blue).map(function (p) { return p.k; });
     var w = PL.w, half = Math.floor(n / 2), seen = {}, sols = [];
+    /* criteri grezzi (più basso = meglio): forza = distanza dal 50% a ranghi completi, presenze e puntualità = differenza tra le squadre,
+       stile = differenza di aggressività, cambiare poco = giocatori spostati rispetto alle squadre attuali */
+    function rawOf(E, mv) { return { forza: Math.abs(E.pFull - 0.5), pres: Math.abs(E.ex1 - E.ex2), punt: Math.abs(E.pu1 - E.pu2), stile: E.dag, stab: mv }; }
     function cost(t1, t2) {
       var E = plotEval(M, t1, t2);
       var moves = Math.min(t1.filter(function (k) { return red.indexOf(k) < 0; }).length + t2.filter(function (k) { return blue.indexOf(k) < 0; }).length,
         t1.filter(function (k) { return blue.indexOf(k) < 0; }).length + t2.filter(function (k) { return red.indexOf(k) < 0; }).length);
-      /* criteri grezzi: vengono riportati sulla stessa scala dopo aver visto tutte le combinazioni */
-      var raw = { forza: Math.abs(E.p - 0.5) + Math.abs(E.pFull - 0.5), pres: Math.abs(E.ex1 - E.ex2), punt: Math.abs(E.pu1 - E.pu2), stile: E.dag, stab: moves };
-      return { raw: raw, E: E, moves: moves };
+      return { raw: rawOf(E, moves), E: E, moves: moves };
     }
     function combos(start, pick, acc) {
       if (acc.length === pick) {
@@ -4061,28 +4070,50 @@ try {
       for (var i = start; i < keys.length; i++) { acc.push(keys[i]); combos(i + 1, pick, acc); acc.pop(); }
     }
     combos(0, half, []);
-    /* scale fisse: 1 punto di costo =
-       forza: squilibrio di 5 punti percentuali (cresce al quadrato: 60-40 costa molto più di 52-48)
-       presenze: mezza presenza attesa di differenza · puntualità: 15 punti di differenza
-       stile: 1,5 di differenza di aggressività · cambiare poco: 4 spostamenti */
-    sols.forEach(function (s) {
-      var r = s.raw;
-      var f = { forza: Math.pow(r.forza / 0.10, 2), pres: r.pres / 0.5, punt: r.punt / 0.15, stile: r.stile / 1.5, stab: r.stab / 4 };
-      s.c = Object.keys(f).reduce(function (a, c) { return a + w[c] / 100 * f[c]; }, 0);
-    });
-    sols.sort(function (a, b) { return a.c - b.c; });
+    var curK = keys.filter(function (k) { return red.indexOf(k) >= 0; }), curB = keys.filter(function (k) { return blue.indexOf(k) >= 0; });
+    var cur = null;
+    if (curK.length && curB.length) { cur = { t1: curK, t2: curB, E: plotEval(M, curK, curB) }; cur.raw = rawOf(cur.E, 0); }
+    /* ogni criterio va da 0 (la combinazione migliore possibile) a 1 (la peggiore tra tutte quelle provate),
+       poi si fa la somma pesata con i cursori: 100 contro 30 vale davvero "3 volte più importante" */
+    var CR = ['forza', 'pres', 'punt', 'stile', 'stab'], mx = {};
+    CR.forEach(function (c) { mx[c] = Math.max.apply(null, sols.map(function (s) { return s.raw[c]; })); });
+    function score(s) {
+      s.nrm = {}; s.c = 0;
+      CR.forEach(function (c) { s.nrm[c] = mx[c] > 1e-9 ? Math.min(s.raw[c] / mx[c], 1) : 0; s.c += w[c] / 100 * s.nrm[c]; });
+      s.ok = plotOk(s.E);
+    }
+    sols.forEach(score); if (cur) score(cur);
+    /* la forza è un vincolo minimo: si sceglie solo tra le combinazioni entro il 55%-45%; se non ce n'è nessuna, le più equilibrate */
+    var ok = sols.filter(function (s) { return s.ok; });
+    var pool = ok.length ? ok : sols.slice();
+    pool.sort(ok.length ? function (a, b) { return a.c - b.c || a.raw.forza - b.raw.forza; } : function (a, b) { return a.raw.forza - b.raw.forza || a.c - b.c; });
+    var top = pool.slice(0, 3);
     /* orientamento: la squadra che somiglia di più all'attuale Rossa resta Rossa */
-    sols.forEach(function (s) {
+    top.forEach(function (s) {
       var keepR = s.t1.filter(function (k) { return red.indexOf(k) >= 0; }).length + s.t2.filter(function (k) { return blue.indexOf(k) >= 0; }).length;
       var swapR = s.t2.filter(function (k) { return red.indexOf(k) >= 0; }).length + s.t1.filter(function (k) { return blue.indexOf(k) >= 0; }).length;
       if (swapR > keepR) { var tmp = s.t1; s.t1 = s.t2; s.t2 = tmp; s.E = plotEval(M, s.t1, s.t2); }
     });
-    var curK = keys.filter(function (k) { return red.indexOf(k) >= 0; }), curB = keys.filter(function (k) { return blue.indexOf(k) >= 0; });
-    var cur = curK.length && curB.length ? { t1: curK, t2: curB, E: plotEval(M, curK, curB) } : null, top = sols.slice(0, 3);
     /* confronto: le stesse squadre calcolate con l'altro modo */
     var altMode = M.mode === 'umani' ? 'tutti' : 'umani', Ma = plotModel(altMode);
     if (altMode === 'tutti' || Ma.nH) top.concat(cur ? [cur] : []).forEach(function (s) { s.Ea = plotEval(Ma, s.t1, s.t2); });
-    PL.res = { M: M, top: top, cur: cur, n: sols.length, alt: altMode };
+    PL.res = { M: M, top: top, cur: cur, n: sols.length, nOk: ok.length, alt: altMode, stab: red.length > 0 && blue.length > 0 };
+  }
+  /* entro il limite: la percentuale mostrata (arrotondata) sta tra 45 e 55 */
+  function plotOk(E) { var x = Math.round(E.pFull * 100); return x >= 100 - PL_LIM && x <= PL_LIM; }
+  /* dettaglio dei criteri: barretta vuota = la combinazione migliore, piena = la peggiore tra quelle provate */
+  function plotDet(s, R, txt) {
+    if (!s.nrm) return '';
+    var r = s.raw, f2 = function (v) { return v.toFixed(1); };
+    var it = [['forza', 'Forza', '±' + Math.round(r.forza * 100) + '%', 'distanza dal 50% a ranghi completi'],
+      ['pres', 'Presenze', '±' + f2(r.pres), 'differenza di presenze attese tra le squadre'],
+      ['punt', 'Puntualità', '±' + Math.round(r.punt * 100) + '%', 'differenza di puntualità media tra le squadre'],
+      ['stile', 'Stile', '±' + f2(r.stile), 'differenza di aggressività tra le squadre']];
+    if (R.stab) it.push(['stab', 'Spostamenti', String(r.stab), 'giocatori spostati rispetto alle squadre attuali']);
+    if (txt) return it.map(function (x) { return x[1] + ' ' + x[2]; }).join(' · ');
+    return '<div class="pldet">' + it.map(function (x) {
+      return '<span' + (PL.w[x[0]] ? '' : ' class="z"') + ' title="' + x[3] + ' · peso ' + PL.w[x[0]] + '">' + x[1] + ' ' + x[2] + ' <i><b style="width:' + Math.round(s.nrm[x[0]] * 100) + '%"></b></i></span>';
+    }).join('') + '</div>';
   }
   function plotTeamHtml(M, t, red, E1) {
     var nm = function (k) { var a = M.by[k]; return a ? a.n : (plotPlayers().filter(function (p) { return p.k === k; })[0] || { n: k }).n; };
@@ -4092,14 +4123,15 @@ try {
   function modeName(m) { return m === 'umani' ? 'solo contro umani' : 'con i bot'; }
   function altTxt(s, M) {
     if (!s.Ea) return '';
-    var a = Math.round(s.Ea.p * 100);
+    var a = Math.round(s.Ea.pFull * 100);
     return '<span class="alt">Calcolata ' + modeName(M.mode === 'umani' ? 'tutti' : 'umani') + ': ' + a + '% – ' + (100 - a) + '%</span>';
   }
-  function plotCard(M, s, title, idx) {
-    var E = s.E, pr = Math.round(E.p * 100);
-    return '<div class="plcard' + (idx < 0 ? ' cur' : '') + '"><h5><span>' + title + '</span><span class="pct">' + pr + '% – ' + (100 - pr) + '%</span><span class="meta">a ranghi completi ' + Math.round(E.pFull * 100) + '% – ' + (100 - Math.round(E.pFull * 100)) + '%' + (s.moves != null ? ' · ' + plural(s.moves, 'spostamento', 'spostamenti') + ' rispetto ad ora' : '') + '</span>' + altTxt(s, M) + '</h5>' +
+  function plotCard(M, s, title, idx, R) {
+    var E = s.E, pr = Math.round(E.pFull * 100), pp = Math.round(E.p * 100);
+    return '<div class="plcard' + (idx < 0 ? ' cur' : '') + (s.ok === false ? ' out' : '') + '"><h5><span>' + title + '</span><span class="pct">' + pr + '% – ' + (100 - pr) + '%</span><span class="meta">a ranghi completi' + (s.ok === false ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + ' · con le presenze ' + pp + '% – ' + (100 - pp) + '%' + (s.moves != null ? ' · ' + plural(s.moves, 'spostamento', 'spostamenti') + ' rispetto ad ora' : '') + '</span>' + altTxt(s, M) + '</h5>' +
       '<div class="plbar"><i class="r" style="width:' + pr + '%"></i><i class="b" style="width:' + (100 - pr) + '%"></i></div>' +
       '<div class="plteams">' + plotTeamHtml(M, s.t1, true, { ex: E.ex1, pu: E.pu1 }) + plotTeamHtml(M, s.t2, false, { ex: E.ex2, pu: E.pu2 }) + '</div>' +
+      plotDet(s, R) +
       (idx >= 0 ? '<div style="margin-top:10px"><button type="button" class="btn ghost sm" data-plot="apply" data-i="' + idx + '">Usa queste squadre</button></div>' : '') + '</div>';
   }
   /* ---- scheda statistiche medie (dal 22/06) ---- */
@@ -4251,7 +4283,7 @@ try {
   function pcx(v) { return v == null ? '–' : Math.round(v * 100) + '%'; }
   function renderPlot() {
     var M = plotModel();
-    $('#plotnote').innerHTML = 'Il Plotonometro usa le battaglie in archivio dal <b>' + dmy(RULES_SINCE) + '</b> (divieto di AWP, SCAR-20 e G3SG1): ora sono <b>' + M.docs.length + '</b>. Ogni serata che salvi entra nel calcolo. Conta soprattutto avere lo stesso numero di giocatori: un giocatore in più vale molto più della bravura.' +
+    $('#plotnote').innerHTML = 'Il Plotonometro usa le battaglie in archivio dal <b>' + dmy(RULES_SINCE) + '</b> (divieto di AWP, SCAR-20 e G3SG1): ora sono <b>' + M.docs.length + '</b>. Ogni serata che salvi entra nel calcolo. Conta soprattutto avere lo stesso numero di giocatori: un giocatore in più vale molto più della bravura. Le proposte restano sempre entro il ' + PL_LIM + '%-' + (100 - PL_LIM) + '% di forza; dentro quel limite i cursori decidono quanto conta ogni criterio.' +
       (PL.mode === 'umani' ? ' <b>Forza solo contro umani:</b> contano soltanto le kill fatte ai giocatori veri e le morti causate da loro; i bot non contano.' + (M.nH < M.docs.length ? ' Ci sono questi dati in <b>' + M.nH + ' serate su ' + M.docs.length + '</b>: per le altre usa “Aggiorna dai log” nella pagina Archivio.' : '') : '');
     Array.prototype.forEach.call(document.querySelectorAll('[data-plmode]'), function (b) { b.classList.toggle('on', b.dataset.plmode === PL.mode); b.setAttribute('aria-pressed', b.dataset.plmode === PL.mode ? 'true' : 'false'); });
     var who = plotPlayers();
@@ -4263,7 +4295,9 @@ try {
     var R = PL.res, box = $('#plotres');
     if (!R) box.innerHTML = '<p class="note">Spunta chi gioca, regola i pesi e premi “Calcola squadre”.</p>';
     else if (R.err) box.innerHTML = '<p class="note">' + esc(R.err) + '</p>';
-    else box.innerHTML = '<div class="plres">' + (R.cur ? plotCard(R.M, R.cur, 'Squadre attuali', -1) : '') + R.top.map(function (s, i) { return plotCard(R.M, s, 'Proposta ' + (i + 1), i); }).join('') + '</div><p class="note" style="margin-top:8px">Combinazioni provate: ' + R.n + '. La percentuale tiene conto di quanto spesso ognuno è presente.</p>';
+    else box.innerHTML = (R.nOk ? '' : '<p class="plwarn">Nessuna combinazione rientra nel ' + PL_LIM + '%-' + (100 - PL_LIM) + '% di forza: ecco le più equilibrate.</p>') +
+      '<div class="plres">' + (R.cur ? plotCard(R.M, R.cur, 'Squadre attuali', -1, R) : '') + R.top.map(function (s, i) { return plotCard(R.M, s, 'Proposta ' + (i + 1), i, R); }).join('') + '</div>' +
+      '<p class="note" style="margin-top:8px"><b>' + R.nOk + ' su ' + R.n + '</b> combinazioni entro il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' + (R.nOk && R.nOk < 3 ? ' (per questo le proposte sono meno di 3)' : '') + '. Le proposte sono ordinate con lo stesso punteggio usato per sceglierle. La percentuale grande è la forza a ranghi completi, cioè se vengono tutti; “con le presenze” tiene conto di quanto spesso ognuno è presente. Le barrette sotto ogni proposta: vuota = la migliore tra tutte le combinazioni, piena = la peggiore; in grigio chiaro i criteri con peso 0.</p>';
     var rows = M.list.slice().sort(function (a, b) { return (b.forza == null ? -999 : b.forza) - (a.forza == null ? -999 : a.forza); });
     $('#plotvoti').innerHTML = rows.length ? '<table class="stab"><thead><tr><th class="l">Giocatore</th><th>Serate</th><th>Forza</th><th>Kill–morti per mappa</th><th>Solo contro umani</th><th>Presenze</th><th>Puntuale</th><th>' + (PL.mode === 'umani' ? 'HS % su umani' : 'HS %') + '</th><th>' + (PL.mode === 'umani' ? 'Assist su umani' : 'Assist') + '/mappa</th><th>Precisione</th><th class="l">Stile</th></tr></thead><tbody>' +
       rows.map(function (a) { return '<tr><td class="l"><button type="button" class="pnbtn" data-plst="' + esc(a.k) + '" title="Statistiche medie di ' + esc(a.n) + '">' + avHtml(a.k, a.n, 'sqn') + '<span class="pnn">' + esc(a.n) + '</span></button></td><td>' + a.ev + '</td><td><b>' + (a.voto == null ? '–' : a.voto) + '</b></td><td' + (PL.mode === 'tutti' ? ' style="font-weight:700"' : '') + '>' + fx(a.forzaT) + '</td><td' + (PL.mode === 'umani' ? ' style="font-weight:700"' : '') + '>' + fx(a.forzaU) + '</td><td>' + Math.round(a.pres * 100) + '%</td><td>' + Math.round(a.punt * 100) + '%</td><td>' + pcx(a.hs) + '</td><td>' + (a.sup == null ? '–' : a.sup.toFixed(1)) + '</td><td>' + pcx(a.acc) + '</td><td class="l">' + a.stile + '</td></tr>'; }).join('') + '</tbody></table>' +
@@ -4278,11 +4312,12 @@ try {
     var nm = function (k) { var a = M.by[k]; return a ? a.n : ((all.filter(function (p) { return p.k === k; })[0] || { n: k }).n); };
     var vt = function (k) { var a = M.by[k]; return a && a.voto != null ? ' (' + a.voto + ')' : ''; };
     function card(s, title, cur) {
-      var E = s.E, p = Math.round(E.p * 100), pf = Math.round(E.pFull * 100);
-      return '<div class="pp-card' + (cur ? ' cur' : '') + '"><h3><span>' + title + '</span><b>' + p + '% – ' + (100 - p) + '%</b><span class="m">a ranghi completi ' + pf + '% – ' + (100 - pf) + '%' + (s.moves != null ? ' · ' + plural(s.moves, 'spostamento', 'spostamenti') + ' rispetto ad ora' : '') + (s.Ea ? ' · calcolata ' + modeName(M.mode === 'umani' ? 'tutti' : 'umani') + ' ' + Math.round(s.Ea.p * 100) + '% – ' + (100 - Math.round(s.Ea.p * 100)) + '%' : '') + '</span></h3>' +
+      var E = s.E, p = Math.round(E.pFull * 100), pp = Math.round(E.p * 100);
+      return '<div class="pp-card' + (cur ? ' cur' : '') + '"><h3><span>' + title + '</span><b>' + p + '% – ' + (100 - p) + '%</b><span class="m">a ranghi completi' + (s.ok === false ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + ' · con le presenze ' + pp + '% – ' + (100 - pp) + '%' + (s.moves != null ? ' · ' + plural(s.moves, 'spostamento', 'spostamenti') + ' rispetto ad ora' : '') + (s.Ea ? ' · calcolata ' + modeName(M.mode === 'umani' ? 'tutti' : 'umani') + ' ' + Math.round(s.Ea.pFull * 100) + '% – ' + (100 - Math.round(s.Ea.pFull * 100)) + '%' : '') + '</span></h3>' +
         '<div class="pp-bar"><i style="width:' + p + '%;background:#d63a3a"></i><i style="width:' + (100 - p) + '%;background:#2a78d6"></i></div>' +
         '<div class="pp-t"><div><b>Squadra Rossa</b> · ' + s.t1.length + '<br>' + s.t1.map(function (k) { return esc(nm(k) + vt(k)); }).join(', ') + '<div class="m">presenze attese ' + E.ex1.toFixed(1) + ' · puntualità ' + Math.round(E.pu1 * 100) + '%</div></div>' +
-        '<div class="b"><b>Squadra Blu</b> · ' + s.t2.length + '<br>' + s.t2.map(function (k) { return esc(nm(k) + vt(k)); }).join(', ') + '<div class="m">presenze attese ' + E.ex2.toFixed(1) + ' · puntualità ' + Math.round(E.pu2 * 100) + '%</div></div></div></div>';
+        '<div class="b"><b>Squadra Blu</b> · ' + s.t2.length + '<br>' + s.t2.map(function (k) { return esc(nm(k) + vt(k)); }).join(', ') + '<div class="m">presenze attese ' + E.ex2.toFixed(1) + ' · puntualità ' + Math.round(E.pu2 * 100) + '%</div></div></div>' +
+        (s.nrm ? '<div class="m" style="margin-top:4px">' + plotDet(s, R, true) + '</div>' : '') + '</div>';
     }
     var w = PL.w, sea = '';
     try { var fs3 = seasonOf(F.date); if (fs3) sea = ' · ' + fs3.label; } catch (e) {}
@@ -4292,10 +4327,11 @@ try {
       '<h2>Filtri usati</h2><div class="pp-filt"><div><b>Giocatori considerati (' + on.length + '):</b> ' + on.map(function (p) { return esc(p.n + vt(p.k)); }).join(', ') +
       (off.length ? '<br><b>Esclusi (' + off.length + '):</b> ' + off.map(function (p) { return esc(p.n) + (p.bench ? ' (panchina)' : ''); }).join(', ') : '') + '</div>' +
       '<div><b>Quanto conta:</b><ul><li>Forza ' + w.forza + '</li><li>Presenze ' + w.pres + '</li><li>Puntualità ' + w.punt + '</li><li>Stile di gioco ' + w.stile + '</li><li>Cambiare poco ' + w.stab + '</li></ul><b>Forza calcolata:</b> ' + modeName(M.mode) + '</div></div>' +
-      '<h2>Squadre</h2>' + (R.cur ? card(R.cur, 'Squadre attuali', true) : '') + R.top.map(function (s, i) { return card(s, 'Proposta ' + (i + 1), false); }).join('') +
+      '<h2>Squadre</h2>' + (R.nOk ? '' : '<p><b>Nessuna combinazione rientra nel ' + PL_LIM + '%-' + (100 - PL_LIM) + '% di forza: ecco le più equilibrate.</b></p>') + (R.cur ? card(R.cur, 'Squadre attuali', true) : '') + R.top.map(function (s, i) { return card(s, 'Proposta ' + (i + 1), false); }).join('') +
+      '<p class="m">' + R.nOk + ' su ' + R.n + ' combinazioni entro il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%.</p>' +
       '<h2 style="break-before:page">Voti del Plotonometro</h2><table><thead><tr><th>Giocatore</th><th>Serate</th><th>Forza</th><th>Kill–morti/mappa</th><th>Solo umani</th><th>Presenze</th><th>Puntuale</th><th>' + (M.mode === 'umani' ? 'HS % umani' : 'HS %') + '</th><th>' + (M.mode === 'umani' ? 'Assist umani' : 'Assist') + '/mappa</th><th>Precisione</th><th class="l">Stile</th></tr></thead><tbody>' +
       rows.map(function (a) { return '<tr><td>' + esc(a.n) + '</td><td>' + a.ev + '</td><td><b>' + (a.voto == null ? '–' : a.voto) + '</b></td><td>' + fx(a.forzaT) + '</td><td>' + fx(a.forzaU) + '</td><td>' + Math.round(a.pres * 100) + '%</td><td>' + Math.round(a.punt * 100) + '%</td><td>' + pcx(a.hs) + '</td><td>' + (a.sup == null ? '–' : a.sup.toFixed(1)) + '</td><td>' + pcx(a.acc) + '</td><td class="l">' + a.stile + '</td></tr>'; }).join('') + '</tbody></table>' +
-      '<div class="pp-foot">Calcolato su ' + plural(M.docs.length, 'battaglia', 'battaglie') + ' dal ' + dmy(RULES_SINCE) + ' (divieto di AWP, SCAR-20 e G3SG1), con più peso alle serate recenti. La prima percentuale tiene conto di quanto spesso ognuno è presente, la seconda vale se vengono tutti. Forza: 0 = il più basso del gruppo, 100 = il più alto. LONEBURDEGAZZ 2.0</div>';
+      '<div class="pp-foot">Calcolato su ' + plural(M.docs.length, 'battaglia', 'battaglie') + ' dal ' + dmy(RULES_SINCE) + ' (divieto di AWP, SCAR-20 e G3SG1), con più peso alle serate recenti. La percentuale grande è la forza a ranghi completi (se vengono tutti), quella “con le presenze” tiene conto di quanto spesso ognuno è presente. Le proposte restano entro il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%. Forza: 0 = il più basso del gruppo, 100 = il più alto. LONEBURDEGAZZ 2.0</div>';
   }
   function plotPdf() {
     var html = plotPdfHtml();
