@@ -612,7 +612,7 @@ dialog.pst::backdrop { background: rgba(10, 12, 15, .55); }
 .recv small { font-family: var(--f-body); font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 4px; }
 .rectc .recv { font-size: 56px; line-height: 1; }
 .recsub { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-.rectc .recsub { padding-right: 66px; }
+.rectc .recsub { padding-right: 66px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .recsub b { font-size: 16px; color: var(--ink); }
 .recgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .rectile { display: grid; gap: 4px; padding: 12px 14px; }
@@ -4267,7 +4267,7 @@ try {
       var a = recRank(E[r.id], true)[0];
       if (!a) return '<div class="rectc"><div><span class="recl">' + r.t + '</span><p class="note">Ancora nessun dato.</p></div>' + emo(r) + '</div>';
       return '<button type="button" class="rectc" data-rec="' + r.id + '" aria-haspopup="dialog" aria-label="' + esc(r.t + ': ' + recDisp(r, a) + ' ' + recU(r, a) + ', ' + a.n + '. Apri il podio') + '">' + pic(a) +
-        '<div><span class="recl">' + r.t + '</span>' + val(r, a) + '<div class="recsub"><b>' + esc(a.n) + '</b> · ' + recWhen(r, a) + (a.live ? live : '') + '</div></div>' + emo(r) + '</button>';
+        '<div><span class="recl">' + r.t + '</span>' + val(r, a) + '<div class="recsub" title="' + esc(a.n) + ' · ' + recShort(recWhen(r, a)) + '"><b>' + esc(a.n) + '</b> · ' + recShort(recWhen(r, a)) + (a.live ? live : '') + '</div></div>' + emo(r) + '</button>';
     }
     function tile(r) {
       var a = recRank(E[r.id], true)[0], cl = 'rectile' + (r.sh ? ' shame' : '');
@@ -4283,6 +4283,8 @@ try {
       '<h3 class="rech">Albo della vergogna</h3><details class="recinfo"><summary><i aria-hidden="true">i</i>I primati che nessuno vuole: come si contano</summary><p>K/D dalle 30 morti in su; precisione dai 100 colpi in su, solo nelle serate con le statistiche di precisione. Vittima preferita: chi è stato ucciso più volte dallo stesso avversario in una serata. Assenze e ritardi vengono dalla pagina Presenze: assenza = lunedì in rosso (non ha giocato e non era in panchina), ritardo = lunedì in giallo o arancione. Una serata in verde o in panchina interrompe le serie, un’assenza interrompe quella dei ritardi.</p></details>' +
       '<div class="recgrid">' + sham.map(tile).join('') + '</div><p class="recfoot">A parità vale chi ci è arrivato prima. Nel voto del pagellone, a parità di voto vince la prestazione più netta rispetto agli altri presenti. “In corso” vuol dire che la serie non si è ancora interrotta. Mappa più veloce e più combattuta contano solo le mappe finite al limite di ' + L.MAX_KILL + ' kill; il tempo va dall’inizio della mappa alla fine. I danni ci sono solo dalle serate con le statistiche di precisione (dal 6 dicembre 2026).</p>';
   }
+  /* data corta gg/mm, per le schede del trono */
+  function recShort(t) { return String(t).replace(/(\d\d\/\d\d)\/\d{4}/g, '$1'); }
   function recWhen(r, a) { return r.id === 'ts' || r.id === 'pv' || r.id === 'co' || r.id === 'xa' || r.id === 'xr' || r.id === 'ta' || r.id === 'tr' ? a.x : dmy(a.d) + (a.x ? ' · ' + esc(a.x) : ''); }
   /* dettaglio di un record: pannello dal basso su telefono, finestrella al centro su computer */
   function recOpen(id) {
