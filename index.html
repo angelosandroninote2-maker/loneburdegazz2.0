@@ -1788,32 +1788,66 @@ try {
     catch (e) { var m = $('#msg'); if (m) m.textContent = 'Questo browser non riesce ad aprire la serata di esempio: aggiornalo oppure carica un log vero.'; }
   }
   /* ===== INDICE PRESTAZIONE DI SERATA (0–100): il mini-grafico "Prestazione" della classifica Stagione =====
-     Per ogni serata e ogni giocatore UMANO presente (i riepiloghi delle serate non contengono i bot):
+     Misura SOLO come ha giocato il singolo soldato quella sera: niente mappe vinte, punti, serata vinta, voto del
+     pagellone (contiene le mappe vinte) o altro che dipenda dal risultato della squadra. Le mappe/i minuti servono
+     solo da divisore. I dati sono quelli di analyze() sui dettagli della serata (dalle righe del log); i bot non
+     vengono confrontati (le loro statistiche non entrano nelle medie).
+     Per ogni serata e ogni giocatore UMANO presente:
      1. ogni statistica qui sotto diventa uno z-score rispetto ai giocatori umani presenti quella sera:
-        z = (valore del giocatore − media della serata) / deviazione standard della serata (0 se sono tutti uguali);
+        z = (valore del giocatore − media della serata) / deviazione standard della serata;
+        le statistiche "al contrario" (verso −1: morti, premi della vergogna…) cambiano segno;
         così serate più facili o difficili, o con più o meno mappe, non falsano il confronto;
-     2. media pesata degli z con i pesi qui sotto; se una statistica manca (quella sera per tutti, oppure solo per
-        quel giocatore, es. HS % senza kill) il suo peso si ridistribuisce sulle altre;
+     2. media pesata degli z con i pesi qui sotto; se una statistica manca (quella sera per tutti, es. danni e
+        precisione prima del 6/12/2026, oppure è uguale per tutti, oppure manca solo per quel giocatore, es. HS %
+        senza kill) il suo peso si ridistribuisce sulle altre;
      3. indice = 50 + scala × media pesata, arrotondato e tenuto fra 0 e 100: 50 = media della serata,
         circa ±15 punti per ogni deviazione standard.
      Serata in cui il giocatore è assente: nessun valore (non 0). Più serate nello stesso lunedì: media dei loro indici.
+     Se i dettagli di una serata non sono leggibili si usano i soli totali del riepilogo (kill, morti, assist,
+     headshot, precisione, danni, per mappa giocata): le altre statistiche mancano e il loro peso passa a queste.
      Per cambiare i pesi basta questo oggetto; peso 0 = statistica non usata.
-     Ogni statistica: [peso, nome, funzione(p = giocatore nel riepilogo della serata, prm = premi) -> numero, o null se manca] */
+     Ogni statistica: [peso, nome (debug), funzione(p) -> numero o null se manca, verso (1 = più è meglio, −1 = meno è
+     meglio), nome breve per il riquadro "Come si legge"]. p = giocatore come esce da analyze(), più:
+     p.min = minuti giocati (tempo in squadra, dai log), p.minWs = minuti nelle mappe con le righe weaponstats,
+     p.aw = premi della serata (+1 ciascuno, −1 quelli in PERF.contro). per(p, x) = x al minuto giocato (o per mappa). */
   var PERF = {
     scala: 15,
+    /* premi che nel voto contano −1: quelli della vergogna (AW_DEF[i][5]) e questi, che premiano un dato negativo.
+       Solo per il voto: in pagina restano premi normali */
+    contro: ['Il bersaglio'],   /* più morti della serata */
     stat: [
-      [30, 'kill per mappa', function (p) { return p.m ? p.K / p.m : null; }],
-      [30, 'K/D', function (p) { return kd(p.K, p.D); }],
-      [15, 'headshot %', function (p) { return p.K ? p.H / p.K : null; }],
-      [10, 'assist per mappa', function (p) { return p.m && p.A != null ? p.A / p.m : null; }],
-      /* premi vinti quella sera (stessa regola della pagina Serata); quelli della vergogna contano −1.
-         null se i dettagli della serata non sono leggibili */
-      [15, 'premi della serata', function (p, prm) { return prm; }],
-      /* esistono solo dalle serate con le statistiche di precisione (dal 6/12/2026): per ora non usati */
-      [0, 'danni per mappa', function (p) { return p.m && p.Dm != null ? p.Dm / p.m : null; }],
-      [0, 'precisione', function (p) { return p.Sh ? p.Hi / p.Sh : null; }]
+      /* i più importanti */
+      [25, 'kill per minuto giocato', function (p) { return per(p, p.kills); }, 1, 'kill'],
+      [20, 'K/D', function (p) { return kd(p.kills, p.deaths); }, 1, 'K/D'],
+      /* danni: solo dalle serate con le righe weaponstats (dal 6/12/2026), divisi per i minuti di quelle mappe */
+      [20, 'danni per minuto', function (p) { return p.wsOn && p.minWs ? p.dmg / p.minWs : null; }, 1, 'danni'],
+      /* poi */
+      [10, 'headshot %', function (p) { return p.kills ? p.hs / p.kills : null; }, 1, 'headshot'],
+      [10, 'assist per minuto', function (p) { return per(p, p.assists); }, 1, 'assist'],
+      [10, 'precisione', function (p) { return p.wsOn && p.shots ? p.hits / p.shots : null; }, 1, 'precisione'],
+      /* il resto, più leggero */
+      [5, 'morti per minuto', function (p) { return per(p, p.deaths); }, -1, 'morti'],
+      [5, 'serie più lunga senza morire', function (p) { return p.best; }, 1, 'serie di kill'],
+      [5, 'kill su umani per minuto', function (p) { return p.kh == null ? null : per(p, p.kh); }, 1, 'kill sugli umani'],
+      /* premi della serata, stessa regola della pagina Serata (awardWinners). Nessun premio dipende dalla squadra
+         vincente; quelli in PERF.contro e quelli della vergogna tolgono 1 */
+      [5, 'premi della serata', function (p) { return p.aw; }, 1, 'premi'],
+      [3, 'kill attraverso i muri per minuto', function (p) { return per(p, p.wb); }, 1, 'kill attraverso i muri'],
+      /* colpi sparati per kill (come il premio "Grilletto facile"): solo mappe con weaponstats */
+      [3, 'colpi per kill', function (p) { return p.wsOn && p.wsKills ? p.shots / p.wsKills : null; }, -1, 'colpi per kill'],
+      [3, 'avvisi di campeggio per minuto', function (p) { return per(p, p.campers); }, -1, 'campeggio'],
+      [2, 'vendette per minuto', function (p) { return per(p, p.rev); }, 1, 'vendette'],
+      [2, 'dominazioni per minuto', function (p) { return per(p, p.dom); }, 1, 'dominazioni'],
+      [2, 'granate lanciate per minuto', function (p) { return per(p, p.nades); }, 1, 'granate'],
+      [2, 'suicidi', function (p) { return p.suicides; }, -1, 'suicidi'],
+      [2, 'compagni uccisi', function (p) { return p.tk; }, -1, 'compagni uccisi'],
+      /* galline uccise: non dice come hai combattuto, per ora non usate */
+      [0, 'galline', function (p) { return per(p, p.chicken); }, 1, 'galline']
+      /* non usate: assist flash (già dentro gli assist), headshot/assist/morti contro umani (già dentro quelli totali),
+         armi usate, vittime e nemesi (dicono contro chi, non quanto bene), presenze e orari (non sono gioco) */
     ]
   };
+  function per(p, x) { return x == null ? null : p.min ? x / p.min : p.maps ? x / p.maps : null; }
   var L = window.CSGOLog;
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -3488,24 +3522,51 @@ try {
 
   /* ---- classifica della stagione: punti = mappe vinte; mini-grafico = indice prestazione di serata (PERF, in cima) ---- */
   var STR = { open: {}, loading: null };
+  /* giocatori umani di una serata con le statistiche per l'indice (vedi PERF), dai dettagli; senza dettagli dai
+     totali del riepilogo. Copia propria di analyze(): awardsOfDoc e la pagina Serata non vengono toccati */
+  var PFC = {};
+  function perfPlayers(d) {
+    var det = PL.det && PL.det[d.id];
+    if (det) {
+      if (PFC[d.id] && PFC[d.id].det === det) return PFC[d.id].ps;
+      try {
+        var u = L.unpack(JSON.parse(JSON.stringify(det))), r = L.analyze(u.parsed, { overrides: u.overrides }), sec = {}, secWs = {};
+        u.parsed.maps.forEach(function (m) {
+          Object.keys(m.players).forEach(function (k) {
+            var q = m.players[k], t = (q.secCT || 0) + (q.secT || 0);
+            sec[k] = (sec[k] || 0) + t; if (m.ws) secWs[k] = (secWs[k] || 0) + t;
+          });
+        });
+        var aw = {};
+        awardWinners(r.players).forEach(function (w) { aw[w.p.key] = (aw[w.p.key] || 0) + (AW_DEF[w.i][5] || PERF.contro.indexOf(AW_DEF[w.i][0]) >= 0 ? -1 : 1); });
+        var ps = r.players.filter(function (p) { return !p.bot && p.maps > 0; }).map(function (p) {
+          return Object.assign({}, p, { k: p.key, min: (sec[p.key] || 0) / 60, minWs: (secWs[p.key] || 0) / 60, aw: aw[p.key] || 0 });
+        });
+        PFC[d.id] = { det: det, ps: ps };
+        return ps;
+      } catch (e) { /* dettagli illeggibili: si passa al riepilogo */ }
+    }
+    return (d.players || []).filter(function (p) { return p.m > 0; }).map(function (p) {
+      return { k: p.k, maps: p.m, min: 0, kills: p.K, deaths: p.D, assists: p.A, hs: p.H, kh: p.Kh,
+        wsOn: p.Sh != null, shots: p.Sh, hits: p.Hi, dmg: p.Dm, minWs: p.Sh != null ? p.m : 0, wsKills: null };
+    });
+  }
   /* indice prestazione (0–100) di ogni giocatore umano presente in una serata: {chiave: indice}. Vedi PERF */
   function perfOfDoc(d) {
-    var ps = (d.players || []).filter(function (p) { return p.m > 0; }), det = PL.det && PL.det[d.id], prm = null;
-    if (det) {
-      prm = {}; ps.forEach(function (p) { prm[canon(p.k)] = 0; });
-      awardsOfDoc(d).forEach(function (w) { if (prm[w.k] != null) prm[w.k] += AW_DEF[w.i][5] ? -1 : 1; });
-    }
-    var val = ps.map(function (p) { return PERF.stat.map(function (st) { var v = st[0] > 0 ? st[2](p, prm ? prm[canon(p.k)] : null) : null; return v == null || !isFinite(v) ? null : v; }); });
+    var ps = perfPlayers(d);
+    var val = ps.map(function (p) { return PERF.stat.map(function (st) { var v = st[0] > 0 ? st[2](p) : null; return v == null || !isFinite(v) ? null : v * (st[3] || 1); }); });
+    /* media e deviazione standard della serata; statistica uguale per tutti (o con meno di 2 valori) = mancante */
     var dist = PERF.stat.map(function (st, j) {
       var xs = val.map(function (v) { return v[j]; }).filter(function (v) { return v != null; });
       if (xs.length < 2) return null;
       var m = xs.reduce(function (a, b) { return a + b; }, 0) / xs.length;
-      return { m: m, sd: Math.sqrt(xs.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / xs.length) };
+      var sd = Math.sqrt(xs.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / xs.length);
+      return sd > 1e-9 ? { m: m, sd: sd } : null;
     });
     var out = {};
     ps.forEach(function (p, i) {
       var sw = 0, sz = 0;
-      PERF.stat.forEach(function (st, j) { var v = val[i][j], ds = dist[j]; if (v == null || !ds) return; sw += st[0]; sz += st[0] * (ds.sd ? (v - ds.m) / ds.sd : 0); });
+      PERF.stat.forEach(function (st, j) { var v = val[i][j], ds = dist[j]; if (v == null || !ds) return; sw += st[0]; sz += st[0] * (v - ds.m) / ds.sd; });
       if (sw) out[canon(p.k)] = Math.max(0, Math.min(100, Math.round(50 + PERF.scala * sz / sw)));
     });
     return out;
@@ -3544,15 +3605,19 @@ try {
     return '<div class="stleg"><p class="lt"><i aria-hidden="true">i</i>Come si legge</p>' + ex + '<ul>' +
       '<li><b>Pt</b>: mappe vinte dalla tua squadra mentre giocavi. Decide la classifica: vince la stagione chi ne ha di più dopo 8 lunedì.</li>' +
       '<li><b>Distacco</b>: mappe che mancano per raggiungere il primo.</li>' +
-      '<li><b>Prestazione</b>: come hai giocato TU ogni lunedì, a prescindere dalla squadra. Il voto va da 0 a 100 e unisce ' + perfStatNames() + ', confrontati con gli altri giocatori presenti quella sera (i bot non contano). 50 = nella media; sopra la linea tratteggiata hai fatto meglio della media, sotto peggio. Un buco nella linea vuol dire che eri assente.</li>' +
-      '<li><b>Forma</b><span class="mob"> (visibile da PC)</span>: il voto dell’ultima serata; la freccia dice se è sopra ▲ o sotto ▼ la tua media della stagione.</li>' +
+      '<li><b>Prestazione</b>: come hai giocato TU ogni lunedì. Conta solo il tuo gioco, non le mappe vinte né il risultato della squadra. Il voto va da 0 a 100 e unisce ' + perfStatNames() + ', confrontate con gli altri giocatori presenti quella sera (i bot non contano). 50 = nella media: sopra la linea tratteggiata hai giocato meglio della media, sotto peggio. Un buco nella linea vuol dire che eri assente.</li>' +
+      '<li><b>Forma</b><span class="mob"> (visibile da PC)</span>: il voto dell’ultima serata; la freccia dice se è sopra ▲ o sotto ▼ la tua media della stagione. “—” se eri assente l’ultimo lunedì.</li>' +
       '<li><b>Pari punti</b>: stessa posizione; l’ordine segue le kill.</li>' +
       '<li><b>Tocca una riga</b> per vedere le serate di quel soldato, con voto, mappe vinte e kill.</li></ul></div>';
   }
-  /* nomi delle statistiche con peso > 0, per il testo del riquadro ("a, b e c") */
+  /* statistiche con peso > 0, per il testo del riquadro: le principali (peso ≥ 10), le altre, quelle che tolgono */
   function perfStatNames() {
-    var n = PERF.stat.filter(function (st) { return st[0] > 0; }).map(function (st) { return st[1] === 'premi della serata' ? 'premi della serata (quelli della vergogna tolgono)' : st[1]; });
-    return n.length > 1 ? n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1] : n.join('');
+    var and = function (n) { return n.length > 1 ? n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1] : n.join(''); };
+    var on = PERF.stat.filter(function (st) { return st[0] > 0; }), nm = function (st) { return st[4]; };
+    var big = on.filter(function (st) { return st[3] !== -1 && st[0] >= 10; }).map(nm), small = on.filter(function (st) { return st[3] !== -1 && st[0] < 10; }).map(nm),
+      neg = on.filter(function (st) { return st[3] === -1; }).map(nm);
+    if (on.some(function (st) { return st[1] === 'premi della serata'; })) neg.push('premi della vergogna');
+    return and(big) + (small.length ? ' (le più importanti), poi ' + and(small) : '') + (neg.length ? ' (' + and(neg) + ' tolgono punti)' : '');
   }
   function renderTrend(s) {
     var box = $('#strend'); if (!box) return;
