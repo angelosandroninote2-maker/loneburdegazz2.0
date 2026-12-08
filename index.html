@@ -791,7 +791,7 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 .rvt td.n { font-family: var(--f-mono); } .rvt td.n.w { font-weight: 800; color: var(--ink); background: var(--bg); }
 /* ---- classifica della stagione: una riga per giocatore con il mini-grafico dei punti ---- */
 .stk { border-top: 1px solid var(--sep, var(--line)); }
-.stk .sth, .stk .str { display: grid; grid-template-columns: 3ch 28px minmax(0, 1fr) 150px 7.5ch 7ch 4ch; align-items: center; column-gap: 10px; padding: 6px 8px; }
+.stk .sth, .stk .str { display: grid; grid-template-columns: 3ch 28px minmax(0, 1fr) 150px 7.5ch 7ch 4ch; align-items: center; column-gap: 10px; padding: 5px 8px; }
 .stk .sth { font-size: 11.5px; color: var(--muted); padding-top: 3px; padding-bottom: 3px; border-bottom: 1px solid var(--sep, var(--line)); }
 .stk .sth .g { grid-column: 1 / 4; }
 .stk .sth .r { text-align: right; }
@@ -801,7 +801,12 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 .stk .str[aria-expanded="true"] { box-shadow: inset 4px 0 0 var(--ink); }
 .stk .str .rk { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
 .stk .str .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.stk .spk { display: block; width: 150px; height: 34px; overflow: visible; }
+.stk .spk { display: block; width: 150px; height: 40px; overflow: visible; }
+.spk .bu { fill: var(--pt-live, #2fbf71); opacity: .09; }
+.spk .bd { fill: var(--ros); opacity: .08; }
+.spk .hit { stroke: transparent; stroke-width: 14; stroke-linecap: round; cursor: help; pointer-events: stroke; }
+.sptip { position: fixed; z-index: 60; pointer-events: none; padding: 3px 7px; border-radius: 4px; background: var(--ink); color: var(--bg); font-family: var(--f-mono); font-size: 12px; line-height: 1.3; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+.sptip[hidden] { display: none; }
 .spk .tk { stroke: var(--line); stroke-width: 1; }
 .spk .tk.on { stroke: var(--muted); }
 .spk .bl { stroke: var(--line); stroke-width: 1; opacity: .6; }
@@ -851,6 +856,7 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
   .stk .sth, .stk .str { grid-template-columns: 2.5ch 26px minmax(0, 1fr) 76px 6.5ch 3.5ch; column-gap: 7px; padding-left: 4px; padding-right: 4px; }
   .stk .sth .lw, .stk .str .lw { display: none; }
   .stk .spk, .stk .spl { width: 76px; }
+  .stk .spk { height: 34px; }
   .stk .std { padding-left: 12px; }
   .stleg { grid-template-columns: minmax(0, 1fr); padding: 12px 12px 14px; }
   .stleg .mob { display: inline; }
@@ -3584,14 +3590,20 @@ try {
     return out;
   }
   /* mini-grafico: v[1..nW] = indice del lunedì o null; ev[w] = quel lunedì si è giocato (se il giocatore manca, la linea
-     si interrompe; un lunedì senza serate viene scavalcato). at: attributi del tag <svg> (righe o esempio del riquadro) */
+     si interrompe; un lunedì senza serate viene scavalcato). at: attributi del tag <svg> (righe o esempio del riquadro);
+     tt[w] = testo del tooltip del pallino ("data · voto"). Scala Y fissa SPK.lo–SPK.hi, uguale per tutti: i voti fuori
+     restano sul bordo; il 50 cade a metà altezza, con la fascia verde tenue sopra e rossa sotto */
+  var SPK = { W: 150, H: 40, PX: 4, TOP: 2, BASE: 35, lo: 20, hi: 80 };
+  function spkY(v) { var c = Math.max(SPK.lo, Math.min(SPK.hi, v)); return SPK.BASE - (SPK.BASE - SPK.TOP) * (c - SPK.lo) / (SPK.hi - SPK.lo); }
   function sparkSvg(o) {
-    var SW = 150, SH = 34, PX = 4, BASE = 28, nW = o.nW, last = 0;
-    var X = function (w) { return (PX + (SW - 2 * PX) * (nW > 1 ? (w - 1) / (nW - 1) : .5)).toFixed(1); }, Y = function (v) { return (BASE - (BASE - 3) * v / 100).toFixed(1); };
+    var SW = SPK.W, SH = SPK.H, PX = SPK.PX, BASE = SPK.BASE, nW = o.nW, last = 0;
+    var X = function (w) { return (PX + (SW - 2 * PX) * (nW > 1 ? (w - 1) / (nW - 1) : .5)).toFixed(1); }, Y = function (v) { return spkY(v).toFixed(1); };
     var ns = ' vector-effect="non-scaling-stroke"/>';
     for (var w = 1; w <= nW; w++) if (o.ev[w]) last = w;
-    var g = '<line class="bl" x1="' + X(1) + '" x2="' + X(nW) + '" y1="' + BASE + '" y2="' + BASE + '"' + ns +
-      '<line class="mid" x1="' + X(1) + '" x2="' + X(nW) + '" y1="' + Y(50) + '" y2="' + Y(50) + '"' + ns;
+    var g = '<rect class="bu" x="0" width="' + SW + '" y="' + SPK.TOP + '" height="' + (spkY(50) - SPK.TOP).toFixed(1) + '"/>' +
+      '<rect class="bd" x="0" width="' + SW + '" y="' + Y(50) + '" height="' + (BASE - spkY(50)).toFixed(1) + '"/>' +
+      '<line class="bl" x1="0" x2="' + SW + '" y1="' + BASE + '" y2="' + BASE + '"' + ns +
+      '<line class="mid" x1="0" x2="' + SW + '" y1="' + Y(50) + '" y2="' + Y(50) + '"' + ns;
     for (w = 1; w <= nW; w++) g += '<line class="tk' + (w <= last ? ' on' : '') + '" x1="' + X(w) + '" x2="' + X(w) + '" y1="' + (BASE + 2) + '" y2="' + SH + '"' + ns;
     var segs = [], cur = [], end = 0, sty = 'stroke:' + o.c;
     for (w = 1; w <= nW; w++) {
@@ -3601,24 +3613,48 @@ try {
     if (cur.length) segs.push(cur);
     segs.forEach(function (sg) { if (sg.length > 1) g += '<polyline class="ln" points="' + sg.join(' ') + '" style="' + sty + (o.dash ? ';stroke-dasharray:5 3' : '') + '"' + ns; });
     for (w = 1; w <= nW; w++) if (o.v[w] != null) g += '<line class="dot' + (w === end ? ' end' : '') + '" x1="' + X(w) + '" x2="' + X(w) + '" y1="' + Y(o.v[w]) + '" y2="' + Y(o.v[w]) + '" style="' + sty + '"' + ns;
-    return '<svg ' + (o.at || 'class="spk"') + ' viewBox="0 0 ' + SW + ' ' + SH + '" preserveAspectRatio="none"' + (o.lbl ? ' role="img" aria-label="' + o.lbl + '"><title>' + o.lbl + '</title>' : ' aria-hidden="true">') + g + '</svg>';
+    /* zone sensibili (trasparenti, sopra i pallini) per il tooltip */
+    if (o.tt) for (w = 1; w <= nW; w++) if (o.v[w] != null) g += '<line class="hit" data-tt="' + o.tt[w] + '" x1="' + X(w) + '" x2="' + X(w) + '" y1="' + Y(o.v[w]) + '" y2="' + Y(o.v[w]) + '"' + ns;
+    return '<svg ' + (o.at || 'class="spk"') + ' viewBox="0 0 ' + SW + ' ' + SH + '" preserveAspectRatio="none"' + (o.lbl ? ' role="img" aria-label="' + o.lbl + '">' : ' aria-hidden="true">') + g + '</svg>';
   }
+  /* tooltip dei pallini: mouse sopra o tocco. Il tocco su un pallino non apre la riga; il title del pulsante
+     viene tolto finché il mouse è sul pallino, così non si sovrappone */
+  (function () {
+    var tip = null, cur = null;
+    function hide() { if (tip) tip.hidden = true; if (cur) { var b = cur.closest('[data-ti]'); if (b) { b.title = b.dataset.ti; b.removeAttribute('data-ti'); } } cur = null; }
+    function show(h) {
+      if (cur === h && tip && !tip.hidden) return;
+      hide(); cur = h;
+      var b = h.closest('[title]'); if (b && b.classList.contains('str')) { b.dataset.ti = b.title; b.removeAttribute('title'); }
+      if (!tip) { tip = document.createElement('div'); tip.className = 'sptip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+      tip.textContent = h.dataset.tt; tip.hidden = false;
+      var r = h.getBoundingClientRect(), cx = r.left + r.width / 2, tw = tip.offsetWidth, th = tip.offsetHeight;
+      var x = Math.max(4, Math.min(innerWidth - tw - 4, cx - tw / 2)), y = r.top - th - 8;
+      if (y < 4) y = r.bottom + 8;
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    }
+    document.addEventListener('pointerover', function (e) { var h = e.target.closest && e.target.closest('.spk .hit'); if (h) show(h); else if (cur && e.pointerType === 'mouse') hide(); });
+    document.addEventListener('pointerdown', function (e) { var h = e.target.closest && e.target.closest('.spk .hit'); if (h) show(h); else hide(); }, true);
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.spk .hit')) e.stopPropagation(); }, true);
+    addEventListener('scroll', hide, true); addEventListener('resize', hide);
+  })();
   /* riquadro "Come si legge": esempio disegnato con sparkSvg (55, 72, assente, 41) e spiegazione delle colonne.
-     L'esempio è 200×70 dentro un disegno di 330×130; le etichette seguono le coordinate di sparkSvg */
+     L'esempio è 200×70 dentro un disegno di 330×130; le etichette seguono le coordinate di sparkSvg (SPK) */
   function trendLegend() {
-    var ox = 10, oy = 34, sx = 200 / 150, sy = 70 / 34, nW = 8;
-    var px = function (w) { return ox + (4 + 142 * (w - 1) / (nW - 1)) * sx; }, py = function (v) { return oy + (28 - 25 * v / 100) * sy; }, f = function (n) { return n.toFixed(1); };
+    var ox = 10, oy = 34, sx = 200 / SPK.W, sy = 70 / SPK.H, nW = 8;
+    var px = function (w) { return ox + (SPK.PX + (SPK.W - 2 * SPK.PX) * (w - 1) / (nW - 1)) * sx; }, py = function (v) { return oy + spkY(v) * sy; }, f = function (n) { return n.toFixed(1); };
+    var tt = [null, '1° lunedì · 55', '2° lunedì · 72', null, '4° lunedì · 41'];
     var ex = '<svg class="ex" viewBox="0 0 330 130" role="img" aria-label="Esempio: 4 lunedì giocati su 8, voti 55, 72, assente, 41">' +
-      sparkSvg({ v: [null, 55, 72, null, 41], ev: [0, 1, 1, 1, 1], nW: nW, c: 'var(--c1)', at: 'class="spk" x="' + ox + '" y="' + oy + '" width="200" height="70"' }) +
+      sparkSvg({ v: [null, 55, 72, null, 41], ev: [0, 1, 1, 1, 1], nW: nW, c: 'var(--c1)', tt: tt, at: 'class="spk" x="' + ox + '" y="' + oy + '" width="200" height="70"' }) +
       '<path class="ld" d="M' + f(px(2)) + ' ' + f(py(72) - 5) + 'V18"/><text class="el" x="4" y="13">sopra = meglio della media</text>' +
       '<path class="ld" d="M' + f(px(4) + 4) + ' ' + f(py(41) - 4) + 'L148 ' + f(oy + 4) + '"/><text class="el" x="150" y="' + f(oy - 4) + '"><tspan x="150">pallino grande</tspan><tspan x="150" dy="13">= ultima serata</tspan></text>' +
-      '<path class="ld" d="M' + f(px(nW) + 2) + ' ' + f(py(50)) + 'H208"/><text class="el" x="211" y="' + f(py(50) - 2) + '"><tspan x="211">linea tratteggiata</tspan><tspan x="211" dy="13">= media della serata</tspan></text>' +
+      '<text class="el" x="211" y="' + f(py(50) - 2) + '"><tspan x="211">linea tratteggiata</tspan><tspan x="211" dy="13">= media della serata</tspan></text>' +
       '<path class="ld" d="M' + f((px(3) + px(4)) / 2 - 6) + ' ' + f(py(50) + 6) + 'V113"/><text class="el" x="40" y="125">buco = assente</text></svg>';
     return '<div class="stleg"><p class="lt"><i aria-hidden="true">i</i>Come si legge</p>' + ex + '<ul>' +
+      '<li><b>Prestazione</b>: come hai giocato TU ogni lunedì. Conta solo il tuo gioco, non le mappe vinte né il risultato della squadra. Il voto va da 0 a 100 e unisce kill, K/D, danni, headshot, assist e precisione, più altre statistiche minori; morti, suicidi, compagni uccisi e campeggio tolgono punti. Le statistiche sono confrontate con gli altri giocatori presenti quella sera (i bot non contano). 50 = nella media: sopra la linea tratteggiata (fascia verde) hai giocato meglio della media, sotto (fascia rossa) peggio. Il grafico va da 20 a 80, uguale per tutti: i voti fuori restano sul bordo. Un buco nella linea vuol dire che eri assente. Passa col mouse o tocca un pallino per vedere data e voto.' + perfStatList() + '</li>' +
+      '<li><b>Forma</b><span class="mob"> (visibile da PC)</span>: il voto dell’ultima serata; la freccia dice se è sopra ▲ o sotto ▼ la tua media della stagione. “—” se eri assente l’ultimo lunedì.</li>' +
       '<li><b>Pt</b>: mappe vinte dalla tua squadra mentre giocavi. Decide la classifica: vince la stagione chi ne ha di più dopo 8 lunedì.</li>' +
       '<li><b>Distacco</b>: mappe che mancano per raggiungere il primo.</li>' +
-      '<li><b>Prestazione</b>: come hai giocato TU ogni lunedì. Conta solo il tuo gioco, non le mappe vinte né il risultato della squadra. Il voto va da 0 a 100 e unisce kill, K/D, danni, headshot, assist e precisione, più altre statistiche minori; morti, suicidi, compagni uccisi e campeggio tolgono punti. Le statistiche sono confrontate con gli altri giocatori presenti quella sera (i bot non contano). 50 = nella media: sopra la linea tratteggiata hai giocato meglio della media, sotto peggio. Un buco nella linea vuol dire che eri assente.' + perfStatList() + '</li>' +
-      '<li><b>Forma</b><span class="mob"> (visibile da PC)</span>: il voto dell’ultima serata; la freccia dice se è sopra ▲ o sotto ▼ la tua media della stagione. “—” se eri assente l’ultimo lunedì.</li>' +
       '<li><b>Pari punti</b>: stessa posizione; l’ordine segue le kill.</li>' +
       '<li><b>Tocca una riga</b> per vedere le serate di quel soldato, con voto, mappe vinte e kill.</li></ul></div>';
   }
@@ -3679,7 +3715,8 @@ try {
     function spark(a) {
       if (wait) return '<span class="spl">calcolo…</span>';
       var lw = a.lastW ? a.v[a.lastW] : null;
-      return sparkSvg({ v: a.v, ev: ev, nW: nW, c: a.c, dash: a.dash, lbl: esc(a.n) + ': prestazione ' + (lw != null ? lw + ' nell’ultima serata giocata, media ' + Math.round(a.avg) : 'non disponibile') + ' (50 = media della serata)' });
+      var tt = []; for (var w = 1; w <= nW; w++) if (a.v[w] != null) tt[w] = esc(dates(w)) + ' · ' + a.v[w];
+      return sparkSvg({ v: a.v, ev: ev, nW: nW, c: a.c, dash: a.dash, tt: tt, lbl: esc(a.n) + ': prestazione ' + (lw != null ? lw + ' nell’ultima serata giocata, media ' + Math.round(a.avg) : 'non disponibile') + ' (50 = media della serata)' });
     }
     function forma(a) {
       if (wait) return '<span class="lw z">…</span>';
