@@ -813,6 +813,8 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 .stk .str .lw i { font-style: normal; margin-left: 3px; }
 .stk .str .lw .up { color: var(--pt-live, #2fbf71); } .stk .str .lw .dn { color: var(--ros); } .stk .str .lw .eq { color: var(--muted); }
 .stk .stm { margin: 8px 0 0; font-size: 13px; }
+/* assente: trattino con "assente" in piccolo sotto (Forma e dettaglio) */
+.stk .str .lw small, .stk .std td small { display: block; font-family: var(--f-body); font-size: 10.5px; line-height: 1.1; color: var(--muted); }
 .stk .str .lw, .stk .str .gap, .stk .str .pt { font-family: var(--f-mono); font-size: 13px; text-align: right; white-space: nowrap; }
 .stk .str .lw.z, .stk .str .gap { color: var(--muted); }
 .stk .str .gap.lead1 { color: var(--logo-acc, #f0a830); font-family: var(--f-body); font-size: 12.5px; font-weight: 700; }
@@ -3601,6 +3603,7 @@ try {
     }
     function forma(a) {
       if (wait) return '<span class="lw z">…</span>';
+      if (!a.wk[last]) return '<span class="lw z" title="Assente all’ultimo lunedì (' + dates(last) + ')">—<small>assente</small></span>';
       if (!a.lastW) return '<span class="lw z">–</span>';
       var v = a.v[a.lastW], d = v - a.avg, cl = d >= 5 ? 'up' : d <= -5 ? 'dn' : 'eq';
       return '<span class="lw" title="Voto dell’ultima serata giocata (' + dates(a.lastW) + '): ' + v + '; media della stagione ' + Math.round(a.avg) + '">' + v + '<i class="' + cl + '">' + (cl === 'up' ? '▲' : cl === 'dn' ? '▼' : '=') + '</i></span>';
@@ -3610,7 +3613,7 @@ try {
       for (var w = 1; w <= last; w++) {
         var e = a.wk[w];
         rows += '<tr><td>' + w + (s.auto ? ' / ' + nW : '') + '</td><td class="l">' + dates(w) + '</td>' +
-          (!evs[w] ? '<td class="z l" colspan="3">nessuna serata</td>' : e ? '<td>' + (wait ? '…' : a.v[w] != null ? a.v[w] : '–') + '</td><td>' + e.mw + '</td><td>' + e.K + '</td>' : '<td class="z l" colspan="3">assente</td>') + '</tr>';
+          (!evs[w] ? '<td class="z l" colspan="3">nessuna serata</td>' : e ? '<td>' + (wait ? '…' : a.v[w] != null ? a.v[w] : '–') + '</td><td>' + e.mw + '</td><td>' + e.K + '</td>' : '<td class="z">—<small>assente</small></td><td class="z">–</td><td class="z">–</td>') + '</tr>';
       }
       var sum = wait ? '' : a.avg == null ? '<p class="stm">Indice non disponibile.</p>' :
         '<p class="stm">Media stagionale dell’indice: <b>' + Math.round(a.avg) + '</b> · Serata migliore: <b>' + a.best.v + '</b> (' + dates(a.best.w) + ')</p>';
