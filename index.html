@@ -4389,11 +4389,11 @@ try {
       if (u) { x.fillStyle = '#9aa3ab'; x.font = '600 ' + us + 'px ' + o.BODY; x.fillText(o.fit(u, Math.max(10, maxw - vw - us * .4)), X + vw + us * .4, Y); }
     };
     /* nome in bianco, poi il resto in grigio, tutto entro maxw */
-    o.who = function (name, rest, X, Y, nsize, rsize, maxw, live) {
+    o.who = function (name, rest, X, Y, nsize, rsize, maxw, live, minR) {
       x.textAlign = 'left'; x.font = '700 ' + nsize + 'px ' + o.BODY; x.fillStyle = '#eceef0';
       var nm = o.fit(name, maxw); x.fillText(nm, X, Y); var used = x.measureText(nm).width;
       var tail = (rest ? '  ·  ' + rest : '');
-      if (tail && used < maxw - 20) { x.font = '500 ' + rsize + 'px ' + o.BODY; x.fillStyle = '#9aa3ab'; var t = o.fit(tail, maxw - used); x.fillText(t, X + used, Y); used += x.measureText(t).width; }
+      if (tail && used < maxw - 20) { x.font = '500 ' + rsize + 'px ' + o.BODY; while (minR && rsize > minR && x.measureText(tail).width > maxw - used) { rsize--; x.font = '500 ' + rsize + 'px ' + o.BODY; } x.fillStyle = '#9aa3ab'; var t = o.fit(tail, maxw - used); x.fillText(t, X + used, Y); used += x.measureText(t).width; }
       if (live && used < maxw - 30) { x.font = '800 ' + rsize + 'px ' + o.BODY; x.fillStyle = '#f0a830'; x.fillText(o.fit('  ·  IN CORSO', maxw - used), X + used, Y); }
     };
     return o;
@@ -4404,7 +4404,7 @@ try {
     var LS = recLists(), first = function (r) { return recRank(E[r.id], true)[0]; };
     var all = LS.thr.concat(LS.norm, LS.sham).map(first);
     var imgs = await recCvPrep(all);
-    var W = 1600, P = 60, G = 20, TH = 210, TW = (W - 2 * P - 4 * G) / 5, TL = 160;
+    var W = 1600, P = 60, G = 20, TH = 210, TW = (W - 2 * P - 4 * G) / 5, TL = 180;
     var rowsN = Math.ceil(LS.norm.length / 5), rowsS = Math.ceil(LS.sham.length / 5);
     var yThr = 290, yN = yThr + TH + 80, yS = yN + rowsN * (TL + G) - G + 80, H = yS + rowsS * (TL + G) - G + 90;
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -4427,19 +4427,33 @@ try {
       if (!a) { x.fillStyle = '#9aa3ab'; x.font = '500 22px ' + o.BODY; x.fillText('Ancora nessun dato', tx, Y + 120); return; }
       o.pic(a, X + 30 + 62, Y + TH / 2, 62);
       o.val(r, a, tx, Y + 134, 78, 26, mw);
-      o.who(a.n, recShort(recWhen(r, a, 1)), tx, Y + 176, 26, 21, mw + 40, a.live);
+      o.who(a.n, recShort(recWhen(r, a, 1)), tx, Y + 176, 26, 21, CW - (tx - X) - 24, a.live, 14); /* la riga passa sotto l'emoji: carattere più piccolo invece dei puntini */
     });
+    /* titolo della mattonella: una riga se ci sta, se no due righe col carattere che scende finché le righe stanno intere */
+    function ttl(t, X, Y, w1, w2) {
+      x.textAlign = 'left'; x.fillStyle = '#9aa3ab';
+      o.ls('1.5px'); x.font = '700 17px ' + o.BODY;
+      if (x.measureText(t).width <= w1) { x.fillText(t, X, Y + 38); o.ls('0px'); return; }
+      for (var sz = 17; sz >= 11; sz--) {
+        o.ls(sz >= 15 ? '1.5px' : '1px'); x.font = '700 ' + sz + 'px ' + o.BODY;
+        var wd = t.split(' '), l1 = '', k = 0;
+        while (k < wd.length && x.measureText(l1 ? l1 + ' ' + wd[k] : wd[k]).width <= w1) { l1 = l1 ? l1 + ' ' + wd[k] : wd[k]; k++; }
+        var l2 = wd.slice(k).join(' ');
+        if (l1 && x.measureText(l2).width <= w2) { x.fillText(l1, X, Y + 34); x.fillText(l2, X, Y + 34 + sz + 5); o.ls('0px'); return; }
+      }
+      x.fillText(o.fit(t, w2), X, Y + 38); o.ls('0px');
+    }
     function tiles(list, Y0, shame) {
       list.forEach(function (r, i) {
         var a = first(r), X = P + (i % 5) * (TW + G), Y = Y0 + Math.floor(i / 5) * (TL + G);
         o.box(X, Y, TW, TL, shame ? 'shame' : 'tile');
-        x.textAlign = 'left'; o.ls('1.5px'); x.fillStyle = '#9aa3ab'; x.font = '700 17px ' + o.BODY; var lv = a && a.live; x.fillText(o.fit(r.t.toUpperCase(), TW - 40 - (lv ? 96 : 0)), X + 20, Y + 38); o.ls('0px');
+        var lv = a && a.live; ttl(r.t.toUpperCase(), X + 20, Y, TW - 40 - (lv ? 96 : 0), TW - 40);
         if (lv) { x.font = '800 14px ' + o.BODY; var bw = x.measureText('IN CORSO').width + 12; x.strokeStyle = '#f0a830'; x.lineWidth = 1.5; x.strokeRect(X + TW - 20 - bw, Y + 20, bw, 24); x.fillStyle = '#f0a830'; x.textAlign = 'center'; x.fillText('IN CORSO', X + TW - 20 - bw / 2, Y + 37); x.textAlign = 'left'; }
-        o.emo(r.id, X + TW - 40, Y + 80, 44);
-        if (!a) { x.fillStyle = '#9aa3ab'; x.font = '500 20px ' + o.BODY; x.fillText('Ancora nessun dato', X + 20, Y + 96); return; }
-        o.val(r, a, X + 20, Y + 98, 54, 20, TW - 40 - 60);
-        o.pic(a, X + 20 + 17, Y + 128, 17);
-        o.who(a.n, '', X + 64, Y + 136, 22, 16, TW - 84, false);
+        o.emo(r.id, X + TW - 40, Y + 100, 44);
+        if (!a) { x.fillStyle = '#9aa3ab'; x.font = '500 20px ' + o.BODY; x.fillText('Ancora nessun dato', X + 20, Y + 116); return; }
+        o.val(r, a, X + 20, Y + 118, 54, 20, TW - 40 - 60);
+        o.pic(a, X + 20 + 17, Y + 148, 17);
+        o.who(a.n, '', X + 64, Y + 156, 22, 16, TW - 84, false);
       });
     }
     lab('TUTTI I RECORD', yN - 20); tiles(LS.norm, yN, false);
