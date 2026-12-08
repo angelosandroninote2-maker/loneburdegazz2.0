@@ -833,7 +833,7 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 .stk .std td:first-child, .stk .std td.l { font-family: var(--f-body); }
 .stk .std td.z { color: var(--muted); }
 /* riquadro "Come si legge" sotto la classifica */
-.stleg { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 12px 24px; align-items: start; margin-top: 14px; padding: 14px 18px 16px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--logo-acc, #f0a830); border-radius: 0 6px 6px 0; color: var(--ink); }
+.stleg { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 12px 24px; align-items: start; margin: 0; padding: 14px 18px 16px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--logo-acc, #f0a830); border-radius: 0 6px 6px 0; color: var(--ink); }
 .stleg .lt { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 800; }
 .stleg .lt i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--logo-acc, #f0a830); color: var(--bg); font-family: Georgia, serif; font-style: italic; font-size: 13px; font-weight: 700; line-height: 1; }
 .stleg .ex { display: block; width: 100%; max-width: 330px; height: auto; overflow: visible; }
@@ -852,6 +852,26 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 .stleg ul.pfl small { color: var(--ink2); font-size: 12px; }
 .stleg ul.pfl em { font-style: normal; color: var(--muted); }
 .stleg .pfall p { margin: 6px 0 0; font-size: 12.5px; color: var(--ink2); max-width: 520px; }
+/* pulsante "ⓘ Come si legge" accanto a un titolo e finestra che lo spiega (openInfo) */
+.shrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 26px 0 10px; }
+.shrow .sh3 { margin: 0; }
+.btn.infob { gap: 6px; padding: 4px 10px; font-size: 12.5px; color: var(--ink2); }
+.btn.infob:hover { color: var(--ink); }
+.btn.infob:focus-visible, .infox:focus-visible { outline: 2px solid var(--logo-acc, #f0a830); outline-offset: 2px; }
+.btn.infob i { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--logo-acc, #f0a830); color: var(--bg); font-family: Georgia, serif; font-style: italic; font-size: 11px; font-weight: 700; line-height: 1; }
+dialog.infodlg { border: 0; padding: 0; background: var(--surface); color: var(--ink); width: min(760px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); overflow: hidden; border-radius: 0 6px 6px 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
+body dialog.infodlg { max-height: calc(100dvh - 32px); }
+dialog.infodlg:focus { outline: none; }
+dialog.infodlg::backdrop { background: rgba(5, 7, 9, .72); }
+dialog.infodlg .ib { max-height: inherit; overflow: auto; overscroll-behavior: contain; }
+dialog.infodlg .stleg { padding-right: 56px; }
+.infox { position: absolute; top: 8px; right: 8px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
+.infox:hover { border-color: var(--ink); }
+dialog.infodlg[open] { animation: infoin .18s ease-out; }
+dialog.infodlg[open]::backdrop { animation: infobg .18s ease-out; }
+@keyframes infoin { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes infobg { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { dialog.infodlg[open], dialog.infodlg[open]::backdrop { animation: none; } }
 @media (max-width: 559px) {
   .stk .sth, .stk .str { grid-template-columns: 2.5ch 26px minmax(0, 1fr) 76px 6.5ch 3.5ch; column-gap: 7px; padding-left: 4px; padding-right: 4px; }
   .stk .sth .lw, .stk .str .lw { display: none; }
@@ -860,6 +880,10 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
   .stk .std { padding-left: 12px; }
   .stleg { grid-template-columns: minmax(0, 1fr); padding: 12px 12px 14px; }
   .stleg .mob { display: inline; }
+  dialog.infodlg { width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
+  body dialog.infodlg { max-height: calc(100dvh - 16px); }
+  dialog.infodlg .stleg { padding-right: 56px; }
+  .infox { width: 44px; height: 44px; top: 6px; right: 6px; font-size: 20px; }
 }
 :root { --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647; --c9: #8c5a2b; --c10: #0f9fc0; --c11: #8a9a00; --c12: #b23fb8; }
 :root[data-theme="dark"] { --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263; --c9: #b9824e; --c10: #2ab8d8; --c11: #a9b81c; --c12: #d062d6; }
@@ -1033,7 +1057,7 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .8); }
         <span class="note" id="smsg" role="status"></span>
       </div>
       <div id="sboard"></div>
-      <h3 class="sh3">Classifica e andamento</h3>
+      <div class="shrow"><h3 class="sh3">Classifica e andamento</h3><button type="button" class="btn ghost sm infob" data-info="stleg" aria-haspopup="dialog"><i aria-hidden="true">i</i>Come si legge</button></div>
       <div id="strend"></div>
       <h3 class="sh3">Serate della stagione</h3>
       <div class="tablewrap" id="sev"></div>
@@ -3670,6 +3694,29 @@ try {
     return '<details class="pfall"' + (STR.leg ? ' open' : '') + '><summary>tutte le statistiche</summary><ul class="pfl"><li class="h"><span>statistica</span><b>peso</b><small>quota</small></li>' + li + '</ul>' + nt + '</details>';
   }
   document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('pfall')) STR.leg = e.target.open; }, true);
+  /* finestre "Come si legge": un pulsante con data-info="chiave" apre INFO[chiave] in un popup centrato.
+     Si chiude con la X, cliccando fuori, con Esc o col tasto indietro del telefono; il focus torna al pulsante */
+  var INFO = { stleg: { t: 'Come si legge', html: trendLegend } };
+  function openInfo(key, from) {
+    var it = INFO[key]; if (!it) return;
+    var dlg = $('#infodlg');
+    if (!dlg) {
+      dlg = document.createElement('dialog'); dlg.id = 'infodlg'; dlg.className = 'infodlg'; dlg.tabIndex = -1; dlg.setAttribute('aria-modal', 'true');
+      document.body.appendChild(dlg);
+      dlg.addEventListener('click', function (e) { if (e.target === dlg || (e.target.closest && e.target.closest('[data-infox]'))) dlg.close(); });
+      dlg.addEventListener('close', function () {
+        document.documentElement.style.overflow = ''; ovPop();
+        var b = dlg._from; dlg._from = null; if (b && document.contains(b)) try { b.focus(); } catch (e) {}
+      });
+      addEventListener('popstate', function () { if (dlg.open && !(history.state && history.state.lbgOv)) dlg.close(); });
+    }
+    dlg.setAttribute('aria-label', it.t); dlg._from = from || document.activeElement;
+    dlg.innerHTML = '<button type="button" class="infox" data-infox aria-label="Chiudi">✕</button><div class="ib">' + it.html() + '</div>';
+    document.documentElement.style.overflow = 'hidden';
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
+    dlg.querySelector('.ib').scrollTop = 0; dlg.focus(); ovPush();
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-info]'); if (b) openInfo(b.dataset.info, b); });
   function renderTrend(s) {
     var box = $('#strend'); if (!box) return;
     var docs = seasonDocs(s);
@@ -3742,8 +3789,7 @@ try {
         '<span class="rk">' + a.rk + '</span>' + avHtml(a.k, a.n, 'sqn') + '<span class="nm">' + esc(a.n) + '</span>' + spark(a) + forma(a) +
         '<span class="gap' + (gap ? '' : ' lead1') + '">' + (gap ? '−' + gap : 'in testa') + '</span><span class="pt">' + a.mw + '</span></button>' + (on ? detail(a) : '');
     }).join('');
-    box.innerHTML = '<div class="stk"><div class="sth" aria-hidden="true"><span class="g">Giocatore</span><span>Prestazione</span><span class="lw r">Forma</span><span class="r">Distacco</span><span class="r">Pt</span></div>' + rows + '</div>' +
-      trendLegend();
+    box.innerHTML = '<div class="stk"><div class="sth" aria-hidden="true"><span class="g">Giocatore</span><span>Prestazione</span><span class="lw r">Forma</span><span class="r">Distacco</span><span class="r">Pt</span></div>' + rows + '</div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-strk]'); if (!b) return;
