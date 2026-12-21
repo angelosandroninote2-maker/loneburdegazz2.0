@@ -1166,7 +1166,7 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .8); }
       <summary>Regole e limiti</summary>
       <div class="inner">
         <p class="note"><b>Come si decide.</b> Vince la serata la squadra con più mappe vinte. A parità di mappe decide il totale dei punti di squadra. Il vincitore di ogni mappa viene dal punteggio finale scritto dal server (“Game Over”).</p>
-        <p class="note" style="margin-top:10px"><b>Regole della serata.</b> Team deathmatch con bot in entrambe le squadre. Ogni mappa finisce a 300 kill o dopo 10 minuti. Il punteggio di squadra comprende anche le kill dei bot, mentre le statistiche dei giocatori e la classifica contano solo gli umani.</p>
+        <p class="note" style="margin-top:10px"><b>Regole della serata.</b> Team deathmatch con bot in entrambe le squadre. Ogni mappa finisce a 300 kill o dopo 9 minuti. Il punteggio di squadra comprende anche le kill dei bot, mentre le statistiche dei giocatori e la classifica contano solo gli umani.</p>
         <p class="note" style="margin-top:10px"><b>Precisione.</b> Viene dalle righe “weaponstats” del server: colpi a segno diviso colpi sparati, per arma e in totale; coltelli e granate non sono contati. Sotto i 10 colpi sparati il dato è in grigio (poco affidabile). I log più vecchi non hanno queste righe: lì la precisione è “n/d”.</p>
         <p class="note" style="margin-top:10px"><b>Cosa manca nel log.</b> I log vecchi (senza righe “weaponstats”) non hanno colpi e danni inflitti. I suicidi causati da un cambio squadra o da una disconnessione non vengono contati come morti.</p>
       </div>
@@ -1707,7 +1707,7 @@ try {
   }
 
   /* ---------- Archivio: formato compatto salvato nel database ---------- */
-  var MAX_KILL = 300; /* limite kill per mappa; il tempo massimo è 10 minuti */
+  var MAX_KILL = 300; /* limite kill per mappa; il tempo massimo è 9 minuti */
 
   function battleId(parsed) {
     return String(parsed.date).replace(/-/g, '') + '-' + String(parsed.firstTime).slice(0, 5).replace(':', '');
@@ -1777,6 +1777,8 @@ try {
       players: r.players.filter(function (p) { return !p.bot; }).map(function (p) {
         var o = { k: p.key, n: p.name, sq: p.squad, m: p.maps, mw: p.mapsWon, K: p.kills, D: p.deaths,
           A: p.assists, H: p.hs, Kh: p.kh, Dh: p.dh, ev: e.winner == null || p.squad == null ? null : (p.squad === e.winner ? 1 : 0) };
+        /* dettagli senza kill e morti su umani (serate salvate fino al 2/11): non si scrive 0, restano assenti */
+        if (parsed.noKh) { delete o.Kh; delete o.Dh; }
         /* precisione (solo se il log ha le righe weaponstats): colpi sparati, a segno, danni */
         if (p.wsOn) { o.Sh = p.shots; o.Hi = p.hits; o.Dm = p.dmg; }
         if (!parsed.noHx) { o.Ah = p.ah; o.Hh = p.hh; }
@@ -1809,7 +1811,9 @@ try {
     });
     var overrides = {};
     (detail.ov || []).forEach(function (x) { overrides[x[0]] = x[1]; });
-    return { parsed: { date: detail.date, firstTime: detail.firstTime, lastTime: detail.lastTime, lines: 0, parts: 0, maps: maps, noHx: !detail.hx },
+    /* noKh: nessun giocatore di nessuna mappa ha kh o dh (dettagli salvati prima che li tenessero): qui valgono 0, ma non sono dati veri */
+    var noKh = !detail.maps.some(function (m) { return m.players.some(function (o) { return o.kh != null || o.dh != null; }); });
+    return { parsed: { date: detail.date, firstTime: detail.firstTime, lastTime: detail.lastTime, lines: 0, parts: 0, maps: maps, noHx: !detail.hx, noKh: noKh },
       names: detail.names || ['Squadra A', 'Squadra B'], overrides: overrides };
   }
 
@@ -1963,14 +1967,21 @@ try {
   function lastOpen(v) { try { if (v) sessionStorage.setItem('lbg-open', v); else sessionStorage.removeItem('lbg-open'); } catch (e) {} }
   function recompute() { S.r = L.analyze(S.parsed, { overrides: S.overrides }); }
 
-  /* Taglio: la serata parte dal primo messaggio in chat che contiene la parola scelta (di solito "buona"). */
-  function cutFrom(text, word) {
+  /* Taglio: la serata parte dal primo messaggio in chat fatto solo dalla parola scelta (di solito "buona"; maiuscole, spazi e
+     punteggiatura non contano); se non c'è, dal primo che la contiene come parola intera ("buonasera" non vale).
+     old = regola di prima (la parola anche dentro un'altra): serve ad "Aggiorna dai log" per le serate salvate con quella. */
+  function cutFrom(text, word, old) {
     var w = String(word || '').trim().toLowerCase();
     if (!w) return null;
     var lines = text.split(/\r?\n/), re = /^L \d\d\/\d\d\/\d{4} - (\d\d:\d\d:\d\d): "(.+?)<\d+><[^>]*>(?:<[^>]*>)?" say(?:_team)? "(.*)"\s*$/; /* nome con < o " ammesso */
-    for (var k = 0; k < lines.length; k++) {
-      var m = re.exec(lines[k]);
-      if (m && m[3].toLowerCase().indexOf(w) >= 0) return { text: lines.slice(k).join('\n'), who: m[2], time: m[1], dropped: k };
+    var norm = function (s) { return s.toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim(); };
+    var nw = norm(w), whole = new RegExp('(^|[^\\p{L}\\p{N}])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'iu'); /* \b non conosce le lettere accentate */
+    var tests = old ? [function (s) { return s.toLowerCase().indexOf(w) >= 0; }] : [function (s) { return nw !== '' && norm(s) === nw; }, function (s) { return whole.test(s); }];
+    for (var t = 0; t < tests.length; t++) {
+      for (var k = 0; k < lines.length; k++) {
+        var m = re.exec(lines[k]);
+        if (m && tests[t](m[3])) return { text: lines.slice(k).join('\n'), who: m[2], time: m[1], dropped: k };
+      }
     }
     return null;
   }
@@ -1979,6 +1990,10 @@ try {
   function presMin(t) { var a = t.split(':'), m = (+a[0]) * 60 + (+a[1]) + (+a[2] || 0) / 60; if (+a[0] < 12) m += 1440; return m; }
   /* colore di una presenza salvata, ricalcolato dall'orario: vale la regola attuale anche per le serate salvate prima (22:10 → 22:15) */
   function presC(e) { return !e ? null : e.pre || !e.t ? (e.pre ? 'v' : e.c) : presCol(e.t); }
+  /* correzione a mano e orario salvato di un giocatore in una serata, come nella pagina Presenze (la correzione vince sull'orario):
+     le chiavi di presOv sono quelle unificate (canon), quelle di pres.p possono avere il vecchio SteamID */
+  function presOvOf(d, k) { var c = canon(k), o = ALIAS_REV[c]; return (d.presOv && (d.presOv[c] || (o && d.presOv[o]))) || null; }
+  function presEntOf(d, k) { var c = canon(k), o = ALIAS_REV[c]; return (d.pres && d.pres.p && (d.pres.p[k] || d.pres.p[c] || (o && d.pres.p[o]))) || null; }
   function presCol(t) { var m = presMin(t); return m < PRES_LIM.v ? 'v' : m <= PRES_LIM.g ? 'g' : m <= PRES_LIM.a ? 'a' : 'r'; }
   function presence(text) {
     var re = /^L (\d\d)\/(\d\d)\/(\d{4}) - (\d\d:\d\d:\d\d): (.*)$/, tk = /"([^"]*?)<\d+><(STEAM_[0-5]:[01]:\d+)>/g; /* il nome può contenere < (es. "<3"); STEAM_ID_PENDING escluso: non distingue i giocatori */
@@ -2117,7 +2132,7 @@ try {
       var win = has ? m.winnerSquad : (m.winner === 'CT' ? 0 : m.winner === 'T' ? 1 : null);
       var res = m.incomplete ? 'Mappa non conclusa' : win == null ? 'Pareggio' : 'Vince ' + esc(nm[win]);
       var lim = Math.max(m.ctScore || 0, m.tScore || 0) >= L.MAX_KILL;
-      var end = m.incomplete ? '' : ' · ' + (lim ? 'chiusa a ' + L.MAX_KILL + ' kill' : '10 minuti');
+      var end = m.incomplete ? '' : ' · ' + (lim ? 'chiusa a ' + L.MAX_KILL + ' kill' : '9 minuti');
       var on = S.scope === String(i);
       return '<button type="button" class="mrow' + (on ? ' on' : '') + '" data-map="' + i + '" aria-pressed="' + on + '">' +
         '<span class="mh"><b class="mn">' + esc(m.label) + '</b><span class="mt">' + hhmm(m.startTime) + '–' + hhmm(m.endTime) + '</span></span>' +
@@ -2394,6 +2409,7 @@ try {
     if (S.view !== v) { try { window.scrollTo(0, 0); } catch (e) {} } /* la pagina nuova parte dall'inizio */
     var gm = $('#msg'); if (gm && S.view && S.view !== v && gm.classList.contains('glob')) { gm.classList.remove('glob'); gm.textContent = ''; }
     S.view = v;
+    if (typeof PL !== 'undefined') PL.fail = {}; /* letture dei dettagli fallite: riaprendo una pagina si riprovano */
     ['serata', 'archivio', 'classifica', 'fazioni', 'presenze', 'stagione', 'record', 'plotone'].forEach(function (x) { document.body.classList.toggle('v-' + x, x === v); });
     document.body.classList.remove('sheet'); try { $('#sheetbg').hidden = true; } catch (e) {}
     ['serata', 'archivio', 'classifica', 'fazioni', 'presenze', 'stagione', 'record', 'plotone'].forEach(function (x) { $('#v-' + x).hidden = x !== v; });
@@ -2622,7 +2638,7 @@ try {
     if (!docs.length) {
       note.textContent = '';
       box.innerHTML = localNote() + '<div class="empty"><b>Nessuna battaglia in archivio.</b> Carica il log di una serata con “Carica un log” e premi “Salva nell’archivio”. Compare qui con data, mappe e vincitore.<div class="barrow" style="justify-content:flex-start;margin-top:14px"><label class="btn sm" for="file">Carica un log</label><button type="button" class="btn ghost" data-act="demo">Vedi un esempio</button></div></div>' +
-        '<div class="barrow">' + toolsHtml() + '</div>' + (A.msg && S.view === 'archivio' ? '<p class="note" role="status" style="margin-top:12px"><b>' + esc(A.msg) + '</b></p>' : '');
+        '<div class="barrow">' + toolsHtml() + '</div>' + impHtml() + (A.msg && S.view === 'archivio' ? '<p class="note" role="status" style="margin-top:12px"><b>' + esc(A.msg) + '</b></p>' : '');
       renderRank(); return;
     }
     var maps = 0; docs.forEach(function (d) { maps += d.nMaps; });
@@ -2653,7 +2669,7 @@ try {
         '<button class="btn ghost dng" data-act="delall"' + off + '>Elimina TUTTO</button>' +
         '<span class="note">' + (!canDel ? 'Solo il proprietario può eliminare.' : !selDoc ? 'Seleziona una battaglia dall’elenco per eliminarla.' : '') + '</span></div>';
     }
-    box.innerHTML = localNote() + '<div class="tablewrap"><table class="archt" style="min-width:820px"><thead><tr>' + th + '</tr></thead><tbody>' + rows + '</tbody></table></div>' + '<div class="barrow">' + danger + toolsHtml() + '</div>' + updHtml() +
+    box.innerHTML = localNote() + '<div class="tablewrap"><table class="archt" style="min-width:820px"><thead><tr>' + th + '</tr></thead><tbody>' + rows + '</tbody></table></div>' + '<div class="barrow">' + danger + toolsHtml() + '</div>' + updHtml() + impHtml() +
       (A.msg && S.view === 'archivio' ? '<p class="note" role="status" style="margin-top:12px"><b>' + esc(A.msg) + '</b></p>' : '');
     renderRank();
   }
@@ -2712,7 +2728,7 @@ try {
       var snap = await A.db.doc('dettagli/' + id).get();
       if (!snap.exists) throw { code: 'missing' };
       var u = L.unpack(JSON.parse(JSON.stringify(snap.data())));
-      S.parsed = u.parsed; S.swap = (u.names && u.names[2]) === '1'; S.names = (u.names || []).slice(0, 2); fixNames(); applySwap(); S.overrides = u.overrides; S.open = {}; S.scope = 'all';
+      S.parsed = u.parsed; S.pres = null; S.swap = (u.names && u.names[2]) === '1'; S.names = (u.names || []).slice(0, 2); fixNames(); applySwap(); S.overrides = u.overrides; S.open = {}; S.scope = 'all';
       S.source = 'archive'; S.savedId = id; A.ask = null; lastOpen(id);
       S.label = 'Dall’archivio: battaglia n. ' + numOf(id);
       recompute();
@@ -2740,10 +2756,17 @@ try {
       var old = (A.docs || []).filter(function (d) { return d.id === pk.id; })[0];
       if (S.pres) pk.summary.pres = S.pres; else if (old && old.pres) pk.summary.pres = old.pres;
       if (old && old.presOv) pk.summary.presOv = old.presOv;
+      /* serata riaperta dall'archivio: i campi su umani che i dettagli non hanno si riprendono dal riepilogo salvato, giocatore per giocatore
+         (da un log appena caricato valgono invece i valori del log) */
+      if (S.source === 'archive' && old) {
+        var oldP = {}; (old.players || []).forEach(function (p) { oldP[p.k] = p; });
+        pk.summary.players.forEach(function (p) { var q = oldP[p.k]; if (q) ['Kh', 'Dh', 'Ah', 'Hh'].forEach(function (f) { if (p[f] == null && q[f] != null) p[f] = q[f]; }); });
+      }
       var bnow = resolveList(curBenchList());
       pk.summary.bench = old && old.bench ? old.bench : bnow.map(function (p) { return p.k; });
       pk.summary.benchN = old && old.benchN ? old.benchN : bnow.map(function (p) { return p.n; });
       await A.db.doc('dettagli/' + pk.id).set(pk.detail);
+      detDrop(pk.id); /* prima di battaglie/: quella scrittura ridisegna le pagine */
       await A.db.doc('battaglie/' + pk.id).set(pk.summary);
       S.savedId = pk.id; A.msg = dup ? 'Battaglia n. ' + numOf(pk.id) + ' sostituita.' : 'Salvata.';
     } catch (e) {
@@ -2758,6 +2781,7 @@ try {
   async function removeOne(id) {
     await A.db.doc('battaglie/' + id).delete();
     await A.db.doc('dettagli/' + id).delete();
+    detDrop(id);
   }
   async function delOne(id) {
     if (!id) return;
@@ -2894,7 +2918,9 @@ try {
       var all = await readLogTexts(files);
       if (!all) throw { code: 'nolog' };
       /* la serata può essere stata salvata con il taglio "Parti dal messaggio": provo il log tagliato e quello intero */
-      var word = ($('#cutword') || {}).value || '', cut = cutFrom(all, word), texts = cut ? [cut.text, all] : [all], best = null, seen = 0;
+      /* oltre al taglio attuale anche quello con la regola vecchia (parola anche dentro un'altra), con cui sono state salvate le serate prima */
+      var word = ($('#cutword') || {}).value || '', texts = [], best = null, seen = 0;
+      [cutFrom(all, word), cutFrom(all, word, true), { text: all }].forEach(function (c) { if (c && texts.indexOf(c.text) < 0) texts.push(c.text); });
       for (var i = 0; i < texts.length; i++) {
         var parsed = L.parse(texts[i]); if (!parsed.maps.length) continue;
         seen++;
@@ -3010,6 +3036,11 @@ try {
       a.docs.forEach(function (d) { docs.push({ path: 'battaglie/' + d.id, data: d.data() }); });
       b.docs.forEach(function (d) { docs.push({ path: 'dettagli/' + d.id, data: d.data() }); });
       try { (await A.db.collection('volti').get()).docs.forEach(function (d) { docs.push({ path: 'volti/' + d.id, data: d.data() }); }); } catch (e) {}
+      /* impostazioni: stagioni (nomi, chiusure, cerimonie) e fazioni (squadre, panchina); se non si leggono niente backup a metà */
+      for (var si = 0; si < SET_PATHS.length; si++) {
+        var ss; try { ss = await A.db.doc(SET_PATHS[si]).get(); } catch (e) { throw { code: 'noset' }; }
+        if (ss.exists) docs.push({ path: SET_PATHS[si], data: ss.data() });
+      }
       var dl = null;
       try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
       var day = todayIso(); /* data italiana, non UTC (dopo mezzanotte dava il giorno prima) */
@@ -3024,7 +3055,7 @@ try {
       A.msg = 'File pronto.';
     } catch (e) {
       var c = e && e.code;
-      A.msg = c === 'declined' ? 'Salvataggio annullato.' : c === 'nodl' ? 'In questa visualizzazione non posso salvare file.' : 'Non riesco a esportare l’archivio.';
+      A.msg = c === 'declined' ? 'Salvataggio annullato.' : c === 'nodl' ? 'In questa visualizzazione non posso salvare file.' : c === 'noset' ? 'Non riesco a leggere le impostazioni (stagioni e fazioni): il backup non è stato creato. Riprova.' : 'Non riesco a esportare l’archivio.';
     }
     A.busy = false; renderArchive();
   }
@@ -3051,16 +3082,59 @@ try {
         A.busy = false; renderArchive(); return;
       }
       if (!j || j.format !== 'lettore-log-archivio' || !Array.isArray(j.docs)) throw { code: 'formato' };
-      var ok = j.docs.filter(function (d) { return d && (/^(battaglie|dettagli)\/\d{8}-\d{4}$/.test(d.path) || (/^volti\/[A-Za-z0-9_]{1,80}$/.test(d.path) && d.data && typeof d.data.img === 'string' && d.data.img.indexOf('data:image/') === 0)) && d.data && d.data.v === 1; });
-      ok.sort(function (x, y) { return x.path < y.path ? -1 : 1; }); /* dettagli prima di battaglie */
-      var n = 0;
-      for (var i = 0; i < ok.length; i++) { await A.db.doc(ok[i].path).set(ok[i].data); if (ok[i].path.indexOf('battaglie/') === 0) n++; }
-      A.msg = n ? 'Importate ' + plural(n, 'battaglia', 'battaglie') + '.' : 'Nel file non ho trovato battaglie.';
+      var ok = j.docs.filter(function (d) { return d && ((/^(battaglie|dettagli)\/\d{8}-\d{4}$/.test(d.path) || (/^volti\/[A-Za-z0-9_]{1,80}$/.test(d.path) && d.data && typeof d.data.img === 'string' && d.data.img.indexOf('data:image/') === 0)) && d.data && d.data.v === 1 ||
+        SET_PATHS.indexOf(d.path) >= 0 && d.data && typeof d.data === 'object' && !Array.isArray(d.data)); });
+      /* impostazioni già presenti e diverse: prima si chiede (i backup vecchi non le hanno e si importano come prima) */
+      var ask = [];
+      for (var q2 = 0; q2 < ok.length; q2++) {
+        if (SET_PATHS.indexOf(ok[q2].path) < 0) continue;
+        var ex; try { ex = await A.db.doc(ok[q2].path).get(); } catch (e) { ex = null; }
+        if (!ex || (ex.exists && JSON.stringify(ex.data()) !== JSON.stringify(ok[q2].data))) ask.push(ok[q2].path);
+      }
+      if (ask.length) { A.imp = { ok: ok, ask: ask }; A.msg = ''; A.busy = false; renderArchive(); return; }
+      await impRun(ok);
+      return;
     } catch (e) {
       A.msg = e && e.code === 'formato' ? 'Questo file non è un archivio del lettore.' : (e && e.code === 'invalid_argument' ? 'Non hai il permesso di importare.' : 'Non riesco a leggere il file.');
     }
     A.busy = false; renderArchive();
   }
+  var SET_PATHS = ['impostazioni/stagioni', 'impostazioni/fazioni'];
+  /* scrive i documenti del backup: prima dettagli/, poi battaglie/ (che ridisegna le pagine), volti e impostazioni */
+  async function impRun(ok) {
+    A.imp = null; A.busy = true; A.msg = 'Importo…'; renderArchive();
+    var rank = function (p) { return p.indexOf('dettagli/') === 0 ? 0 : p.indexOf('battaglie/') === 0 ? 1 : p.indexOf('volti/') === 0 ? 2 : 3; };
+    ok = ok.slice().sort(function (x, y) { return rank(x.path) - rank(y.path) || (x.path < y.path ? -1 : 1); });
+    var n = 0, ns = [];
+    try {
+      for (var i = 0; i < ok.length; i++) {
+        var p = ok[i].path;
+        await A.db.doc(p).set(ok[i].data);
+        if (p.indexOf('dettagli/') === 0) detDrop(p.slice(9));
+        else if (p.indexOf('battaglie/') === 0) n++;
+        else if (p === 'impostazioni/stagioni') { SEAS.cfg = JSON.parse(JSON.stringify(ok[i].data)); ns.push('stagioni'); }
+        else if (p === 'impostazioni/fazioni') { F.saved = JSON.parse(JSON.stringify(ok[i].data)); F.init = false; ns.push('fazioni'); }
+      }
+      A.msg = (n ? 'Importate ' + plural(n, 'battaglia', 'battaglie') : 'Nel file non ho trovato battaglie') + (ns.length ? ' · impostazioni aggiornate: ' + ns.join(' e ') + '.' : '.');
+    } catch (e) {
+      A.msg = e && e.code === 'invalid_argument' ? 'Non hai il permesso di importare.' : 'Importazione non completata. Riprova.';
+    }
+    A.busy = false;
+    if (ns.length) { renderAll2(); if (S.view === 'fazioni') { try { renderFaz(); } catch (e) {} } }
+    renderArchive();
+  }
+  function impHtml() {
+    var m = A.imp; if (!m) return '';
+    var what = m.ask.map(function (p) { return p === 'impostazioni/stagioni' ? 'le stagioni (nomi, chiusure e cerimonie)' : 'le fazioni (squadre e panchina)'; }).join(' e ');
+    return '<div class="danger" style="display:block;margin-top:12px"><p style="margin:0 0 10px"><b>Il file contiene anche ' + what + '. Sostituire quelle già presenti nell’archivio?</b> Non si può annullare.</p>' +
+      '<button class="btn warn sm" data-act="impyes"' + (A.busy ? ' disabled' : '') + '>Sì, sostituisci</button> <button class="btn ghost" data-act="impkeep"' + (A.busy ? ' disabled' : '') + '>Importa il resto, tieni quelle attuali</button> <button class="btn ghost" data-act="impno">Annulla</button></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-act="impyes"],[data-act="impkeep"],[data-act="impno"]'); if (!b || !A.imp || A.busy) return;
+    var a = b.dataset.act, m = A.imp;
+    if (a === 'impno') { A.imp = null; A.msg = 'Importazione annullata.'; renderArchive(); return; }
+    impRun(a === 'impyes' ? m.ok : m.ok.filter(function (d) { return m.ask.indexOf(d.path) < 0; }));
+  });
   document.addEventListener('change', function (e) {
     if (e.target && e.target.id === 'imp') { importFile(e.target.files[0]); e.target.value = ''; }
   });
@@ -3556,7 +3630,7 @@ try {
         a.n = p.n; a.ev++; a.m += p.m; a.mw += p.mw; a.K += p.K; a.D += p.D; a.H += p.H;
         /* precisione: media pesata (somma a segno / somma colpi) solo sulle serate che hanno i dati */
         if (p.Sh != null) { a.evWs++; a.Sh += p.Sh; a.Hi += p.Hi || 0; a.Dm += p.Dm || 0; }
-        var e = d.pres && d.pres.p[p.k]; if (!e || presC(e) === 'v') a.v++;
+        var ov = presOvOf(d, p.k), e = presEntOf(d, p.k); if (ov ? ov === 'v' : !e || presC(e) === 'v') a.v++;
       });
     });
     return Object.keys(by).map(function (k) { var a = by[k]; a.k = k; return a; });
@@ -3732,7 +3806,8 @@ try {
     var evs = {}, ev = []; docs.forEach(function (d) { var w = wkOf(d); (evs[w] || (evs[w] = [])).push(d); ev[w] = 1; });
     var last = 0; for (var w0 = 1; w0 <= nW; w0++) if (ev[w0]) last = w0;
     /* i premi della serata si ricalcolano dai dettagli: finché non sono letti, al posto dei grafici c'è "calcolo…" */
-    var wait = docs.some(function (d) { return !PL.det || PL.det[d.id] === undefined; });
+    /* letture fallite (rete): niente attesa né nuovi tentativi finché non si riapre la pagina, altrimenti ricaricherebbe all'infinito */
+    var wait = docs.some(function (d) { return !PL.det || (PL.det[d.id] === undefined && !PL.fail[d.id]); });
     if (wait && STR.loading !== s.start) {
       STR.loading = s.start;
       plotDetails(docs).catch(function () {}).then(function () { STR.loading = null; if (S.view === 'stagione') try { renderStag(); } catch (e) {} });
@@ -3990,7 +4065,7 @@ try {
   /* costanti tarate sulle mappe dal 22/06: con i bot (kill e morti totali) e solo contro umani */
   var PLC = { tutti: { HUM: 13.6, B: 0.072 }, umani: { HUM: 18, B: 0.084 } };
   var PL_LIM = 55;                     /* le proposte non superano mai 55%-45% di forza a ranghi completi */
-  var PL = { mode: 'tutti', HUM: 13.6, B: 0.072, DEC: 0.85, off: {}, res: null, w: { forza: 100, pres: 30, punt: 10, stile: 10, stab: 0 } };
+  var PL = { mode: 'tutti', HUM: 13.6, B: 0.072, DEC: 0.85, off: {}, res: null, fail: {}, w: { forza: 100, pres: 30, punt: 10, stile: 10, stab: 0 } };
   function hasHum(d) { return (d.players || []).some(function (p) { return p.Kh != null; }); }
   function plotModel(mode) {
     mode = mode || PL.mode;
@@ -4009,7 +4084,7 @@ try {
         if (p.Kh != null) { a.mh += p.m || 0; a.Kh += p.Kh || 0; a.Dh += p.Dh || 0; }
         if (p.Ah != null) { a.mx += p.m || 0; a.Ah += p.Ah || 0; a.Hh += p.Hh || 0; a.Kx += p.Kh || 0; }
         if (p.Sh) { a.Sh += p.Sh; a.Hi += p.Hi || 0; }
-        var e = d.pres && d.pres.p[p.k]; if (e) { a.pt++; if (presC(e) === 'v') a.pv++; }
+        var ov = presOvOf(d, p.k), e = presEntOf(d, p.k); if (ov || e) { a.pt++; if ((ov || presC(e)) === 'v') a.pv++; }
       });
     });
     var list = Object.keys(P).map(function (k) { var a = P[k]; a.forzaT = a.wsT ? a.sT / a.wsT : null; a.forzaU = a.wsU ? a.sU / a.wsU : null; a.forza = mode === 'umani' ? a.forzaU : a.forzaT; a.pres = n ? a.ev / n : 0; a.punt = a.pt ? a.pv / a.pt : 0.75; var m = Math.max(a.m, 1); a.agg = (a.K + a.D) / m; a.hs = a.H / Math.max(a.K, 1); a.sup = a.A / m;
@@ -4137,13 +4212,16 @@ try {
       (idx >= 0 ? '<div style="margin-top:10px"><button type="button" class="btn ghost sm" data-plot="apply" data-i="' + idx + '">Usa queste squadre</button></div>' : '') + '</div>';
   }
   /* ---- scheda statistiche medie (dal 22/06) ---- */
+  /* null = la serata non ha i dettagli; con un errore di rete resta da leggere (PL.fail): si riprova quando si riapre la pagina */
   async function plotDetails(docs) {
     PL.det = PL.det || {};
     await Promise.all(docs.map(async function (d) {
-      if (PL.det[d.id] !== undefined) return;
-      try { var sn = await A.db.doc('dettagli/' + d.id).get(); PL.det[d.id] = sn.exists ? sn.data() : null; } catch (e) { PL.det[d.id] = null; }
+      if (PL.det[d.id] !== undefined || PL.fail[d.id]) return;
+      try { var sn = await A.db.doc('dettagli/' + d.id).get(); if (PL.det) PL.det[d.id] = sn.exists ? sn.data() : null; } catch (e) { PL.fail[d.id] = 1; }
     }));
   }
+  /* serata risalvata, eliminata, importata o cambiata: i suoi dettagli in memoria si rileggono */
+  function detDrop(id) { if (typeof PL === 'undefined') return; if (PL.det) delete PL.det[id]; delete PL.fail[id]; }
   function secOf(t) { var a = String(t || '').split(':'); return a.length < 2 ? null : (+a[0]) * 3600 + (+a[1]) * 60 + (+a[2] || 0); }
   function plotAgg(M) {
     var G = {};
@@ -5091,6 +5169,8 @@ try {
     A.canWrite = signedIn ? null : false;
     if (signedIn) A.msg = A.msg === 'Non hai il permesso di salvare.' ? '' : A.msg;
     try { renderArchive(); renderSave(); } catch (e) {}
+    /* anche la pagina aperta con comandi di modifica; le squadre non salvate di Fazioni restano (F non si tocca) */
+    try { if (S.view === 'presenze') renderPres(); else if (S.view === 'fazioni') renderFaz(); else if (S.view === 'stagione') renderStag(); } catch (e) {}
   };
   async function initArchive() {
     var db = null, user = null;
@@ -5145,6 +5225,11 @@ try {
       A.ready = true; A.err = null;
       if (A.msg === 'L’archivio non risponde ancora. Riprovo in automatico.') A.msg = '';
       A.docs = snap.docs.map(function (d) { return d.data(); });
+      /* serata cambiata, aggiunta o eliminata (anche da un altro dispositivo): i suoi dettagli in memoria si rileggono.
+         Si confronta il testo appena arrivato (A.docs viene ritoccato dalle pagine, es. la panchina in Presenze) */
+      var nj = {}; A.docs.forEach(function (d) { nj[d.id] = JSON.stringify(d); });
+      if (A.docJ) Object.keys(nj).concat(Object.keys(A.docJ)).forEach(function (id) { if (A.docJ[id] !== nj[id]) detDrop(id); });
+      A.docJ = nj;
       renderArchive(); renderSave();
       if (A.pendingOpen) { var po = A.pendingOpen; A.pendingOpen = null; if (inArchive(po) && S.view === 'archivio' && !S.parsed) openBattle(po); }
       if (S.view === 'fazioni') renderFaz();
