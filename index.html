@@ -122,6 +122,15 @@ body.dragging .drop { outline: 2px dashed var(--acc-ink); outline-offset: -2px; 
 #msg.warn { border-left-color: var(--acc); color: var(--acc-ink); }
 #msg:empty { display: none; }
 body.v-archivio #msg { margin-top: -16px; }
+/* serate salvate solo su questo dispositivo */
+#locbox { padding: 16px 20px; background: var(--surface); border-left: 12px solid var(--acc); font-size: 16px; }
+#locbox h2 { font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1.15; }
+#locbox p { margin: 4px 0 0; color: var(--ink2); overflow-wrap: anywhere; } #locbox p b { color: var(--ink); }
+#locbox ul { margin: 10px 0 0; padding: 0; list-style: none; }
+#locbox li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0; border-top: 1px solid var(--row-bd, var(--line)); }
+#locbox li > span { flex: 1 1 260px; min-width: 0; } #locbox small { display: block; font-size: 15px; color: var(--ink2); }
+#locbox .btn { min-height: 44px; padding: 0 17px; font-size: 16px; font-weight: 600; }
+#locbox .facebar { margin: 12px 0 0; padding: 0; background: none; }
 
 /* sezioni */
 .sec > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin-bottom: 18px; }
@@ -280,6 +289,7 @@ table.archt { min-width: 0; font-size: 17px; }
   #cuthint { flex: none; font-size: 16px; }
   .drop .btn { margin-left: 0; height: 52px; }
   #msg { border-left-width: 6px; padding: 10px 14px; }
+  #locbox { border-left-width: 6px; padding: 12px 14px; }
   body.v-archivio #msg { margin-top: -8px; }
   /* battaglie */
   #v-archivio, .bcols { gap: 20px; }
@@ -1197,6 +1207,7 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
     <label class="btn" for="file">Carica un log</label>
   </section>
   <div id="msg" role="status"></div>
+  <section id="locbox" aria-label="Serate salvate solo su questo dispositivo" hidden></section>
 
   <div class="view" id="v-archivio">
     <section id="lastb" aria-label="Ultima battaglia"></section>
@@ -1423,7 +1434,7 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
 <script>window.LBG_CONFIG={"apiKey": "AIzaSyCj_-_F7m51QSNNxOHJ-Mm6NjVeiqFUOJ8", "authDomain": "loneburdegazz2.firebaseapp.com", "projectId": "loneburdegazz2", "storageBucket": "loneburdegazz2.firebasestorage.app", "messagingSenderId": "24116134527", "appId": "1:24116134527:web:abbeebf96de0a4d99d754a"};window.LBG_FB={ready:new Promise(function(r,j){window.__fbRes=r;window.__fbRej=j;})};</script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getFirestore, collection, query, orderBy, limit, onSnapshot, getDocs, doc, getDoc, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getFirestore, collection, query, orderBy, limit, onSnapshot, getDocs, getDocsFromServer, doc, getDoc, getDocFromServer, setDoc, deleteDoc, runTransaction } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
 try {
@@ -1449,6 +1460,7 @@ try {
     var r = doc(fs, path);
     return {
       get: function () { return wrap(getDoc(r)).then(function (s) { return snapDoc(s.id, s.exists() ? s.data() : null); }); },
+      getSrv: function () { return wrap(getDocFromServer(r)).then(function (s) { return snapDoc(s.id, s.exists() ? s.data() : null); }); }, /* solo dal server, mai dalla memoria */
       set: function (d) { return wrap(setDoc(r, packDoc(d))); },
       delete: function () { return wrap(deleteDoc(r)); }
     };
@@ -1466,6 +1478,7 @@ try {
       limit: function (n) { q.lim = n; return api; },
       doc: function (id) { return docref(name + '/' + id); },
       get: function () { return wrap(getDocs(build())).then(snapAll); },
+      getSrv: function () { return wrap(getDocsFromServer(build())).then(snapAll); },
       onSnapshot: function (next, errcb) {
         /* senza rete Firestore risponde con un elenco vuoto preso dalla memoria: serve sapere quando poi risponde il server, anche se è vuoto davvero */
         var was = null;
@@ -1476,6 +1489,15 @@ try {
       }
     };
     return api;
+  };
+  /* serata nuova, tutta o niente: se online c'è già (o ci sono dettagli diversi) non scrive nulla. La transazione vale anche se due persone caricano insieme */
+  var create = function (id, detail, summary) {
+    return wrap(runTransaction(fs, async function (tx) {
+      var rb = doc(fs, 'battaglie/' + id), rd = doc(fs, 'dettagli/' + id), pd = packDoc(detail);
+      var b = await tx.get(rb), d = await tx.get(rd);
+      if (b.exists() || (d.exists() && d.data()._j !== pd._j)) throw { code: 'exists' };
+      tx.set(rd, pd); tx.set(rb, packDoc(summary));
+    }));
   };
   var user = {
     canEdit: function () { return Promise.resolve(!!auth.currentUser); },
@@ -1501,7 +1523,7 @@ try {
   onAuthStateChanged(auth, function (u) { paint(); if (window.__lbgAuth) window.__lbgAuth(!!u); });
 
   var ready = auth.authStateReady ? auth.authStateReady() : Promise.resolve();
-  ready.then(function () { paint(); window.__fbRes({ db: { collection: col, doc: docref }, user: user }); }, window.__fbRej);
+  ready.then(function () { paint(); window.__fbRes({ db: { collection: col, doc: docref, create: create }, user: user }); }, window.__fbRej);
 } catch (e) { window.__fbRej(e); }
 
 </script>
@@ -2691,7 +2713,7 @@ try {
   $('#bots').addEventListener('change', function (e) { S.bots = e.target.checked; renderTable(); });
 
   /* ---------- archivio (database condiviso) ---------- */
-  var A = { db: null, ok: false, canWrite: null, docs: [], ready: false, busy: false, msg: '', confirm: null, err: null, opened: false, sel: null };
+  var A = { db: null, ok: false, canWrite: null, docs: [], ready: false, busy: false, msg: '', confirm: null, err: null, opened: false, sel: null, loc: [] };
   var R = { sort: { col: 'kills', dir: -1 }, show: 'cur' };
 
   /* id della serata aperta: quello con cui è salvata (può essere la battaglia dello stesso giorno che ha sostituito), altrimenti quello calcolato dal log */
@@ -2923,10 +2945,14 @@ try {
       var sd = has && S.source !== 'demo' ? savedDoc() : null, uns = !!(sd && shownDoc(sd).uns);
       btn = canSave() ? '<button class="btn' + (has && !uns ? ' ghost' : '') + '" data-act="save"' + (A.busy ? ' disabled' : '') + '>' + (has ? 'Aggiorna archivio' : 'Salva nell’archivio') + '</button>' : '';
       if (uns) st = '<b>Modifiche non salvate.</b> ' + (canSave() ? 'Le vedi solo tu: per tenerle premi “Aggiorna archivio”.' : 'Le vedi solo tu e solo finché non riapri la battaglia.');
-      h =
+      var onlyLoc = !!window.LBG_FB && (A.mode === 'local' ? has : !has && locHas(id));
+      if (onlyLoc && !uns) st = 'Questa serata è salvata <b>solo su questo dispositivo</b>: gli altri non la vedono.';
+      var la = A.locAsk && A.locAsk === S.parsed;
+      if (la) btn = '';
+      h = (la ? locAskHtml() : '') +
         (A.ask && dup && dup.id === A.ask ? askHtml(dup) : '') +
         (S.tm && S.tm.of === S.parsed && !S.tm.ok && !has && canSave() ? teamsAskHtml() : '') +
-        (uns || !has || S.source === 'demo' ? '<span class="st">' + (canSave() || S.source === 'demo' || A.canWrite !== false ? st : 'Archivio in sola lettura. ' + st) + '</span>' : '') +
+        (uns || !has || onlyLoc || S.source === 'demo' ? '<span class="st">' + (canSave() || S.source === 'demo' || A.canWrite !== false ? st : 'Archivio in sola lettura. ' + st) + '</span>' : '') +
         (A.msg ? '<span class="st" role="status"><b>' + esc(A.msg) + '</b></span>' : '');
     }
     if (A.ok && A.mode === 'local') h += '<span class="tag on" title="Il database condiviso non è disponibile: le battaglie restano in questo browser o app">Archivio su questo dispositivo</span>';
@@ -2943,7 +2969,7 @@ try {
       '<button class="btn warn sm" data-act="saveyes"' + (A.busy ? ' disabled' : '') + '>Sì, sostituisci</button><button class="btn ghost" data-act="saveno">Annulla</button></div>';
   }
   function localNote() {
-    return A.mode === 'local' ? '<p class="note" style="margin-bottom:12px"><b>Archivio su questo dispositivo.</b> Il database condiviso non è disponibile qui, quindi le battaglie restano in questo browser o app. Usa “Esporta archivio” ogni tanto per tenere una copia, e “Importa archivio” per rimetterla.</p>' : '';
+    return A.mode === 'local' ? '<p class="note" style="margin-bottom:12px"><b>Archivio su questo dispositivo.</b> Il database condiviso non è disponibile qui, quindi le battaglie restano in questo browser o app. ' + (window.LBG_FB ? 'Quando l’archivio online torna raggiungibile ti propongo di caricarle. <button type="button" class="lnk" data-act="netretry"' + (A.trying ? ' disabled' : '') + '>' + (A.trying ? 'Riprovo…' : 'Riprova') + '</button>' : 'Usa “Esporta archivio” ogni tanto per tenere una copia, e “Importa archivio” per rimetterla.') + '</p>' : '';
   }
   function toolsHtml() {
     return '<div class="tools"><button class="btn ghost" data-act="export"' + (A.busy ? ' disabled' : '') + '>Esporta archivio</button>' +
@@ -2962,23 +2988,119 @@ try {
     if (f) try { f(); } catch (e) {}
   }
   /* si ricarica la pagina solo se la rete è tornata davvero: la libreria del database, se non è partita, riparte solo così */
+  async function libUp() {
+    var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 8000), ok = false;
+    try { ok = (await fetch('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js', { cache: 'no-store', signal: ac.signal })).ok; } catch (e) {}
+    clearTimeout(t); return ok;
+  }
   async function netRetry() {
     if (A.trying) return;
     A.trying = true; netPaint();
-    var ok = false, seen = new Promise(function (r) { setTimeout(r, 500); }), ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 8000);
-    try {
-      ok = (await fetch('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js', { cache: 'no-store', signal: ac.signal })).ok;
-    } catch (e) {}
-    clearTimeout(t); await seen; /* "Riprovo…" si deve vedere anche se la risposta è immediata */
+    var seen = new Promise(function (r) { setTimeout(r, 500); }), ok = await libUp();
+    await seen; /* "Riprovo…" si deve vedere anche se la risposta è immediata */
     A.trying = false;
-    if (ok && netOff()) {
+    if (ok && (netOff() || A.mode === 'local')) {
       var unsaved = S.parsed && S.source !== 'demo' && !inArchive(curId());
       if (!unsaved || confirm('La rete è tornata. Per caricare le battaglie la pagina si riapre e il log che hai aperto si chiude: dovrai ricaricarlo. Continuo?')) { location.reload(); return; }
     }
     netPaint();
-    var b = document.querySelector('.view:not([hidden]) [data-act="netretry"]'); if (b) b.focus({ preventScroll: true });
+    var b = document.querySelector('.view:not([hidden]) [data-act="netretry"], .view:not([hidden]) [data-act="locretry"]'); if (b) b.focus({ preventScroll: true });
   }
   ['online', 'offline'].forEach(function (n) { window.addEventListener(n, function () { if (window.LBG_FB && !A.srv && !A.docs.length) netPaint(); }); });
+
+  /* ---- serate salvate solo su questo dispositivo ----
+     Si salva qui solo se l'utente lo sceglie (A.locAsk = serata per cui si sta chiedendo, A.locOk = serata per cui ha detto sì).
+     A.loc = riepiloghi salvati qui, A.down = il server non ha risposto all'ultimo controllo, A.back = la rete è tornata ma la libreria riparte solo riaprendo la pagina */
+  function inTime(p, ms) { return Promise.race([p, new Promise(function (ok, no) { setTimeout(function () { no({ code: 'tempo' }); }, ms); })]); }
+  function localStore() { return A.ldb || (A.ldb = openLocal().then(localDb, function (e) { A.ldb = null; throw e; })); }
+  function locHas(id) { return A.loc.some(function (d) { return d.id === id; }); }
+  async function srvUp() {
+    var ok = false;
+    if (navigator.onLine !== false) {
+      var r = A.db.doc('impostazioni/fazioni');
+      try { await inTime(r.getSrv ? r.getSrv() : r.get(), 8000); ok = true; }
+      catch (e) { ok = !!e && (e.code === 'quota_exceeded' || e.code === 'invalid_argument'); } /* ha risposto, anche se con un no */
+    }
+    A.down = !ok; return ok;
+  }
+  function locAskHtml() {
+    var dup = A.mode === 'online' && (inArchive(curId()) || sameDayDoc());
+    return '<div class="tmask" role="group" aria-labelledby="lct"><h3 id="lct">L’archivio online non è raggiungibile: la serata non sarebbe visibile agli altri</h3><p>' +
+      (dup ? 'Online c’è già una battaglia di quel giorno: la copia salvata qui non potrà sostituirla.' : 'Se la salvi qui, quando l’archivio torna raggiungibile ti propongo di caricarla.') + '</p>' +
+      '<div class="facebar"><button type="button" class="btn" data-act="locretry"' + (A.trying ? ' disabled' : '') + '>' + (A.trying ? 'Riprovo…' : 'Riprova') + '</button><button type="button" class="btn ghost" data-act="locsave"' + (A.trying ? ' disabled' : '') + '>Salva solo su questo dispositivo</button></div></div>';
+  }
+  /* impostazioni, foto e importazioni senza la libreria del database: anche queste resterebbero qui */
+  function onlyHere() {
+    return !(window.LBG_FB && A.mode === 'local') || confirm('L’archivio online non è raggiungibile: quello che salvi resta solo su questo dispositivo e gli altri non lo vedono. Salvo lo stesso?');
+  }
+  async function locScan() {
+    if (!window.LBG_FB) return;
+    try { A.loc = (await (await localStore()).collection('battaglie').orderBy('ts', 'desc').get()).docs.map(function (d) { return d.data(); }); } catch (e) { A.loc = []; }
+    locPaint(); renderSave(); locWatch();
+  }
+  /* finché l'archivio online non risponde, e solo se qui c'è qualcosa da caricare, si ricontrolla ogni 30 secondi */
+  function locWatch() {
+    clearTimeout(A.locT);
+    if (A.loc.length && (A.mode === 'local' ? !A.back : A.down)) A.locT = setTimeout(locCheck, 30000);
+  }
+  async function locCheck() {
+    clearTimeout(A.locT);
+    if (!A.loc.length) return;
+    if (A.mode === 'local') { var up = navigator.onLine !== false && await libUp(); if (A.mode === 'local') A.back = up; }
+    else if (A.db && A.down) await srvUp();
+    locPaint(); locWatch();
+  }
+  window.addEventListener('online', locCheck);
+  window.addEventListener('offline', function () { A.back = false; A.down = true; locPaint(); locWatch(); });
+  function locPaint() {
+    var el = $('#locbox'), h = '', n = 0;
+    if (A.mode === 'local') {
+      if (A.back && A.loc.length && !A.locHide) h = '<h2>L’archivio online è di nuovo raggiungibile</h2><p>' + (A.loc.length === 1 ? 'Una serata è salvata' : A.loc.length + ' serate sono salvate') + ' solo su questo dispositivo: riapri la pagina per caricarl' + (A.loc.length === 1 ? 'a' : 'e') + ' online.</p>' +
+        '<div class="facebar"><button type="button" class="btn" data-act="netretry"' + (A.trying ? ' disabled' : '') + '>Riapri la pagina</button><button type="button" class="btn ghost" data-act="lochide">Non ora</button></div>';
+    } else if (A.mode === 'online' && A.srv && !A.down) {
+      var off = A.busy ? ' disabled' : '', li = A.locHide ? '' : A.loc.map(function (d) {
+        var on = A.docs.filter(function (x) { return x.id === d.id; })[0] || A.docs.filter(function (x) { return x.date === d.date; })[0], b;
+        if (on && on.id === d.id && (A.docJ || {})[d.id] === JSON.stringify(d)) return ''; /* online c'è la stessa identica serata */
+        n++;
+        if (A.locDel === d.id) b = '<button type="button" class="btn warn" data-act="locdelyes" data-id="' + esc(d.id) + '"' + off + '>Sì, togli</button><button type="button" class="btn ghost" data-act="locdelno">Annulla</button>';
+        else if (on) b = '<button type="button" class="btn ghost" data-act="locdel" data-id="' + esc(d.id) + '"' + off + '>Togli da questo dispositivo</button>';
+        else b = A.canWrite === false ? '' : '<button type="button" class="btn" data-act="locup" data-id="' + esc(d.id) + '"' + off + '>Carica online</button>';
+        return '<li><span><b>Serata del ' + dmy(d.date) + '</b>, ' + hhmm(d.firstTime) + '–' + hhmm(d.lastTime) + ', ' + plural(d.nMaps || 0, 'mappa', 'mappe') +
+          (A.locDel === d.id ? '<small>Togliere questa copia dal dispositivo? Non si può annullare.</small>' : on ? '<small>Online c’è già la battaglia n. ' + numOf(on.id) + ' di quel giorno: non la sostituisco.</small>' : '') + '</span>' + b + '</li>';
+      }).join('');
+      if (li) h = '<h2>' + (n === 1 ? 'Una serata è salvata' : n + ' serate sono salvate') + ' solo su questo dispositivo</h2><p>Gli altri non ' + (n === 1 ? 'la' : 'le') + ' vedono.' + (A.canWrite !== false ? '' : A.signed ? ' Questo account non può salvare nell’archivio online.' : ' Per caricare online devi prima accedere.') + '</p><ul>' + li + '</ul>' +
+        '<div class="facebar">' + (A.canWrite === false && !A.signed ? '<button type="button" class="btn" data-act="loclogin">Accedi</button>' : '') + '<button type="button" class="btn ghost" data-act="lochide">Non ora</button></div>';
+    }
+    if (A.locMsg) h += '<p role="status"><b>' + esc(A.locMsg) + '</b></p>';
+    el.innerHTML = h; el.hidden = !h;
+  }
+  /* carica una serata online: solo su richiesta, e solo se online non c'è niente con lo stesso id o la stessa data */
+  async function locUp(id) {
+    if (A.busy) return;
+    A.busy = true; A.locMsg = 'Carico…'; locPaint();
+    try {
+      var ls = await localStore(), b = await ls.doc('battaglie/' + id).get(), t = await ls.doc('dettagli/' + id).get();
+      if (!b.exists || !t.exists) throw { code: 'nodet' };
+      var sum = b.data(), all = await inTime(A.db.collection('battaglie').getSrv(), 15000);
+      if (all.docs.some(function (d) { return d.id === id || d.data().date === sum.date; })) throw { code: 'exists' };
+      await inTime(A.db.create(id, t.data(), sum), 20000);
+      detDrop(id);
+      A.locMsg = 'Serata del ' + dmy(sum.date) + ' caricata: ora la vedono tutti.';
+      try { await ls.doc('battaglie/' + id).delete(); await ls.doc('dettagli/' + id).delete(); } catch (e) {} /* la copia ora è online: qui non serve più */
+    } catch (e) {
+      var c = e && e.code;
+      if (c === 'invalid_argument') { A.canWrite = false; A.locMsg = 'Non hai il permesso di salvare.'; }
+      else A.locMsg = c === 'exists' ? 'Online c’è già una serata di quel giorno: non ho sostituito niente.' : c === 'nodet' ? 'Su questo dispositivo la serata è incompleta: non posso caricarla.' : c === 'quota_exceeded' ? 'L’archivio è pieno.' : 'Caricamento non riuscito: la serata è ancora su questo dispositivo. Riprova.';
+    }
+    A.busy = false; await locScan(); renderArchive();
+  }
+  async function locRemove(id) {
+    if (A.busy) return;
+    A.busy = true; A.locDel = null;
+    try { var ls = await localStore(); await ls.doc('battaglie/' + id).delete(); await ls.doc('dettagli/' + id).delete(); A.locMsg = 'Copia tolta da questo dispositivo.'; }
+    catch (e) { A.locMsg = 'Non riesco a togliere la copia.'; }
+    A.busy = false; await locScan();
+  }
 
   function renderTabs() { $('#cnt').textContent = A.ok && A.ready === true && !netOff() ? '(' + A.docs.length + ')' : ''; }
 
@@ -3044,11 +3166,11 @@ try {
     return v > 0 ? 0 : v < 0 ? 1 : S.swap ? 1 : 0;
   }
   /* serata nuova: { t: [lato 0, lato 1], b: panchina }, oppure null se bisogna chiedere (S.tm = scelte da confermare) */
-  async function newTeams() {
+  async function newTeams(noNet) {
     var tm = S.tm && S.tm.of === S.parsed ? S.tm : null;
     if (tm && tm.ok) return tm.ok === 2 ? {} : { t: [0, 1].map(function (q) { return tm.l.filter(function (p) { return p.v === q; }); }), b: tm.l.filter(function (p) { return p.v === 'p'; }) };
     var of = S.parsed, s = F.saved;
-    try { var sn = await A.db.doc('impostazioni/fazioni').get(); s = sn.exists ? sn.data() : null; } catch (e) {} /* un altro dispositivo può averle cambiate */
+    if (!noNet) try { var sn = await A.db.doc('impostazioni/fazioni').get(); s = sn.exists ? sn.data() : null; } catch (e) {} /* un altro dispositivo può averle cambiate */
     if (S.parsed !== of) return null;
     var blue = resolveList(s && s.blue || []), red = resolveList(s && s.red || []), bench = resolveList(s && s.bench || defBench()), bs = bluSide(blue, red);
     if (savedRoster(liveDoc(), s)) return { t: bs ? [red, blue] : [blue, red], b: bench };
@@ -3057,12 +3179,12 @@ try {
     add(blue, bs); add(red, 1 - bs); add(bench, 'p');
     add(S.r.players.filter(function (p) { return !p.bot; }).map(function (p) { return { k: p.key, n: p.name }; }), '');
     var pool = fzPool(); add(Object.keys(pool).map(function (k) { return { k: k, n: pool[k] }; }), '');
-    S.tm = { of: of, l: l, ts: s && s.red ? s.ts || 0 : null, ok: 0 };
+    S.tm = { of: of, l: l, ts: s && s.red ? s.ts || 0 : null, off: !!window.LBG_FB && (noNet || A.mode === 'local'), ok: 0 };
     return null;
   }
   function teamsAskHtml() {
     var tm = S.tm, r = S.r, bi = S.swap ? 1 : 0, dt = tm.ts ? new Date(tm.ts) : null;
-    var why = tm.ts == null ? 'In Fazioni non ci sono squadre salvate.' : !tm.ts ? 'Non so quando sono state salvate le squadre di Fazioni.' :
+    var why = tm.ts == null && tm.off ? 'Senza l’archivio online non posso leggere le squadre di Fazioni: chi non ha giocato può mancare dall’elenco.' : tm.ts == null ? 'In Fazioni non ci sono squadre salvate.' : !tm.ts ? 'Non so quando sono state salvate le squadre di Fazioni.' :
       'Le squadre di Fazioni sono state salvate il ' + dt.toLocaleDateString('it-IT') + ' alle ' + dt.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + ', dopo la fine della serata (' + hhmm(r.lastTime) + '): potrebbero non essere quelle di quella sera.';
     return '<div class="tmask" role="group" aria-labelledby="tmt"><h3 id="tmt">Chi era in squadra quella sera?</h3><p>' + why + ' Controlla ogni nome, correggi se serve e conferma. Finché non confermi non salvo niente.</p><ul>' +
       tm.l.map(function (p, i) {
@@ -3244,23 +3366,36 @@ try {
 
   async function saveCur(confirmed) {
     if (A.busy || !canSave()) return;
+    /* archivio online non raggiungibile: mai salvare in silenzio sul dispositivo, prima si chiede */
+    var of0 = S.parsed, loc = !!of0 && A.locOk === of0;
+    A.locAsk = null;
+    if (window.LBG_FB && !loc) {
+      A.busy = true; A.msg = 'Controllo l’archivio online…'; renderSave();
+      var up = A.mode === 'online' && await srvUp() && A.srv;
+      A.busy = false; A.msg = '';
+      if (S.parsed !== of0) { renderSave(); return; }
+      if (!up) { A.locAsk = of0; renderSave(); locPaint(); locWatch(); var rb = $('#savebar [data-act="locretry"]'); if (rb) rb.focus(); return; }
+    }
+    var here = loc && A.mode === 'online'; /* la libreria c'è ma il server no: si scrive nell'archivio locale, non in quello online */
+    var known = here ? A.loc.concat(A.docs) : A.docs;
     /* stessa data già in archivio con un altro id: prima si chiede conferma, poi si sovrascrive quella */
-    var dup = sameDayDoc(), target = curId();
+    var dup = here ? null : sameDayDoc(), target = curId();
     if (dup && !(confirmed && A.ask === dup.id)) { A.ask = dup.id; A.msg = ''; renderSave(); return; }
     if (dup) target = dup.id;
     A.ask = null;
     A.busy = true; A.msg = 'Salvo…'; renderSave();
     /* serata nuova: servono le squadre di quella sera. Se quelle di Fazioni sono state salvate dopo la fine, prima si chiede */
     var tnew = null;
-    if (!inArchive(target)) {
+    if (!known.some(function (d) { return d.id === target; })) {
       var of = S.parsed;
-      try { tnew = await newTeams(); } catch (e) { tnew = null; }
+      try { tnew = await newTeams(here); } catch (e) { tnew = null; }
       if (!tnew) { A.busy = false; A.msg = ''; renderSave(); var fs0 = S.parsed === of && $('#savebar select'); if (fs0) fs0.focus(); return; }
     }
     try {
+      var store = here ? await localStore() : A.db;
       var pk = L.pack(S.parsed, S.r, [S.names[0], S.names[1], S.swap ? '1' : ''], S.overrides);
       pk.id = pk.detail.id = pk.summary.id = target;
-      var old = (A.docs || []).filter(function (d) { return d.id === pk.id; })[0];
+      var old = known.filter(function (d) { return d.id === pk.id; })[0];
       if (S.pres) pk.summary.pres = S.pres; else if (old && old.pres) pk.summary.pres = old.pres;
       if (old && old.presOv) pk.summary.presOv = old.presOv;
       /* serata riaperta dall'archivio: i campi su umani che i dettagli non hanno si riprendono dal riepilogo salvato, giocatore per giocatore
@@ -3277,18 +3412,20 @@ try {
       }
       var bnow = resolveList(!old && tnew && tnew.b || curBenchList());
       if (old) ['bench', 'benchN'].forEach(function (f) { if (old[f]) pk.summary[f] = old[f]; }); /* vecchia senza panchina: resta senza */
-      else { pk.summary.bench = bnow.map(function (p) { return p.k; }); pk.summary.benchN = bnow.map(function (p) { return p.n; }); }
-      await A.db.doc('dettagli/' + pk.id).set(pk.detail);
+      else if (!loc || F.saved || F.init || (tnew && tnew.b)) { pk.summary.bench = bnow.map(function (p) { return p.k; }); pk.summary.benchN = bnow.map(function (p) { return p.n; }); }
+      await store.doc('dettagli/' + pk.id).set(pk.detail);
       detDrop(pk.id); /* prima di battaglie/: quella scrittura ridisegna le pagine */
-      await A.db.doc('battaglie/' + pk.id).set(pk.summary);
-      S.tm = null; S.savedId = pk.id; A.msg = dup ? 'Battaglia n. ' + numOf(pk.id) + ' sostituita.' : 'Salvata.';
+      await store.doc('battaglie/' + pk.id).set(pk.summary);
+      S.tm = null; A.locOk = null; if (!here) S.savedId = pk.id;
+      if (loc) { A.locHide = false; A.locMsg = ''; await locScan(); }
+      A.msg = loc ? '' : dup ? 'Battaglia n. ' + numOf(pk.id) + ' sostituita.' : 'Salvata.';
     } catch (e) {
       var c = e && e.code;
       if (c === 'invalid_argument') { A.canWrite = false; A.msg = 'Non hai il permesso di salvare.'; }
       else if (c === 'quota_exceeded') A.msg = 'L’archivio è pieno.';
-      else A.msg = 'Salvataggio non riuscito. Riprova.';
+      else A.msg = loc ? 'Non riesco a salvare su questo dispositivo.' : 'Salvataggio non riuscito. Riprova.';
     }
-    A.busy = false; renderSave(); renderArchive();
+    A.busy = false; renderSave(); renderArchive(); locPaint();
   }
 
   async function removeOne(id) {
@@ -3345,9 +3482,17 @@ try {
     else if (act === 'retry') { A.ready = false; A.ok = false; renderArchive(); renderSave(); initArchive(); }
     else if (act === 'save') saveCur();
     else if (act === 'saveyes') saveCur(true);
-    else if (act === 'saveno') { A.ask = null; renderSave(); }
+    else if (act === 'saveno') { A.ask = A.locOk = null; renderSave(); }
+    else if (act === 'locretry') { if (A.mode === 'online') saveCur(); else netRetry(); }
+    else if (act === 'locsave') { A.locOk = S.parsed; saveCur(); }
+    else if (act === 'locup') locUp(id);
+    else if (act === 'locdel') { A.locDel = id; A.locMsg = ''; locPaint(); }
+    else if (act === 'locdelno') { A.locDel = null; locPaint(); }
+    else if (act === 'locdelyes') locRemove(id);
+    else if (act === 'lochide') { A.locHide = true; A.locMsg = ''; locPaint(); }
+    else if (act === 'loclogin') $('#auth').click();
     else if (act === 'teamyes' || act === 'teamskip') { if (S.tm) { S.tm.ok = act === 'teamyes' ? 1 : 2; saveCur(); } }
-    else if (act === 'teamno') { S.tm = null; renderSave(); }
+    else if (act === 'teamno') { S.tm = null; A.locOk = null; renderSave(); }
     else if (act === 'open') openBattle(id);
     else if (act === 'del') { if (A.sel) { A.confirm = A.sel; A.msg = ''; renderArchive(); } }
     else if (act === 'delall') { A.confirm = '*'; A.msg = ''; renderArchive(); }
@@ -3579,7 +3724,7 @@ try {
     A.busy = false; renderArchive();
   }
   async function importFile(file) {
-    if (A.busy || !file) return;
+    if (A.busy || !file || !onlyHere()) return;
     A.busy = true; A.msg = 'Importo…'; renderArchive();
     try {
       var j = JSON.parse(await file.text());
@@ -3864,8 +4009,8 @@ try {
     if (a === 'flip') { F.flip = !F.flip; renderFaz(); }
     else if (a === 'reset') { fzFromDoc(lastDoc()); var bk2 = {}; F.bench.forEach(function (p) { bk2[p.k] = 1; }); F.red = F.red.filter(function (p) { return !bk2[p.k]; }); F.blue = F.blue.filter(function (p) { return !bk2[p.k]; }); renderFaz(); $('#fzmsg').textContent = fzDirty() || !F.saved ? 'Squadre prese dall’ultima battaglia (non ancora salvate).' : 'Le squadre salvate sono già quelle dell’ultima battaglia.'; }
     else if (a === 'save') {
-      if (!A.db) return;
-      try { var fsv = { v: 1, red: F.red, blue: F.blue, bench: F.bench, clan: F.clan, ts: Date.now() }; await A.db.doc('impostazioni/fazioni').set(fsv); F.saved = JSON.parse(JSON.stringify(fsv)); F.base = JSON.parse(JSON.stringify(fsv)); fzDirtyShow(); heroLater(); $('#fzmsg').textContent = 'Squadre salvate: le vedono tutti.'; }
+      if (!A.db || !onlyHere()) return;
+      try { var fsv = { v: 1, red: F.red, blue: F.blue, bench: F.bench, clan: F.clan, ts: Date.now() }; await A.db.doc('impostazioni/fazioni').set(fsv); F.saved = JSON.parse(JSON.stringify(fsv)); F.base = JSON.parse(JSON.stringify(fsv)); fzDirtyShow(); heroLater(); $('#fzmsg').textContent = A.mode === 'local' ? 'Squadre salvate solo su questo dispositivo.' : 'Squadre salvate: le vedono tutti.'; }
       catch (er) { $('#fzmsg').textContent = er && er.code === 'invalid_argument' ? 'Non hai il permesso di salvare.' : 'Salvataggio non riuscito.'; }
     }
     else if (a === 'png') {
@@ -4265,12 +4410,13 @@ try {
     try {
       if (b.dataset.st === 'name') {
         var s = L2.filter(function (x) { return x.start === SEAS.sel; })[0], nm = $('#sname').value.trim();
-        if (!s || !nm) return;
+        if (!s || !nm || !onlyHere()) return;
         s.name = nm; await saveSeasons(L2.filter(function (x) { return !x.virt || x.n <= s.n; }).map(function (x) { if (x.virt) x.virt = false; return x; }));
         msg.textContent = 'Nome salvato.'; $('#srnbox').hidden = true; $('#srn').setAttribute('aria-expanded', 'false'); renderStag();
       } else if (b.dataset.st === 'close') {
         if (!SEAS.confirm) { SEAS.confirm = true; renderStag(); return; }
         SEAS.confirm = false;
+        if (!onlyHere()) { renderStag(); return; }
         var docs = seasonDocs(cur); if (!docs.length) { msg.textContent = 'In questa stagione non ci sono serate.'; renderStag(); return; }
         var endD = docs[docs.length - 1].date;
         /* le stagioni precedenti restano com'erano (8 lunedì o chiusa a mano): prima diventavano tutte "chiuse a mano" */
@@ -5996,7 +6142,7 @@ async function gifRecord(r) {
   }
   function playerByKey(key) { var r = S.r && S.r.players.filter(function (p) { return p.key === key; })[0]; return r; }
   async function pickFace(files, who) {
-    if (!who || !files || !files.length || !canFace(who.fz)) return;
+    if (!who || !files || !files.length || !canFace(who.fz) || !onlyHere()) return;
     var key = who.k, p = playerByKey(key) || { name: who.n || key };
     faceMsg('Salvo la foto…');
     try { await saveFace(key, p.name, files[0]); faceMsg('Foto di ' + p.name + ' salvata.'); }
@@ -6004,7 +6150,7 @@ async function gifRecord(r) {
   }
   async function pickFaces(files) {
     files = Array.prototype.slice.call(files || []);
-    if (!files.length || !canFace()) return;
+    if (!files.length || !canFace() || !onlyHere()) return;
     var norm = function (s) { return String(s).toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]/g, ''); };
     var humans = S.r.players.filter(function (p) { return !p.bot; });
     var done = [], miss = [];
@@ -6035,9 +6181,9 @@ async function gifRecord(r) {
   $('#facesfile').addEventListener('change', function (e) { pickFaces(e.target.files); e.target.value = ''; });
 
   window.__lbgAuth = function (signedIn) {
-    A.canWrite = signedIn ? null : false;
+    A.canWrite = signedIn ? null : false; A.signed = signedIn;
     if (signedIn) A.msg = A.msg === 'Non hai il permesso di salvare.' ? '' : A.msg;
-    try { renderArchive(); renderSave(); } catch (e) {}
+    try { renderArchive(); renderSave(); locPaint(); } catch (e) {}
     /* anche la pagina aperta con comandi di modifica; le squadre non salvate di Fazioni restano (F non si tocca) */
     try { if (S.view === 'presenze') renderPres(); else if (S.view === 'fazioni') renderFaz(); else if (S.view === 'stagione') renderStag(); } catch (e) {}
   };
@@ -6054,7 +6200,7 @@ async function gifRecord(r) {
           window.LBG_FB.ready.then(function () {
             if (A.mode === 'online') return;
             (A.unsub || []).forEach(function (f) { try { f(); } catch (er) {} });
-            A.unsub = []; A.subscribed = false; A.ok = false; A.ready = false; A.err = null; A.docs = []; A.off = false; A.msg = ''; PL.det = null; /* dettagli letti dall'archivio locale */
+            A.unsub = []; A.subscribed = false; A.ok = false; A.ready = false; A.err = null; A.docs = []; A.off = false; A.msg = ''; A.locAsk = A.locOk = null; A.back = false; PL.det = null; /* dettagli letti dall'archivio locale */
             initArchive();
           }, function () {});
         }
@@ -6069,7 +6215,7 @@ async function gifRecord(r) {
     A.mode = window.LBG_FB && db ? 'online' : 'shared';
     if (!db) {
       /* database condiviso assente: archivio sul dispositivo (IndexedDB) */
-      try { db = localDb(await openLocal()); A.mode = 'local'; user = null; }
+      try { db = await localStore(); A.mode = 'local'; user = null; }
       catch (e) { A.diag += (A.diag ? ' · ' : '') + 'anche l’archivio su questo dispositivo non è disponibile'; }
     }
     if (!db) { A.ok = false; A.ready = 'none'; renderArchive(); renderSave(); return; }
@@ -6094,13 +6240,14 @@ async function gifRecord(r) {
       A.ready = true; A.err = null;
       if (A.msg === 'L’archivio non risponde ancora. Riprovo in automatico.') A.msg = '';
       A.docs = snap.docs.map(function (d) { return d.data(); });
-      if (A.mode === 'online') { A.off = !!snap.cached; if (!snap.cached) A.srv = true; }
+      if (A.mode === 'online') { A.off = !!snap.cached; if (!snap.cached) { A.down = false; if (!A.srv) { A.srv = true; locScan(); } } }
       /* serata cambiata, aggiunta o eliminata (anche da un altro dispositivo): i suoi dettagli in memoria si rileggono.
          Si confronta il testo appena arrivato (A.docs viene ritoccato dalle pagine, es. la panchina in Presenze) */
       var nj = {}; A.docs.forEach(function (d) { nj[d.id] = JSON.stringify(d); });
       if (A.docJ) Object.keys(nj).concat(Object.keys(A.docJ)).forEach(function (id) { if (A.docJ[id] !== nj[id]) detDrop(id); });
       A.docJ = nj;
-      renderArchive(); renderSave(); heroLater();
+      if (A.mode === 'local' && window.LBG_FB) { A.loc = A.docs.slice(); locWatch(); }
+      renderArchive(); renderSave(); locPaint(); heroLater();
       if (A.pendingOpen) { var po = A.pendingOpen; A.pendingOpen = null; if (inArchive(po) && S.view === 'archivio' && !S.parsed) openBattle(po); }
       if (S.view === 'fazioni') renderFaz();
       if (S.view === 'presenze') renderPres();
