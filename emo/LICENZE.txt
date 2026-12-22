@@ -1,6 +1,7 @@
 Emoji: Microsoft Fluent Emoji, licenza MIT.
 Disegni 3D (co mh md mc vo ne ts pv xd xc xk ta), animati per questo sito: https://github.com/microsoft/fluentui-emoji
 Animazioni (mk ek ms mv tr xa xr xs xp xv): https://github.com/microsoft/fluentui-emoji-animated, prese dal pacchetto npm @lobehub/fluent-emoji-anim (MIT)
+I file che finiscono in -g sono gli stessi quadri a 340 px, usati nelle GIF dei record.
 
     MIT License
 
