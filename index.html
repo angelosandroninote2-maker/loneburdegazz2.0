@@ -5643,7 +5643,8 @@ async function gifRecord(r) {
   try { await Promise.all(['900 80px ' + D, '800 30px ' + D, '700 20px ' + D, '600 20px ' + B, '500 20px ' + B].map(function (f) { return document.fonts.load(f); })); } catch (er) {}
   im = await recCvPrep([r.e].concat(r.p.map(function (p) { return p[0]; })));
   await new Promise(function (ok) { var i = new Image(); i.onload = function () { im['#'] = i; ok(); }; i.onerror = ok; i.src = 'emo/' + r.id + '.webp'; });
-  if (!im['#']) throw new Error('emoji');
+  /* immagine animata non arrivata: un solo quadro con l'emoji del sistema, ferma */
+  var N = im['#'] ? e[1] : 1;
   function sta(t, f, z, w) { do { x.font = f.replace('#', z); z--; } while (x.measureText(t).width > w && z > 10); }
   function volto(a, X, Y, w) { /* foto (o iniziale) col colore della squadra di oggi; per un record di squadra, una striscia */
     var B1 = { c: '#3987e5', d: '#173f73' }, R1 = { c: '#e5484d', d: '#7a1f22' }, t = a.k ? teamCls(a.k) : '';
@@ -5659,7 +5660,11 @@ async function gifRecord(r) {
   r.p.forEach(function (p, i) { var y = 362 + i * 56; x.fillStyle = '#b6bec5'; x.font = '700 24px ' + D; x.fillText(i + 2, P, y + 31); volto(p[0], P + 28, y + 2, 40); x.fillStyle = '#eceef0'; sta(p[0].n, '600 #px ' + B, 20, 235); x.fillText(p[0].n, P + 82, y + 30); x.textAlign = 'right'; x.font = '800 28px ' + D; x.fillText(p[1], W - P, y + 32); var pv = Math.max(76, x.measureText(p[1]).width); x.fillStyle = '#b6bec5'; x.font = '500 17px ' + B; x.fillText(p[2], W - P - pv - 16, y + 29); x.textAlign = 'left'; });
   x.fillStyle = '#b6bec5'; x.font = '700 20px ' + D; x.fillText('LONEBURDEGAZZ 2.0', P, H - 26);
   var Z = 140, R = [W - P - Z, 108, Z], sotto = x.getImageData(R[0], R[1], Z, Z), Q = [];
-  for (var i = 0; i < e[1]; i++) { x.putImageData(sotto, R[0], R[1]); x.drawImage(im['#'], i * 120, 0, 120, 120, R[0], R[1], Z, Z); Q.push(x.getImageData(R[0], R[1], Z, Z).data); if (!i) var base = x.getImageData(0, 0, W, H).data; }
+  for (var i = 0; i < N; i++) {
+    x.putImageData(sotto, R[0], R[1]);
+    if (im['#']) x.drawImage(im['#'], i * 120, 0, 120, 120, R[0], R[1], Z, Z);
+    else { x.save(); x.font = '104px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#eceef0'; x.fillText(e[0] + '\uFE0F', R[0] + Z / 2, R[1] + Z / 2); x.restore(); }
+    Q.push(x.getImageData(R[0], R[1], Z, Z).data); if (!i) var base = x.getImageData(0, 0, W, H).data; }
   return gifCrea(W, H, base, R, Q, e[2]);
 }
   /* scheda quadrata di un record, GIF con l'emoji che si muove */
@@ -5671,14 +5676,19 @@ async function gifRecord(r) {
   document.addEventListener('click', async function (e) {
     var b = e.target.closest && e.target.closest('[data-recpng]'); if (!b || b.disabled) return;
     var k = b.getAttribute('data-recpng'), share = b.getAttribute('data-share') === '1', d = recToday('-'), bl;
+    var bx = b.closest('.recwho, .rcb'), er0 = bx && bx.nextElementSibling; if (er0 && er0.classList.contains('recerr')) er0.remove(); /* messaggio del tentativo di prima */
     b.disabled = true;
     try {
       if (k === 'albo') { bl = await recAlboBlob(); if (bl) await pngOut(bl, 'Albo record LoneWolf ' + d + '.png', 'Albo dei record LoneWolf', share); }
       else {
         var r = recLists().byId[k]; bl = await recGif(k);
-        if (bl) await pngOut(bl, 'record-' + r.t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') + '.gif', r.t + ', Albo dei record LoneWolf', recTel() && canShareFiles());
+        if (!bl) throw new Error('GIF non creata');
+        await pngOut(bl, 'record-' + r.t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') + '.gif', r.t + ', Albo dei record LoneWolf', recTel() && canShareFiles());
       }
-    } catch (er) { console.warn(er); }
+    } catch (er) {
+      console.warn(er);
+      if (bx && bx.isConnected) bx.insertAdjacentHTML('afterend', '<p class="note recerr" role="alert" style="margin:8px 0 14px"><b>Non sono riuscito a creare la GIF.</b> Controlla la connessione e riprova.</p>');
+    }
     b.disabled = false;
   });
   /* record battuti dalla serata aperta, rispetto alle serate precedenti */
