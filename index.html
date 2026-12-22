@@ -226,7 +226,7 @@ table.archt { min-width: 0; font-size: 17px; }
 #v-archivio .bmore { margin-top: 16px; }
 .gest { margin-top: 32px; }
 .gest h3 { font-family: var(--f-display); font-weight: 800; font-size: 22px; margin-bottom: 8px; }
-.gest .tools, .gest .danger { justify-content: flex-start; margin: 0; gap: 8px; }
+.gest .tools, .gest .danger { justify-content: flex-start; margin: 0; gap: 8px; } .gest .tools + .danger { margin-top: 8px; }
 .gest .danger .st { font-size: 16px; }
 .gest .danger + .note, .gest .tools + .note { font-size: 16px; margin: 8px 0 14px; color: var(--ink2); }
 .gest .tools .btn { height: 44px; }
@@ -641,7 +641,8 @@ details.chk ul { margin: 4px 0; padding-left: 18px; display: flex; flex-directio
   .pgl { margin: 20px 0; } .squad h3 { font-size: 24px; } .vt { font-size: 34px; }
   #sp-regole p { font-size: 16px; }
 }
-@media (max-width: 359px) { #hero .fas .fn { font-size: 19px; } }
+@media (max-width: 389px) { .archt .pl2 { flex-wrap: wrap; } .archt .pl2 b { order: 1; flex-basis: 100%; text-align: center; } }
+@media (max-width: 359px) { #hero .fas .fn { font-size: 19px; } .top h1 { font-size: 22px; } .archt tr { grid-template-columns: 55px 42px minmax(18px, auto) minmax(0, 1fr) minmax(18px, auto) auto; column-gap: 4px; } .archt .pl2 { gap: 0 4px; font-size: 13px; } #v-archivio .archt .btn { padding: 0 8px; } }
 @media (min-width: 1100px) and (max-width: 1239px) { #tbl > thead th button, #tbl tr.pl > td { padding-left: 6px; padding-right: 6px; } }
 /* ---------- SCHEDA DEL GIOCATORE ---------- */
 dialog.pst { width: min(720px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 48px); padding: 0; overflow: auto; border: 0; background: var(--surface); color: var(--ink); }
@@ -687,6 +688,7 @@ dialog.pst::backdrop { background: rgba(5, 7, 9, .75); }
 #plotprint { display: none; }
 @media print {
   @page { size: A4; margin: 12mm; }
+  :root { color-scheme: light !important; } /* in tema scuro i margini del foglio uscivano neri */
   html, body { background: #fff !important; padding: 0 !important; }
   body > *:not(#plotprint) { display: none !important; }
   #plotprint { display: block !important; color: #12171c; font-family: var(--f-body); font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -708,6 +710,7 @@ dialog.pst::backdrop { background: rgba(5, 7, 9, .75); }
 #plotprint .pp-t > div.b { border-left-color: #2a78d6; }
 #plotprint table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
 #plotprint th, #plotprint td { border-bottom: 1px solid #d6dbe0; padding: 3px 5px; text-align: right; }
+#plotprint th { color: #444d57; }
 #plotprint th:first-child, #plotprint td:first-child, #plotprint td.l, #plotprint th.l { text-align: left; }
 #plotprint .pp-foot { margin-top: 10px; font-size: 8.5pt; color: #6c7680; }
 
@@ -825,7 +828,7 @@ dialog.infodlg .ib { max-height: inherit; overflow: auto; overscroll-behavior: c
 .stleg .spk .dot { stroke-width: 8; } .stleg .spk .dot.end { stroke-width: 13; }
 .stleg > ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .stleg .pfall { margin-top: 12px; } .stleg .pfall summary { display: inline-flex; align-items: center; min-height: 32px; cursor: pointer; font-weight: 600; color: var(--acc-ink); list-style: none; }
-.stleg .pfall summary::-webkit-details-marker { display: none; } .stleg .pfall summary::after { content: "▼"; margin-left: 8px; font-size: 14px; } .stleg .pfall[open] summary::after { content: "▲"; }
+.stleg .pfall summary::-webkit-details-marker { display: none; } .stleg .pfall summary::after { content: "▼"; margin-left: 8px; font-size: 14px; } .stleg .pfall[open] summary::after { content: "▲"; } @media (max-width: 759px) { .stleg .pfall summary { min-height: 44px; } }
 .stleg ul.pfl { margin: 6px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.4; }
 .stleg ul.pfl li { display: grid; grid-template-columns: minmax(0, 1fr) 5ch 6ch; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--row-bd, var(--line)); }
 .stleg ul.pfl li.h, .stleg ul.pfl em { font-style: normal; color: var(--ink2); } .stleg ul.pfl b, .stleg ul.pfl small { text-align: right; font-size: inherit; font-variant-numeric: tabular-nums; }
