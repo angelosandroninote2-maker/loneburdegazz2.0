@@ -73,9 +73,9 @@
   /* solo tema chiaro: nel tema scuro valgono "initial" e ogni regola usa il suo valore di riserva */
   --frame: #3f4852; --th-bg: #d9dfe4; --th-bd: 2px solid #12171c; --th-tx: #1f262d; --row-bd: #aeb7bf; --row-alt: #f0f3f5;
   --blu: #2a78d6;
-  --ros: #d63a3a;
+  --ros: #e3142a;
   --blu-ink: #1d5aa3;
-  --ros-ink: #b32626;
+  --ros-ink: #c40d1e;
   --acc: #f5a83a; --acc-ink: #8a5208; --ok-ink: #14703a; --pres-ok: #c4e6cf; --pres-ok-tx: #14532d;
   --gut: clamp(16px, 2.8vw, 40px);
   --band: #66727c; --pres-v: #2fb96a; --pres-g: #f2c94c; --pres-a: #f2994a; --pres-r: #cf3030; /* uguali nei due temi */
@@ -88,7 +88,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0f1215; --surface: #171b1f; --ink: #eceef0; --ink2: #d0d6db; --muted: #b6bec5; --line: #2a3138;
-    --blu: #3987e5; --ros: #e5484d; --blu-ink: #7db0f0; --ros-ink: #f58a8d; --focus: #eceef0;
+    --blu: #3987e5; --ros: #ff2d37; --blu-ink: #7db0f0; --ros-ink: #ff5057; --focus: #eceef0;
     --acc: #f5a83a; --acc-ink: #f5a83a; --ok-ink: #5fd38a; --pres-ok: #173a26; --pres-ok-tx: #a9dfbd;
     --frame: initial; --th-bg: initial; --th-bd: initial; --th-tx: initial; --row-bd: initial; --row-alt: initial;
     color-scheme: dark;
@@ -96,7 +96,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #0f1215; --surface: #171b1f; --ink: #eceef0; --ink2: #d0d6db; --muted: #b6bec5; --line: #2a3138;
-  --blu: #3987e5; --ros: #e5484d; --blu-ink: #7db0f0; --ros-ink: #f58a8d; --focus: #eceef0;
+  --blu: #3987e5; --ros: #ff2d37; --blu-ink: #7db0f0; --ros-ink: #ff5057; --focus: #eceef0;
   --acc: #f5a83a; --acc-ink: #f5a83a; --ok-ink: #5fd38a; --pres-ok: #173a26; --pres-ok-tx: #a9dfbd;
   --frame: initial; --th-bg: initial; --th-bd: initial; --th-tx: initial; --row-bd: initial; --row-alt: initial;
   color-scheme: dark;
@@ -756,7 +756,7 @@ dialog.pst::backdrop { background: rgba(5, 7, 9, .75); }
 #plotprint .pp-bar { height: 7px; display: flex; margin: 5px 0; }
 #plotprint .pp-bar i { display: block; height: 7px; }
 #plotprint .pp-t { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 10pt; }
-#plotprint .pp-t > div { border-left: 4px solid #d63a3a; padding-left: 7px; }
+#plotprint .pp-t > div { border-left: 4px solid #e3142a; padding-left: 7px; }
 #plotprint .pp-t > div.b { border-left-color: #2a78d6; }
 #plotprint table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
 #plotprint th, #plotprint td { border-bottom: 1px solid #d6dbe0; padding: 3px 5px; text-align: right; }
@@ -1161,7 +1161,7 @@ body dialog.prd { width: min(480px, calc(100vw - 24px)); margin: auto; }
   .recout { display: flex; gap: 8px; margin-top: 14px; } .recout .btn { flex: 1; min-height: 48px; justify-content: center; font-size: 17px; font-weight: 600; }
 }
 /* ---- cerimonia di chiusura stagione (sempre scura: i colori non seguono il tema della pagina) ---- */
-dialog.cer { --bg: #0f1215; --surface: #171b1f; --ink: #eceef0; --ink2: #d0d6db; --muted: #b6bec5; --line: #4a535b; --row-bd: #2f363c; --blu: #3987e5; --ros: #e5484d; --blu-ink: #7db0f0; --ros-ink: #ff8a8d; --focus: #eceef0; --acc: #f5a83a; --tile: #20252a;
+dialog.cer { --bg: #0f1215; --surface: #171b1f; --ink: #eceef0; --ink2: #d0d6db; --muted: #b6bec5; --line: #4a535b; --row-bd: #2f363c; --blu: #3987e5; --ros: #ff2d37; --blu-ink: #7db0f0; --ros-ink: #ff5057; --focus: #eceef0; --acc: #f5a83a; --tile: #20252a;
   --gold: #f5a83a; --gold2: #ffd77a; --silv: #aeb7bf; --silv2: #dfe4e8; --bron: #c7834a; --bron2: #e8ab7c;
   color-scheme: dark; border: 0; background: var(--surface); color: var(--ink); padding: 0; width: min(960px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 32px); overflow: auto; font-size: 17px; }
 dialog.cer:focus { outline: none; }
@@ -2422,7 +2422,7 @@ try {
       return '<input class="nm' + (S.names[q].length > 14 ? ' long' : '') + '" data-sq="' + q + '" id="sqname' + q + '" aria-label="Nome della squadra ' + colorOf(q) + '" title="Scrivi per cambiare il nome" value="' + esc(S.names[q]) + '" maxlength="28" autocomplete="off" spellcheck="false">';
     }
     function punti(c, q) { return (wc === c ? (e.by === 'punti' ? 'Vince ai punti, ' : 'Vince, ') : '') + nf.format(e.points[q]) + ' punti'; }
-    $('#hero').innerHTML = fasciaHtml({ nb: nome(bi), nr: nome(1 - bi), pb: punti('b', bi), pr: punti('r', 1 - bi), fb: f.b, fr: f.r, sb: e.wins[bi], sr: e.wins[1 - bi], w: wc }) +
+    $('#hero').innerHTML = fasciaHtml({ nb: nome(bi), nr: nome(1 - bi), pb: punti('b', bi), pr: punti('r', 1 - bi), fb: f.b, fr: f.r, sb: e.wins[bi], sr: e.wins[1 - bi] }) +
       '<p class="' + (e.by === 'mappe' && !(unknown > 0) ? 'vh' : 'why') + '">' + (w == null ? 'Serata in parità.' : 'Vince la serata: <span id="winname">' + esc(S.names[w]) + '</span>.') + ' ' + why + '</p>';
   }
 
@@ -3157,7 +3157,7 @@ try {
     var b = bluIdx(d);
     return [b, 1 - b].map(function (q, i) { var n = (d.names || [])[q], own = n && !isDefName(n), c = i ? 'Rossa' : 'Blu'; return { own: !!own, full: own ? n : 'Squadra ' + c, sh: own ? n : c }; });
   }
-  /* fascia del punteggio. o: nb/nr nomi (HTML), pb/pr righe sotto il nome (HTML), fb/fr facce [{k, n, abs}] dal migliore in giù, sb/sr punteggio, w 'b' | 'r' | null, attr attributi */
+  /* fascia del punteggio. o: nb/nr nomi (HTML), pb/pr righe sotto il nome (HTML), fb/fr facce [{k, n, abs}] dal migliore in giù, sb/sr punteggio (sempre nel colore della squadra), attr attributi */
   function fasciaHtml(o) {
     function faces(l, c) {
       return '<div class="ff' + (c === 'r' ? ' r' : '') + '" style="--fc:' + Math.max(3, Math.ceil(l.length / 2)) + '"><div class="fl">' + l.map(function (p) {
@@ -3166,7 +3166,7 @@ try {
       }).join('') + '</div></div>';
     }
     return '<div class="fas"' + (o.attr || '') + '><div class="ft"><span class="fn">' + o.nb + '</span><span class="fp">' + o.pb + '</span></div>' + faces(o.fb, 'b') +
-      '<div class="fs num"><span' + (o.w === 'b' ? ' class="b"' : '') + '>' + o.sb + '</span>–<span' + (o.w === 'r' ? ' class="r"' : '') + '>' + o.sr + '</span></div>' +
+      '<div class="fs num"><span class="b">' + o.sb + '</span>–<span class="r">' + o.sr + '</span></div>' +
       faces(o.fr, 'r') + '<div class="ft r"><span class="fn">' + o.nr + '</span><span class="fp">' + o.pr + '</span></div></div>';
   }
   /* facce di una battaglia: chi ha giocato, dal più al meno letale, poi (se richiesto) gli assenti delle squadre SALVATE in Fazioni */
@@ -3260,7 +3260,7 @@ try {
     function nome(x) { return '<span class="lg">' + esc(x.full) + '</span><span class="sh">' + esc(x.sh) + '</span>'; }
     function punti(c, i) { return (w === c ? (d.by === 'punti' ? 'Vince ai punti, ' : '<span class="dk">Vince, </span>') : '') + nf.format(d.points[i]) + ' punti'; }
     box.innerHTML = '<div class="lbh"><h2>' + esc(day) + '<span class="dk">, battaglia ' + n + '</span></h2><p><span class="dk">' + hhmm(d.firstTime) + '–' + hhmm(d.lastTime) + ', </span>' + plural(d.nMaps, 'mappa', 'mappe') + '<span class="dk">, ' + plural((d.players || []).length, 'giocatore', 'giocatori') + '</span></p></div>' + (d.uns ? '<p class="uns">Modifiche non salvate: aprila e premi “Aggiorna archivio” per tenerle.</p>' : '') +
-      fasciaHtml({ nb: nome(nm[0]), nr: nome(nm[1]), pb: punti('b', bi), pr: punti('r', 1 - bi), fb: f.b, fr: f.r, sb: d.wins[bi], sr: d.wins[1 - bi], w: w,
+      fasciaHtml({ nb: nome(nm[0]), nr: nome(nm[1]), pb: punti('b', bi), pr: punti('r', 1 - bi), fb: f.b, fr: f.r, sb: d.wins[bi], sr: d.wins[1 - bi],
         attr: ' data-act="open" data-id="' + esc(d.id) + '" role="button" tabindex="0" aria-label="Apri la battaglia ' + n + ': ' + esc(nm[0].full) + ' ' + d.wins[bi] + ', ' + esc(nm[1].full) + ' ' + d.wins[1 - bi] + '"' }) + mapsRowHtml(d);
     /* riquadro della stagione in corso */
     var s = curSeason(), T = seasonTotals(s), txt;
@@ -3977,8 +3977,8 @@ try {
     var DISP = '"Barlow Condensed", Impact, "Arial Narrow", sans-serif', BODY = '"Barlow", Arial, sans-serif';
     try { if (document.fonts) await Promise.all([document.fonts.load('900 80px "Barlow Condensed"'), document.fonts.load('800 30px "Barlow Condensed"'), document.fonts.load('700 26px "Barlow"'), document.fonts.load('600 22px "Barlow"'), document.fonts.load('italic 500 18px "Barlow"')]); } catch (e) {}
     var rs = fzRedSide();
-    var left = rs === 'T' ? { list: F.red, col: '#e5484d', dark: '#7a1f22', name: 'Squadra Rossa' } : { list: F.blue, col: '#3987e5', dark: '#173f73', name: 'Squadra Blu' };
-    var right = rs === 'T' ? { list: F.blue, col: '#3987e5', dark: '#173f73', name: 'Squadra Blu' } : { list: F.red, col: '#e5484d', dark: '#7a1f22', name: 'Squadra Rossa' };
+    var left = rs === 'T' ? { list: F.red, col: '#ff2d37', dark: '#7a1f22', name: 'Squadra Rossa' } : { list: F.blue, col: '#3987e5', dark: '#173f73', name: 'Squadra Blu' };
+    var right = rs === 'T' ? { list: F.blue, col: '#3987e5', dark: '#173f73', name: 'Squadra Blu' } : { list: F.red, col: '#ff2d37', dark: '#7a1f22', name: 'Squadra Rossa' };
     left.label = 'TERRORISTI'; right.label = 'ANTITERRORISTI';
     var imgs = {};
     await Promise.all(left.list.concat(right.list).map(function (p) { return fzImg(p.k).then(function (im) { imgs[p.k] = im; }); }));
@@ -4427,7 +4427,7 @@ try {
     function sub(e, k) { return plural(e, 'serata vinta', 'serate vinte') + '<span class="dk">' + nf.format(k) + ' kill, bot compresi</span>'; } /* è il punteggio del server: conta anche i bot, la somma dei giocatori no */
     var ld = T.lead === 'r' ? 'Rossa' : 'Blu', txt = !played ? 'Nessuna serata ancora in questa stagione.' : T.lead == null ? 'Squadre in parità.' :
       !isCur || T.byPts ? (isCur ? 'In testa: ' : 'Vince la stagione: ') + 'Squadra ' + ld + (T.byPts ? ' (punti pari, decidono le kill di squadra)' : '') + '.' : '';
-    $('#sboard').innerHTML = fasciaHtml({ nb: sq('Blu'), nr: sq('Rossa'), pb: sub(T.eb, T.kb), pr: sub(T.er, T.kr), fb: rosa('fzb'), fr: rosa('fzr'), sb: T.b, sr: T.r, w: T.lead }) + monsHtml(s, T) + (txt ? '<p class="slead">' + txt + '</p>' : '') +
+    $('#sboard').innerHTML = fasciaHtml({ nb: sq('Blu'), nr: sq('Rossa'), pb: sub(T.eb, T.kb), pr: sub(T.er, T.kr), fb: rosa('fzb'), fr: rosa('fzr'), sb: T.b, sr: T.r }) + monsHtml(s, T) + (txt ? '<p class="slead">' + txt + '</p>' : '') +
       (played ? '<div class="skl"><span>Kill di squadra, bot compresi</span><b class="num">' + nf.format(T.kb) + '</b>' + dbar(T.kb, T.kr) + '<b class="num">' + nf.format(T.kr) + '</b></div>' : '');
     renderTrend(s, tc);
     var max = pl.reduce(function (m, a) { return Math.max(m, a.K); }, 1);
@@ -4747,7 +4747,7 @@ function festaCrea(cv) {
   var DUR = 3.8, dpr = Math.min(2, window.devicePixelRatio || 1);
   var W = cv.clientWidth, H = cv.clientHeight, x = cv.getContext('2d');
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  var COL = ['#f5a83a', '#ffd77a', '#3987e5', '#8dbdff', '#e5484d', '#ff9a9d', '#ffffff'];
+  var COL = ['#f5a83a', '#ffd77a', '#3987e5', '#8dbdff', '#ff2d37', '#ff9a9d', '#ffffff'];
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
   var pick = function () { return COL[Math.floor(Math.random() * COL.length)]; };
   var small = W < 560, t = 0, razzi = [], scint = [], lampi = [], cor = [];
@@ -4857,7 +4857,7 @@ function festaVia(cv) {
   function podTie(pod) { return (pod || []).some(function (p, i) { return i && p.p === pod[i - 1].p; }); }
   function cerFesta() { if (CER.stop) CER.stop(); var cv = $('#cerdlg .festa'); CER.stop = cv ? festaVia(cv) : null; }
   function cerStop() { if (CER.stop) CER.stop(); CER.stop = null; }
-  var CROWN = '<svg class="crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 23h34l2-17-9 7-10-11-10 11-9-7z" fill="#f0a830" stroke="#a87b10" stroke-width="1.5" stroke-linejoin="round"/><circle cx="20" cy="15" r="2.6" fill="#e5484d"/></svg>';
+  var CROWN = '<svg class="crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 23h34l2-17-9 7-10-11-10 11-9-7z" fill="#f0a830" stroke="#a87b10" stroke-width="1.5" stroke-linejoin="round"/><circle cx="20" cy="15" r="2.6" fill="#ff2d37"/></svg>';
   function openCer(C) {
     CER.c = C;
     var dlg = $('#cerdlg');
@@ -4932,7 +4932,7 @@ function festaVia(cv) {
         var ty = cy - r - 8;
         x.beginPath(); x.moveTo(cx - 44, ty); x.lineTo(cx + 44, ty); x.lineTo(cx + 50, ty - 44); x.lineTo(cx + 22, ty - 22); x.lineTo(cx, ty - 52); x.lineTo(cx - 22, ty - 22); x.lineTo(cx - 50, ty - 44); x.closePath();
         x.fillStyle = '#f0a830'; x.fill(); x.strokeStyle = '#a87b10'; x.lineWidth = 3; x.stroke();
-        x.beginPath(); x.arc(cx, ty - 14, 6, 0, Math.PI * 2); x.fillStyle = '#e5484d'; x.fill();
+        x.beginPath(); x.arc(cx, ty - 14, 6, 0, Math.PI * 2); x.fillStyle = '#ff2d37'; x.fill();
       }
     });
     x.fillStyle = '#2a3138'; x.fillRect(360, base, 880, 4);
@@ -4947,8 +4947,8 @@ function festaVia(cv) {
       if (i === 3) {
         x.font = '900 64px ' + DISP; x.textAlign = 'right'; x.fillStyle = '#3987e5'; x.fillText(String(C.sq.b), bx + bw / 2 - 22, by + 118);
         x.fillStyle = '#eceef0'; x.textAlign = 'center'; x.fillText('–', bx + bw / 2, by + 114);
-        x.textAlign = 'left'; x.fillStyle = '#e5484d'; x.fillText(String(C.sq.r), bx + bw / 2 + 22, by + 118);
-        x.font = '700 20px ' + BODY; x.textAlign = 'right'; x.fillStyle = '#3987e5'; x.fillText('BLU', bx + bw / 2 - 22, by + 150); x.textAlign = 'left'; x.fillStyle = '#e5484d'; x.fillText('ROSSA', bx + bw / 2 + 22, by + 150);
+        x.textAlign = 'left'; x.fillStyle = '#ff2d37'; x.fillText(String(C.sq.r), bx + bw / 2 + 22, by + 118);
+        x.font = '700 20px ' + BODY; x.textAlign = 'right'; x.fillStyle = '#3987e5'; x.fillText('BLU', bx + bw / 2 - 22, by + 150); x.textAlign = 'left'; x.fillStyle = '#ff2d37'; x.fillText('ROSSA', bx + bw / 2 + 22, by + 150);
         return;
       }
       if (!b[1]) { x.fillStyle = '#838c95'; x.font = '600 22px ' + BODY; x.fillText('Nessuno', bx + bw / 2, by + 104); return; }
@@ -4987,7 +4987,7 @@ function festaVia(cv) {
     x.save(); x.translate(cx - 17 * s, cy - 30 * s); x.scale(s, s);
     var c = medalCol(i);
     x.fillStyle = c.r0 || '#3987e5'; x.beginPath(); x.moveTo(5, 0); x.lineTo(14, 0); x.lineTo(19, 17); x.lineTo(10, 17); x.closePath(); x.fill();
-    x.fillStyle = c.r1 || '#e5484d'; x.beginPath(); x.moveTo(29, 0); x.lineTo(20, 0); x.lineTo(15, 17); x.lineTo(24, 17); x.closePath(); x.fill();
+    x.fillStyle = c.r1 || '#ff2d37'; x.beginPath(); x.moveTo(29, 0); x.lineTo(20, 0); x.lineTo(15, 17); x.lineTo(24, 17); x.closePath(); x.fill();
     x.beginPath(); x.arc(17, 30, 14, 0, Math.PI * 2); x.fillStyle = c.disk; x.fill(); x.strokeStyle = c.edge; x.lineWidth = 1.6; x.stroke();
     x.beginPath(); x.arc(17, 30, 10.6, 0, Math.PI * 2); x.strokeStyle = c.ring; x.lineWidth = 1; x.stroke();
     try { x.translate(9.8, 22.8); x.scale(.6, .6); x.strokeStyle = c.ico; x.lineWidth = 2.4; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(new Path2D(AW_DEF[i][4])); } catch (e) {}
@@ -5365,7 +5365,7 @@ function festaVia(cv) {
     function card(s, title, cur) {
       var E = s.E, p = Math.round(E.pFull * 100);
       return '<div class="pp-card' + (cur ? ' cur' : '') + '"><h3><span>' + title + '</span><b>' + bluPct(E.pFull) + '</b><span class="m">a ranghi completi' + (s.ok === false && !plotIn(E.pFull) ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + ' · con le presenze ' + bluPct(E.p) + (s.ok === false && PL.w.pres && !plotIn(E.p) ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + (s.moves != null ? ' · ' + plural(s.moves, 'spostamento', 'spostamenti') + ' rispetto ad ora' : '') + (s.Ea ? ' · calcolata ' + modeName(M.mode === 'umani' ? 'tutti' : 'umani') + ' ' + bluPct(s.Ea.pFull) : '') + '</span></h3>' +
-        '<div class="pp-bar"><i style="width:' + (100 - p) + '%;background:#2a78d6"></i><i style="width:' + p + '%;background:#d63a3a"></i></div>' +
+        '<div class="pp-bar"><i style="width:' + (100 - p) + '%;background:#2a78d6"></i><i style="width:' + p + '%;background:#e3142a"></i></div>' +
         '<div class="pp-t"><div class="b"><b>Squadra Blu</b> · ' + s.t2.length + '<br>' + s.t2.map(function (k) { return esc(nm(k) + vt(k)); }).join(', ') + '<div class="m">presenze attese ' + E.ex2.toFixed(1) + ' · puntualità ' + Math.round(E.pu2 * 100) + '%</div></div>' +
         '<div><b>Squadra Rossa</b> · ' + s.t1.length + '<br>' + s.t1.map(function (k) { return esc(nm(k) + vt(k)); }).join(', ') + '<div class="m">presenze attese ' + E.ex1.toFixed(1) + ' · puntualità ' + Math.round(E.pu1 * 100) + '%</div></div></div>' +
         (s.nrm ? '<div class="m" style="margin-top:4px">' + plotDet(s, R, true) + '</div>' : '') + '</div>';
@@ -5705,7 +5705,7 @@ function festaVia(cv) {
     };
     o.pic = function (e, cx, cy, r) {
       if (e.k) cvAvatar(x, imgs[e.k], e.n, cx, cy, r, { c: '#838c95', d: '#2a3138' }, o.DISP);
-      else { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = e.team === 'Rossa' ? '#e5484d' : '#3987e5'; x.fill(); }
+      else { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = e.team === 'Rossa' ? '#ff2d37' : '#3987e5'; x.fill(); }
     };
     /* emoji di sistema: se il font non c'è non si disegna niente, senza errori */
     o.emo = function (id, cx, cy, size) {
@@ -5880,7 +5880,7 @@ async function gifRecord(r) {
   var N = im['#'] ? e[1] : 1;
   function sta(t, f, z, w) { do { x.font = f.replace('#', z); z--; } while (x.measureText(t).width > w && z > 10); }
   function volto(a, X, Y, w) { /* foto (o iniziale) col colore della squadra di oggi; per un record di squadra, una striscia */
-    var B1 = { c: '#3987e5', d: '#173f73' }, R1 = { c: '#e5484d', d: '#7a1f22' }, t = a.k ? teamCls(a.k) : '';
+    var B1 = { c: '#3987e5', d: '#173f73' }, R1 = { c: '#ff2d37', d: '#7a1f22' }, t = a.k ? teamCls(a.k) : '';
     if (!a.k) { x.fillStyle = (a.team === 'Rossa' ? R1 : B1).c; x.fillRect(X + w / 2 - w / 10, Y, w / 5, w); return; }
     cvAvatar(x, im[a.k], a.n, X + w / 2, Y + w / 2, w / 2 - 1, t === 'fzb' ? B1 : t === 'fzr' ? R1 : { c: '#6d7781', d: '#2a3138' }, D); x.textAlign = 'left';
   }
@@ -6039,7 +6039,7 @@ async function gifRecord(r) {
     if (BAN) { H += BAN; Y0C += BAN; if (cv.height !== H) cv.height = H; }
     await Promise.all(V.map(function (p) { return fzImg(p.k).then(function (im) { imgs[p.k] = im; }); }));
     if (seq !== pagSeq) return;
-    var COL = function (sq) { return colorOf(sq) === 'Blu' ? { c: '#3987e5', d: '#173f73' } : { c: '#e5484d', d: '#7a1f22' }; };
+    var COL = function (sq) { return colorOf(sq) === 'Blu' ? { c: '#3987e5', d: '#173f73' } : { c: '#ff2d37', d: '#7a1f22' }; };
     var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#151a1f'); g.addColorStop(1, '#0b0e11');
     x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.strokeStyle = 'rgba(255,255,255,0.035)'; x.lineWidth = 1;
@@ -6088,7 +6088,7 @@ async function gifRecord(r) {
         var cm = CM[p.k] || ''; x.font = 'italic 500 18px ' + BODY; x.fillStyle = '#9aa3ab';
         while (cm && x.measureText(cm).width > w - 140 && cm.length > 3) cm = cm.slice(0, -2) + '…';
         if (cm) x.fillText(cm, x0 + 54, cy + 22);
-        x.textAlign = 'right'; x.fillStyle = p.v >= 7 ? '#5fd38a' : p.v < 6 ? '#f58a8d' : '#eceef0'; x.font = '900 40px ' + DISP; x.fillText(pagFmt(p.v), x0 + w, cy + 14);
+        x.textAlign = 'right'; x.fillStyle = p.v >= 7 ? '#5fd38a' : p.v < 6 ? '#ff5057' : '#eceef0'; x.font = '900 40px ' + DISP; x.fillText(pagFmt(p.v), x0 + w, cy + 14);
       });
     });
     /* 2 top e 2 flop */
@@ -6096,8 +6096,8 @@ async function gifRecord(r) {
     function card(o, cx, kind) {
       var p = o.p, col = COL(p.sq), y0 = Y0C, w = 350, h = 210, isTop = kind === 'top';
       x.fillStyle = 'rgba(255,255,255,0.04)'; x.fillRect(cx - w / 2, y0, w, h);
-      x.strokeStyle = isTop ? '#5fd38a' : '#f58a8d'; x.lineWidth = 3; x.strokeRect(cx - w / 2 + 1.5, y0 + 1.5, w - 3, h - 3);
-      x.fillStyle = isTop ? '#5fd38a' : '#f58a8d'; x.font = '900 24px ' + DISP; x.textAlign = 'center';
+      x.strokeStyle = isTop ? '#5fd38a' : '#ff5057'; x.lineWidth = 3; x.strokeRect(cx - w / 2 + 1.5, y0 + 1.5, w - 3, h - 3);
+      x.fillStyle = isTop ? '#5fd38a' : '#ff5057'; x.font = '900 24px ' + DISP; x.textAlign = 'center';
       x.fillText(isTop ? 'TOP DELLA SERATA' : 'FLOP DELLA SERATA', cx, y0 + 30);
       avatar(p.k, p.n, cx - 108, y0 + 104, 50, col);
       x.textAlign = 'left'; x.fillStyle = '#eceef0';
@@ -6105,7 +6105,7 @@ async function gifRecord(r) {
       while (x.measureText(p.n).width > 195 && fz > 15) { fz--; x.font = '700 ' + fz + 'px ' + BODY; }
       var nm = p.n; while (x.measureText(nm).width > 195 && nm.length > 3) nm = nm.slice(0, -2) + '…';
       x.fillText(nm, cx - 32, y0 + 82);
-      x.font = '900 64px ' + DISP; x.fillStyle = isTop ? '#5fd38a' : '#f58a8d'; x.fillText(pagFmt(p.v), cx - 32, y0 + 146);
+      x.font = '900 64px ' + DISP; x.fillStyle = isTop ? '#5fd38a' : '#ff5057'; x.fillText(pagFmt(p.v), cx - 32, y0 + 146);
       var ph = '“' + o.t + '”';
       x.font = 'italic 600 19px ' + BODY; x.fillStyle = '#d4d8dc'; x.textAlign = 'center';
       var words = ph.split(' '), line = '', lines = [];
