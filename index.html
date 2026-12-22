@@ -338,13 +338,11 @@ body:not(.v-archivio):not(.v-serata) #msg { display: none !important; }
 html body #msg.glob:not(:empty) { display: block !important; } /* accesso e installazione: si vedono su tutte le pagine */
 @media (max-width: 759px) {
   [data-fzmove] { min-height: 36px; padding: 6px 10px !important; }
-  select, #rsel, #ssel { min-height: 40px; font-size: 16px; }
+  select { min-height: 40px; font-size: 16px; }
   body .fzctl input { min-height: 40px; font-size: 16px; } /* sotto i 16 px Chrome ingrandisce la pagina quando si tocca il campo */
   .ptch button.ptn.x { min-height: 36px; padding: 6px 8px; }
-  .kbar i { max-width: 34px; }
   .ptmain { -webkit-overflow-scrolling: touch; }
   table.ptab tr.ptot td.dt { white-space: normal; min-width: 96px; } /* Presenze: la scritta dei totali allargava la colonna Data */
-  body dialog.cer { max-height: calc(100dvh - 32px); } /* altezza visibile vera, con la barra di Chrome */
 }
 /* ---------- PLOTONE ---------- */
 .ptctl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -876,26 +874,7 @@ table.ptab td.pn { color: #eceef0; }
 table.ptab td.dt { text-align: left; font-weight: 600; }
 table.ptab td.pts { font-weight: 700; }
 table.ptab tr.ptot td { font-weight: 700; background: var(--surface); }
-.sh3 { font-family: var(--f-display); font-weight: 800; font-size: 22px; text-transform: uppercase; margin: 26px 0 10px; }
-.sboard { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.stile { border: 1px solid var(--line); background: var(--surface); padding: 14px 18px; border-top: 6px solid var(--ros); }
-.stile.b { border-top-color: var(--blu); }
-.stile.lead { box-shadow: inset 0 -4px 0 var(--ink); border-color: var(--ink); border-top-color: var(--ros); }
-.stile.b.lead { border-top-color: var(--blu); }
-.stile .nm { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-.stile .big { font-family: var(--f-display); font-weight: 900; font-size: 64px; line-height: 1; margin-top: 6px; }
-.stile .big small { font-family: var(--f-body); font-size: 15px; font-weight: 500; color: var(--muted); }
-.stile .sub { font-size: 13px; color: var(--ink2); margin-top: 4px; }
-.slead { margin-top: 10px; font-weight: 700; }
-table.stab { border-collapse: collapse; font-size: 14px; min-width: 100%; }
-table.stab th, table.stab td { border-bottom: 1px solid var(--row-bd, var(--line)); padding: 7px 10px; text-align: right; white-space: nowrap; }
-table.stab th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--th-tx, var(--muted)); }
-table.stab thead th { background: var(--th-bg, transparent); border-bottom: var(--th-bd, 1px solid var(--row-bd, var(--line))); }
-:where(table.stab tbody tr:nth-child(even):not(.tot)) > td { background: var(--row-alt, transparent); }
-table.stab th:first-child, table.stab td:first-child, table.stab td.l, table.stab th.l { text-align: left; }
-table.stab tr.tot td { font-weight: 800; border-top: 2px solid var(--ink); }
 table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: left; font-weight: 800; font-family: var(--f-display); text-transform: uppercase; font-size: 15px; letter-spacing: .03em; }
-@media (max-width: 760px) { .sboard { grid-template-columns: 1fr; } }
 
 @media (max-width: 760px) {
   .wrap { gap: 36px; }
@@ -904,144 +883,216 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
   .kbar i { transition: width .25s ease; }
 }
 
-/* ---- classifica della stagione: una riga per giocatore con il mini-grafico dei punti ---- */
-.stk { border-top: 1px solid var(--sep, var(--line)); }
-.stk .sth, .stk .str { display: grid; grid-template-columns: 3ch 28px minmax(0, 1fr) 150px 7.5ch 7ch 4ch; align-items: center; column-gap: 10px; padding: 5px 8px; }
-.stk .sth { font-size: 11.5px; color: var(--muted); padding-top: 3px; padding-bottom: 3px; border-bottom: 1px solid var(--sep, var(--line)); }
-.stk .sth .g { grid-column: 1 / 4; }
-.stk .sth .r { text-align: right; }
-.stk .sth span { white-space: nowrap; }
-.stk .str { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--sep, var(--line)); cursor: pointer; text-align: left; font: inherit; color: inherit; }
+/* ---------- STAGIONE E CLASSIFICA ---------- */
+.om { display: none !important; } /* solo telefono; .od = solo da 760px in su */
+#v-stagione h2, #v-stagione .sh3, #v-classifica h2 { font-family: var(--f-display); font-weight: 800; font-size: 28px; line-height: 1.15; text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
+#v-stagione > .sec { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; }
+#v-stagione > .sec > * { grid-column: 1 / -1; min-width: 0; }
+#v-stagione > .sec > .sthd { grid-column: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; }
+.sthd p { margin: 0; font-size: 17px; color: var(--ink2); }
+#v-stagione > .sec > .stctl { grid-column: 2; }
+.stctl, .stctl .strn { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.stctl[hidden], .stctl .strn[hidden] { display: none; }
+.stctl h3 { display: none; }
+.stctl label { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; color: var(--ink2); }
+.stctl select, .stctl input { height: 44px; min-width: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); font-size: 17px; font-weight: 600; }
+#v-stagione .btn { min-height: 44px; padding: 0 16px; font-size: 17px; font-weight: 600; }
+.stctl .strn, .stctl #smsg { flex: 1 0 100%; } .stctl #smsg { font-size: 16px; text-align: right; max-width: none; color: var(--ink2); } .stctl #smsg:empty { display: none; }
+#sboard { margin-top: 12px; }
+.slead { margin: 10px 0 0; font-size: 17px; color: var(--ink2); }
+/* i lunedì in riga */
+.mons { display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); gap: 12px 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.mons li { min-width: 0; }
+.mons button, .mons div { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; font-size: 15px; line-height: 1.4; color: var(--ink2); }
+.mons button { cursor: pointer; } .mons button:hover { background: var(--surface); }
+.mons i { display: block; height: 6px; margin-bottom: 6px; background: var(--muted); } .mons .b i { background: var(--blu); } .mons .r i { background: var(--ros); }
+.mons div i { background: none; border: 1px solid var(--line); }
+.mons span, .mons em { display: block; } .mons em { font-style: normal; font-family: var(--f-display); font-weight: 700; font-size: 20px; line-height: 1.35; color: var(--muted); } .mons em b { font-weight: 800; color: var(--ink); }
+.skl { display: none; }
+.shrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 36px 0 4px; }
+#v-stagione .sh3 { margin: 40px 0 4px; } #v-stagione .shrow .sh3 { margin: 0; }
+.btn.infob { gap: 10px; }
+.btn.infob i, .stleg .lt i { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--acc); color: #12171c; font-style: normal; font-size: 15px; font-weight: 700; line-height: 1; }
+.infob:focus-visible, .infox:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* classifica: una riga per soldato con il mini-grafico */
+.stk .sth, .stk .str { display: grid; grid-template-columns: 18px 38px minmax(0, 1fr) 188px 11% 11% 9%; align-items: center; column-gap: 12px; padding: 0 10px; border-bottom: 1px solid var(--row-bd, var(--line)); }
+.stk .sth { min-height: 44px; font-size: 15px; font-weight: 500; color: var(--ink2); }
+.stk .sth .g { grid-column: 1 / 4; } .stk .sth .r { text-align: right; }
+.stk .str { width: 100%; min-height: 53px; border-width: 0 0 1px; border-radius: 0; background: none; cursor: pointer; text-align: left; font: inherit; font-size: 17px; color: inherit; }
 .stk .str:hover, .stk .str[aria-expanded="true"] { background: var(--surface); }
-.stk .str[aria-expanded="true"] { box-shadow: inset 4px 0 0 var(--ink); }
-.stk .str .rk { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
-.stk .str .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.stk .spk { display: block; width: 150px; height: 40px; overflow: visible; }
-.spk .bu { fill: var(--pt-live, #2fbf71); opacity: .09; }
-.spk .bd { fill: var(--ros); opacity: .08; }
+.stk .str:focus-visible { outline-offset: -2px; }
+.stk .av, .tb .av { width: 38px; height: 38px; font-size: 16px; }
+.stk .rk, .tb .rk { font-family: var(--f-body); font-size: 17px; color: var(--ink2); }
+.stk .nm { font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.stk .lw, .stk .gap, .stk .pt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stk .lw i { display: inline-block; min-width: .9em; margin-left: 4px; font-style: normal; text-align: center; }
+.stk .z, .stk .gap { color: var(--muted); } .stk .gap.lead1 { color: var(--acc-ink); }
+.stk .str .pt { font-family: var(--f-display); font-weight: 800; font-size: 28px; line-height: 1; }
+.stk .spk, .stk .spl { display: block; width: 100%; height: 47px; overflow: visible; }
+.stk .spl { height: auto; color: var(--muted); font-size: 15px; text-align: center; }
+.spk .bu { fill: var(--ok-ink); opacity: .16; } .spk .bd { fill: var(--ros); opacity: .16; }
 .spk .hit { stroke: transparent; stroke-width: 14; stroke-linecap: round; cursor: help; pointer-events: stroke; }
-.sptip { position: fixed; z-index: 60; pointer-events: none; padding: 3px 7px; border-radius: 4px; background: var(--ink); color: var(--bg); font-family: var(--f-mono); font-size: 12px; line-height: 1.3; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
-.sptip[hidden] { display: none; }
-.spk .tk { stroke: var(--line); stroke-width: 1; }
-.spk .tk.on { stroke: var(--muted); }
+.spk .tk { stroke: var(--line); stroke-width: 1; } .spk .tk.on { stroke: var(--muted); }
 .spk .bl { stroke: var(--line); stroke-width: 1; opacity: .6; }
-.spk .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.spk .dot { stroke-width: 4; stroke-linecap: round; }
-.spk .dot.end { stroke-width: 7; }
-.spk .mid { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: .8; }
-.stk .spl { display: block; width: 150px; color: var(--muted); font-size: 12px; text-align: center; }
-.stk .str .lw i { font-style: normal; margin-left: 3px; }
-.stk .str .lw .up { color: var(--pt-live, #2fbf71); } .stk .str .lw .dn { color: var(--ros); } .stk .str .lw .eq { color: var(--muted); }
-.stk .stm { margin: 8px 0 0; font-size: 13px; }
-/* assente: trattino con "assente" in piccolo sotto (Forma e dettaglio) */
-.stk .str .lw small, .stk .std td small { display: block; font-family: var(--f-body); font-size: 10.5px; line-height: 1.1; color: var(--muted); }
-.stk .str .lw, .stk .str .gap, .stk .str .pt { font-family: var(--f-mono); font-size: 13px; text-align: right; white-space: nowrap; }
-.stk .str .lw.z, .stk .str .gap { color: var(--muted); }
-.stk .str .gap.lead1 { color: var(--logo-acc, #f0a830); font-family: var(--f-body); font-size: 12.5px; font-weight: 700; }
-.stk .str .pt { font-size: 15px; font-weight: 800; }
-.stk .std { background: var(--surface); border-bottom: 1px solid var(--sep, var(--line)); padding: 4px 8px 10px calc(3ch + 48px); }
-.stk .std table { border-collapse: collapse; font-size: 13px; width: 100%; min-width: 0; max-width: 420px; }
-.stk .std th, .stk .std td { padding: 4px 8px 4px 0; text-align: right; border-bottom: 1px solid var(--line); }
-.stk .std th { font-family: var(--f-body); font-size: 11.5px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); background: none; }
-.stk .std th:first-child, .stk .std td:first-child, .stk .std td.l { text-align: left; }
-.stk .std td { font-family: var(--f-mono); }
-.stk .std td:first-child, .stk .std td.l { font-family: var(--f-body); }
-.stk .std td.z { color: var(--muted); }
-/* riquadro "Come si legge" sotto la classifica */
-.stleg { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 12px 24px; align-items: start; margin: 0; padding: 14px 18px 16px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--logo-acc, #f0a830); border-radius: 0 6px 6px 0; color: var(--ink); }
-.stleg .lt { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 800; }
-.stleg .lt i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--logo-acc, #f0a830); color: var(--bg); font-family: Georgia, serif; font-style: italic; font-size: 13px; font-weight: 700; line-height: 1; }
-.stleg .ex { display: block; width: 100%; max-width: 330px; height: auto; overflow: visible; }
-.stleg .ex .el { font-family: var(--f-body); font-size: 11px; fill: var(--ink2); }
-.stleg .ex .ld { stroke: var(--muted); stroke-width: 1; fill: none; }
-.stleg ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.45; }
-.stleg .mob { display: none; }
-.stleg .pfall { margin-top: 4px; }
-.stleg .pfall summary { display: inline-block; cursor: pointer; font-size: 12.5px; color: var(--ink2); text-decoration: underline; text-underline-offset: 2px; list-style: none; }
-.stleg .pfall summary::-webkit-details-marker { display: none; }
-.stleg .pfall summary:focus-visible { outline: 2px solid var(--logo-acc, #f0a830); outline-offset: 2px; }
-.stleg ul.pfl { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.35; max-width: 380px; }
-.stleg ul.pfl li { display: grid; grid-template-columns: minmax(0, 1fr) 3ch 4.5ch; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--line); }
-.stleg ul.pfl li.h { color: var(--muted); font-size: 11.5px; }
-.stleg ul.pfl b, .stleg ul.pfl small { text-align: right; font-variant-numeric: tabular-nums; }
-.stleg ul.pfl small { color: var(--ink2); font-size: 12px; }
-.stleg ul.pfl em { font-style: normal; color: var(--muted); }
-.stleg .pfall p { margin: 6px 0 0; font-size: 12.5px; color: var(--ink2); max-width: 520px; }
-/* pulsante "ⓘ Come si legge" accanto a un titolo e finestra che lo spiega (openInfo) */
-.shrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 26px 0 10px; }
-.shrow .sh3 { margin: 0; }
-.btn.infob { gap: 6px; padding: 4px 10px; font-size: 12.5px; color: var(--ink2); }
-.btn.infob:hover { color: var(--ink); }
-.btn.infob:focus-visible, .infox:focus-visible { outline: 2px solid var(--logo-acc, #f0a830); outline-offset: 2px; }
-.btn.infob i { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--logo-acc, #f0a830); color: var(--bg); font-family: Georgia, serif; font-style: italic; font-size: 11px; font-weight: 700; line-height: 1; }
-dialog.infodlg { border: 0; padding: 0; background: var(--surface); color: var(--ink); width: min(760px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); overflow: hidden; border-radius: 0 6px 6px 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
+.spk .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.spk .dot { stroke-width: 6; stroke-linecap: round; } .spk .dot.end { stroke-width: 9; }
+.spk .mid { stroke: var(--ink2); stroke-width: 1; stroke-dasharray: 4 3; opacity: .8; }
+.sptip { position: fixed; z-index: 60; pointer-events: none; padding: 4px 9px; background: var(--ink); color: var(--bg); font-size: 15px; line-height: 1.3; white-space: nowrap; }
+.sptip[hidden] { display: none; }
+/* riga aperta: serate, grafico grande, media */
+.stk .std { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px 36px; padding: 28px 20px; background: var(--surface); border-bottom: 1px solid var(--row-bd, var(--line)); }
+.stk .std table { align-self: start; min-width: 0; font-size: 17px; }
+.stk .std th, .stk .std td { height: 39px; padding: 0 10px; text-align: right; border-bottom: 1px solid var(--row-bd, var(--line)); }
+.stk .std tr:last-child td { border-bottom: 0; }
+.stk .std thead th { font-family: var(--f-body); font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink2); background: none; border-bottom: 1px solid var(--row-bd, var(--line)); }
+.stk .std th:first-child, .stk .std td:first-child { text-align: left; font-weight: 600; } .stk .std td.ix { font-weight: 700; }
+.stk .std .big { height: 162px; } .big .tk, .big .bl { display: none; }
+.big .ln { stroke-width: 3.5; } .big .dot { stroke-width: 13; } .big .dot.end { stroke-width: 18; } .big .hit { stroke-width: 26; }
+.bdt { position: relative; height: 26px; margin-top: -10px; font-size: 16px; } .bdt span { position: absolute; transform: translateX(-50%); } .bdt span.z { opacity: .8; }
+.stm { margin: 10px 0 0; font-size: 17px; }
+.stnote { margin: 12px 0 0; font-size: 17px; color: var(--ink2); }
+/* tabelle con la barra delle kill (statistiche, classifica generale, albo) */
+#v-stagione .tablewrap, #v-classifica .tablewrap { border: 0; background: none; }
+.tb { min-width: 0; font-size: 17px; }
+.tb thead th { padding: 0 10px; height: 44px; font-family: var(--f-body); font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink2); background: none; border-bottom: 1px solid var(--row-bd, var(--line)); }
+.tb thead th:has(button) { padding: 0; } .tb thead th button { min-height: 44px; padding: 0 10px; white-space: nowrap; }
+.tb thead th[aria-sort] button { font-weight: 700; color: var(--ink); } .tb thead th[aria-sort] button::after { font-size: 14px; }
+.tb tbody td { height: 53px; padding: 0 10px; border-bottom: 1px solid var(--row-bd, var(--line)); background: none; }
+.tb tbody tr:hover td, .tb tbody tr.pl:hover td { background: var(--surface); }
+.tb .whow { gap: 12px; font-weight: 600; } .tb .whow .rk { flex: none; min-width: 18px; font-weight: 400; } .tb td b { font-weight: 700; }
+.tb .kbar { gap: 16px; } .tb .kbar i { height: 10px; width: calc(var(--bw, 130px) * var(--r)); }
+.tb .kbar span { min-width: 40px; font-family: var(--f-display); font-weight: 800; font-size: 25px; line-height: 1; }
+.kbar i.fzb, .mlist i.fzb { background: var(--blu); } .kbar i.fzr, .mlist i.fzr { background: var(--ros); } .mlist i.sqn { background: var(--muted); }
+.tb td.l, .tb th.l { text-align: left; } .tb td.sc { font-family: var(--f-display); font-weight: 800; font-size: 28px; color: var(--muted); }
+.tb td.sc.nb.w { color: var(--blu-ink); } .tb td.sc.nr.w { color: var(--ros-ink); } .tb .sw { margin-right: 10px; }
+.mlist, .albm, .rsb { display: none; }
+#v-classifica .rkh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 10px; }
+.rkh p { flex: 1 1 auto; margin: 0; font-size: 17px; color: var(--ink2); }
+#rsel button { min-height: 42px; padding: 0 16px; font-size: 18px; color: var(--ink); } #rsel button[aria-pressed="true"] { color: var(--bg); }
+#rsel button:focus-visible, .rsb button:focus-visible { outline-offset: -4px; } #rsel button[aria-pressed="true"]:focus-visible, .rsb button[aria-pressed="true"]:focus-visible { outline-color: var(--acc); }
+#rank .note, #v-stagione p.note { font-size: 17px; color: var(--ink2); max-width: none; } #rank .note + .tablewrap { margin-top: 10px; } #rank > .note:last-child { margin-top: 14px; }
+#v-stagione .empty, #v-classifica .empty { font-size: 17px; }
+/* finestra "Come si legge" */
+dialog.infodlg { border: 0; padding: 0; background: var(--surface); color: var(--ink); width: min(960px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); overflow: hidden; }
 body dialog.infodlg { max-height: calc(100dvh - 32px); }
 dialog.infodlg:focus { outline: none; }
-dialog.infodlg::backdrop { background: rgba(5, 7, 9, .72); }
+dialog.infodlg::backdrop { background: rgba(5, 7, 9, .75); }
 dialog.infodlg .ib { max-height: inherit; overflow: auto; overscroll-behavior: contain; }
-dialog.infodlg .stleg { padding-right: 56px; }
-.infox { position: absolute; top: 8px; right: 8px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
+.infox { position: absolute; top: 20px; right: 28px; z-index: 2; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer; }
 .infox:hover { border-color: var(--ink); }
+.stleg { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px 40px; align-items: start; padding: 0 28px 32px; font-size: 17px; line-height: 1.6; }
+.stleg .lt { position: sticky; top: 0; z-index: 1; grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; min-height: 86px; margin: 0 -28px; padding: 0 90px 0 28px; background: var(--surface); border-bottom: 1px solid var(--row-bd, var(--line)); font-family: var(--f-display); font-size: 28px; font-weight: 800; }
+.stleg .lt i { width: 28px; height: 28px; font-family: var(--f-body); font-size: 18px; }
+.stleg p { margin: 0 0 8px; } .stleg .cap { margin: 0; font-size: 16px; color: var(--ink2); } .stleg .spk { display: block; width: 100%; height: 72px; margin: 4px 0; overflow: visible; } .stleg .spk + .cap { margin-bottom: 8px; }
+.stleg .spk .dot { stroke-width: 8; } .stleg .spk .dot.end { stroke-width: 13; }
+.stleg > ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.stleg .pfall { margin-top: 12px; } .stleg .pfall summary { display: inline-flex; align-items: center; min-height: 32px; cursor: pointer; font-weight: 600; color: var(--acc-ink); list-style: none; }
+.stleg .pfall summary::-webkit-details-marker { display: none; } .stleg .pfall summary::after { content: "▼"; margin-left: 8px; font-size: 14px; } .stleg .pfall[open] summary::after { content: "▲"; }
+.stleg ul.pfl { margin: 6px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.4; }
+.stleg ul.pfl li { display: grid; grid-template-columns: minmax(0, 1fr) 5ch 6ch; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--row-bd, var(--line)); }
+.stleg ul.pfl li.h, .stleg ul.pfl em { font-style: normal; color: var(--ink2); } .stleg ul.pfl b, .stleg ul.pfl small { text-align: right; font-size: inherit; font-variant-numeric: tabular-nums; }
+.stleg .pfall p { margin: 10px 0 0; font-size: 16px; color: var(--ink2); }
 dialog.infodlg[open] { animation: infoin .18s ease-out; }
 dialog.infodlg[open]::backdrop { animation: infobg .18s ease-out; }
 @keyframes infoin { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes infobg { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { dialog.infodlg[open], dialog.infodlg[open]::backdrop { animation: none; } }
-@media (max-width: 559px) {
-  .stk .sth, .stk .str { grid-template-columns: 2.5ch 26px minmax(0, 1fr) 76px 6.5ch 3.5ch; column-gap: 7px; padding-left: 4px; padding-right: 4px; }
-  .stk .sth .lw, .stk .str .lw { display: none; }
-  .stk .spk, .stk .spl { width: 76px; }
-  .stk .spk { height: 34px; }
-  .stk .std { padding-left: 12px; }
-  .stleg { grid-template-columns: minmax(0, 1fr); padding: 12px 12px 14px; }
-  .stleg .mob { display: inline; }
-  dialog.infodlg { width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
-  body dialog.infodlg { max-height: calc(100dvh - 16px); }
-  dialog.infodlg .stleg { padding-right: 56px; }
-  .infox { width: 44px; height: 44px; top: 6px; right: 6px; font-size: 20px; }
+@media (max-width: 1279px) { .tb { --bw: 70px; } .tb thead th, .tb thead th button, .tb tbody td { padding-left: 6px; padding-right: 6px; } .stk .std { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1099px) {
+  #v-stagione > .sec > .sthd, #v-stagione > .sec > .stctl { grid-column: 1 / -1; } .stctl, .stctl .strn { justify-content: flex-start; margin-top: 8px; } .stctl #smsg { text-align: left; }
+  .stk .sth, .stk .str { grid-template-columns: 18px 38px minmax(0, 1fr) 150px 76px 76px 50px; }
+  #rank .tb { --bw: 34px; font-size: 16px; } #rank .tb thead th, #rank .tb thead th button { white-space: normal; line-height: 1.15; text-align: right; } #rank .tb th:first-child button { text-align: left; } #rank .tb thead th button, #rank .tb tbody td { padding-left: 4px; padding-right: 4px; }
 }
-:root { --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647; --c9: #8c5a2b; --c10: #0f9fc0; --c11: #8a9a00; --c12: #b23fb8; }
-:root[data-theme="dark"] { --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263; --c9: #b9824e; --c10: #2ab8d8; --c11: #a9b81c; --c12: #d062d6; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263; --c9: #b9824e; --c10: #2ab8d8; --c11: #a9b81c; --c12: #d062d6; } }
-/* ---- cerimonia di chiusura stagione (sempre scura) ---- */
-dialog.cer { --bg: #0b0e11; --surface: #151a1f; --ink: #eceef0; --ink2: #b3bac1; --muted: #838c95; --line: #2a3138; --blu: #3987e5; --ros: #e5484d;
-  color-scheme: dark; border: 1px solid #2a3138; background: linear-gradient(#151a1f, #0b0e11); color: var(--ink); padding: 0; width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow: auto; }
-dialog.cer::backdrop { background: rgba(5, 7, 9, .8); }
-.cer .cin { padding: 22px 22px 18px; display: grid; gap: 16px; text-align: center; }
-.cer .ck { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); }
-.cer h2 { font-family: var(--f-display); font-weight: 900; font-size: clamp(36px, 9vw, 60px); line-height: 1; text-transform: uppercase; color: #f0a830; margin-top: -6px; }
-.cer .cd { font-size: 14px; color: var(--ink2); margin-top: -8px; }
-.podio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; margin-top: 6px; }
-.pd { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-.pd .av { width: 64px; height: 64px; font-size: 26px; border-color: var(--ink2); }
-.pd.p1 .av { width: 88px; height: 88px; font-size: 34px; border-color: #f0a830; border-width: 3px; }
-.pd .crown { width: 40px; height: 26px; display: block; margin-bottom: -2px; }
-.pd b { font-size: 15px; overflow-wrap: anywhere; line-height: 1.15; }
-.pd .stp { width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; font-family: var(--f-display); font-weight: 900; color: #0b0e11; }
-.pd .stp big { font-size: 34px; line-height: 1; } .pd .stp small { font-family: var(--f-body); font-size: 12px; font-weight: 700; }
-.pd.p1 .stp { height: 104px; background: #f0a830; } .pd.p2 .stp { height: 78px; background: #b3bac1; } .pd.p3 .stp { height: 60px; background: #c7834a; }
-.cgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; text-align: left; }
-@media (min-width: 560px) { .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.cbox { border: 1px solid var(--line); background: rgba(255,255,255,.04); padding: 10px 12px; display: flex; align-items: center; gap: 10px; min-width: 0; }
-.cbox .av { width: 44px; height: 44px; font-size: 18px; }
-.cbox h4 { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: #f0a830; margin: 0 0 2px; }
-.cbox b { display: block; font-size: 16px; overflow-wrap: anywhere; line-height: 1.2; }
-.cbox span.t { font-size: 13px; color: var(--ink2); }
-.cbox .csq { font-family: var(--f-display); font-weight: 900; font-size: 30px; line-height: 1; }
-.cbox .csq .b { color: var(--blu); } .cbox .csq .r { color: var(--ros); }
-.cmed { text-align: left; border-top: 1px solid var(--line); padding-top: 12px; }
-.cmed h3 { font-family: var(--f-display); font-weight: 900; font-size: 24px; text-transform: uppercase; color: #f0a830; text-align: center; margin: 0 0 8px; }
-.cmed .mr { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
-.cmed .mr .av { width: 40px; height: 40px; font-size: 16px; grid-row: span 2; }
-.cmed .mr b { font-size: 15px; overflow-wrap: anywhere; }
-.cmed .mr .mt { font-family: var(--f-display); font-weight: 900; font-size: 20px; color: #f0a830; white-space: nowrap; }
-.cmed .mr .mm { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 4px 10px; }
-.cmed .mc { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
-.cmed .mc b { color: var(--ink); font-size: 13px; }
-.cmed .mc svg { width: 20px; height: 27px; }
-.cmed .none { font-size: 13px; color: var(--muted); }
-.cer .cbtn { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.cer .btn.ghost { color: var(--ink); border-color: var(--ink2); }
+@media (max-width: 899px) { .tb { --bw: 34px; font-size: 16px; } .tb thead th, .tb thead th button, .tb tbody td { padding-left: 4px; padding-right: 4px; } .tb thead th { white-space: normal; line-height: 1.15; } .tb .kbar { gap: 8px; } .tb .whow { gap: 8px; } #rank .tb .av { width: 32px; height: 32px; } #rank .tb .kbar i { display: none; } #rank .tb thead th button, #rank .tb tbody td { padding-left: 3px; padding-right: 3px; } }
+@media (max-width: 759px) {
+  .om { display: revert !important; } span.om { display: inline !important; } .od { display: none !important; }
+  #v-stagione h2, #v-stagione .sh3, #v-classifica h2 { font-size: 24px; }
+  #v-stagione > .sec > .sthd { justify-content: space-between; } .sthd p { font-size: 16px; }
+  #sboard { margin-top: 6px; } .slead { font-size: 16px; }
+  .mons { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 12px; } .mons em { font-size: 19px; }
+  .mons button { min-height: 80px; }
+  .skl { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 12px; margin: 16px 0 0; font-size: 16px; color: var(--ink2); } .skl span { grid-column: 1 / -1; }
+  .skl b { font-family: var(--f-display); font-weight: 800; font-size: 28px; line-height: 1.2; color: var(--blu-ink); } .skl b + .dbar + b { color: var(--ros-ink); } .skl .dbar { height: 10px; }
+  .shrow { flex-wrap: nowrap; margin-top: 24px; } #v-stagione .sh3 { margin-top: 32px; } #v-stagione .btn { font-size: 16px; }
+  .stk .sth, .stk .str { grid-template-columns: 36px minmax(0, 1fr) 80px 44px 28px; column-gap: 8px; padding: 0; }
+  .stk .sth { min-height: 36px; } .stk .sth .g { grid-column: 1 / 3; } .stk .rk, .stk .gap, .stk .sth .od { display: none; }
+  .stk .str { min-height: 55px; font-size: 16px; } .stk .av { width: 36px; height: 36px; } .stk .spk { height: 30px; } .stk .str .pt { font-size: 26px; }
+  .stk .lw i { min-width: 0; margin-left: 1px; } .stk .spk .hit { stroke-width: 18; }
+  .stk .spk .ln { stroke-width: 1.8; } .stk .spk .dot { stroke-width: 4; } .stk .spk .dot.end { stroke-width: 6; }
+  .stk .std { gap: 8px; padding: 6px 14px 14px; } .stk .std table { font-size: 16px; } .stk .std th, .stk .std td { height: 37px; padding: 0 0 0 6px; } .stk .std th:first-child, .stk .std td:first-child { padding-left: 0; font-weight: 400; } .stm { margin-top: 4px; font-size: 16px; }
+  .stnote { font-size: 16px; }
+  /* righe al posto delle tabelle */
+  .tb { display: none; } #v-stagione .tablewrap, #v-classifica .tablewrap { overflow: visible; }
+  .mlist { display: block; margin: 0; padding: 0; list-style: none; } .mlist li { border-bottom: 1px solid var(--row-bd, var(--line)); }
+  .mlh { display: flex; justify-content: space-between; min-height: 32px; font-size: 15px; color: var(--ink2); } .mlh i { font-style: normal; margin-right: 34px; }
+  .mlist summary { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 58px; font-size: 17px; cursor: pointer; list-style: none; } .mlist summary::-webkit-details-marker { display: none; }
+  .mlist.rkd summary { grid-template-columns: 20px 40px minmax(0, 1fr) auto; } .mlist.mid summary { grid-template-columns: 36px minmax(0, 1fr) auto 58px; min-height: 53px; }
+  .mlist .av { width: 40px; height: 40px; font-size: 17px; } .mlist.mid .av { width: 36px; height: 36px; }
+  .mlist .rk { font-family: var(--f-display); font-weight: 700; font-size: 20px; text-align: center; color: var(--ink2); } .mlist li:first-child .rk { color: var(--acc-ink); }
+  .mlist .nm { font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; } .mlist .nm i { display: block; height: 4px; min-width: 2px; margin-top: 4px; width: calc(100% * var(--r)); }
+  .mlist .md { font-size: 16px; color: var(--ink2); } .mlist .vl { font-family: var(--f-display); font-weight: 800; font-size: 28px; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
+  .mlist .stl6 { padding: 0 0 12px; }
+  .albm { display: block; margin: 0; padding: 0; list-style: none; } .albm li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 10px 0 14px; border-top: 1px solid var(--row-bd, var(--line)); }
+  .albm .t { padding: 4px 0 4px 14px; border-left: 5px solid var(--muted); font-size: 16px; line-height: 1.35; color: var(--ink2); } .albm .b .t { border-color: var(--blu); } .albm .r .t { border-color: var(--ros); }
+  .albm .t b { display: block; font-family: var(--f-display); font-weight: 700; font-size: 20px; color: var(--ink); } .albm .sc { font-family: var(--f-display); font-weight: 800; font-size: 32px; color: var(--muted); } .albm .b .sc span:first-child { color: var(--blu-ink); } .albm .r .sc span:last-child { color: var(--ros-ink); }
+  .albm .btn { grid-column: 1; justify-self: start; margin-top: 12px; }
+  #v-stagione > .sec > .stctl { order: 9; margin-top: 32px; } .stctl h3 { display: block; flex: 1 0 100%; font-family: var(--f-display); font-weight: 800; font-size: 24px; } .stctl label { flex: 1 0 100%; font-size: 16px; } .stctl select, .stctl input { flex: 0 1 auto; font-size: 16px; }
+  #v-classifica .rkh { gap: 6px; } .rkh h2, .rkh p { flex: 1 0 100%; } .rkh p { font-size: 16px; } #rsel { display: flex; width: 100%; margin-top: 4px; } #rsel button { flex: 1; min-height: 44px; padding: 0 6px; }
+  .rsb { display: flex; gap: 6px; margin-right: calc(-1 * var(--gut)); padding-right: var(--gut); overflow-x: auto; scrollbar-width: none; } .rsb::-webkit-scrollbar { display: none; }
+  .rsb button { flex: none; min-height: 44px; padding: 0 13px; border: 1px solid var(--line); background: none; font-size: 16px; font-weight: 600; white-space: nowrap; cursor: pointer; } .rsb button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  #rank .note, #v-stagione p.note { font-size: 16px; } #rank .note + .rsb { margin-top: 10px; }
+  dialog.infodlg { width: calc(100vw - 16px); max-height: calc(100vh - 16px); } body dialog.infodlg { max-height: calc(100dvh - 16px); }
+  .infox { top: 14px; right: 16px; }
+  .stleg { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 0 16px 24px; font-size: 16.5px; } .stleg .lt { min-height: 74px; margin: 0 -16px; padding: 0 70px 0 16px; font-size: 24px; } .stleg .spk { height: 70px; }
+}
+/* ---- cerimonia di chiusura stagione (sempre scura: i colori non seguono il tema della pagina) ---- */
+dialog.cer { --bg: #0f1215; --surface: #171b1f; --ink: #eceef0; --ink2: #d0d6db; --muted: #b6bec5; --line: #4a535b; --row-bd: #2f363c; --blu: #3987e5; --ros: #e5484d; --blu-ink: #7db0f0; --ros-ink: #ff8a8d; --focus: #eceef0; --acc: #f5a83a; --tile: #20252a;
+  --gold: #f5a83a; --gold2: #ffd77a; --silv: #aeb7bf; --silv2: #dfe4e8; --bron: #c7834a; --bron2: #e8ab7c;
+  color-scheme: dark; border: 0; background: var(--surface); color: var(--ink); padding: 0; width: min(960px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 32px); overflow: auto; font-size: 17px; }
+dialog.cer:focus { outline: none; }
+dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
+.cer .festa { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+.cer .cin { position: relative; padding: 24px 32px 32px; }
+.cer .cx { position: absolute; top: 26px; right: 32px; width: 46px; height: 46px; padding: 0; justify-content: center; font-size: 18px; font-weight: 700; }
+.cer .ck, .cer .cd { margin: 0; padding-right: 60px; font-size: 17px; line-height: 1.5; color: var(--ink2); }
+.cer h2 { font-family: var(--f-display); font-weight: 800; font-size: 78px; line-height: .95; text-transform: uppercase; color: var(--acc); padding-right: 60px; overflow-wrap: anywhere; }
+.podio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); align-items: end; gap: 4px; margin-top: 28px; border-bottom: 6px solid var(--line); }
+.pd { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.pd .av { width: 112px; height: 112px; font-size: 44px; border-width: 3px; border-color: var(--silv2); } .pd.p1 .av { width: 148px; height: 148px; font-size: 58px; border-width: 4px; border-color: var(--gold2); } .pd.p3 .av { border-color: var(--bron2); }
+.pd .crown { width: 44px; height: 28px; display: block; margin-bottom: 2px; }
+.pd > b { margin: 8px 4px 10px; font-family: var(--f-display); font-weight: 700; font-size: 28px; line-height: 1.05; overflow-wrap: anywhere; } .pd.p1 > b { font-size: 36px; }
+.pd .stp { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; color: #12171c; font-size: 17px; line-height: 1.4; }
+.pd .stp big { font-family: var(--f-display); font-weight: 800; line-height: .95; } .pd .stp strong { font-weight: 700; font-size: 18px; }
+.pd.p1 .stp { height: 280px; background: var(--gold); border-top: 12px solid var(--gold2); } .pd.p1 .stp big { font-size: 150px; }
+.pd.p2 .stp { height: 200px; background: var(--silv); border-top: 12px solid var(--silv2); } .pd.p2 .stp big { font-size: 100px; }
+.pd.p3 .stp { height: 144px; background: var(--bron); border-top: 12px solid var(--bron2); } .pd.p3 .stp big { font-size: 64px; }
+.cer .ctie { margin: 10px 0 0; font-size: 16px; color: var(--ink2); }
+.cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 28px; }
+.cbox { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 104px; padding: 12px 16px; background: var(--tile); }
+.cbox > div { min-width: 0; } .cbox .av { width: 52px; height: 52px; font-size: 22px; }
+.cbox h4 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35; color: var(--acc); }
+.cbox b { display: block; font-family: var(--f-display); font-weight: 700; font-size: 23px; line-height: 1.15; overflow-wrap: anywhere; }
+.cbox span.t { font-size: 16px; color: var(--ink2); }
+.cbox .csq { font-family: var(--f-display); font-weight: 800; font-size: 38px; line-height: 1.05; color: var(--muted); } .cbox .csq .b { color: var(--blu-ink); } .cbox .csq .r { color: var(--ros-ink); }
+.cmed h3 { margin: 28px 0 6px; font-family: var(--f-display); font-weight: 800; font-size: 28px; }
+.cmed .mr { display: grid; grid-template-columns: 44px 140px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; min-height: 67px; padding: 8px 0; border-top: 1px solid var(--row-bd); }
+.cmed .mr .av { width: 44px; height: 44px; font-size: 18px; } .cmed .mr > b { font-size: 18px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.cmed .mt { min-width: 44px; font-family: var(--f-display); font-weight: 800; font-size: 32px; line-height: 1; text-align: right; color: var(--acc); font-variant-numeric: tabular-nums; }
+.cmed .mm { display: flex; flex-wrap: wrap; gap: 5px 14px; }
+.cmed .mc { display: inline-flex; align-items: center; gap: 5px; font-size: 16px; color: var(--ink2); white-space: nowrap; } .cmed .mc b { color: var(--ink); } .cmed .mc svg { width: 21px; height: 28px; }
+.cmed .none { font-size: 16px; color: var(--muted); }
+.cer .cbtn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; } .cer .btn { min-height: 46px; font-size: 17px; font-weight: 600; } .cer .cbtn .btn { padding: 0 20px; }
+@media (max-width: 759px) {
+  dialog.cer { width: calc(100vw - 16px); max-height: calc(100vh - 16px); } body dialog.cer { max-height: calc(100dvh - 16px); }
+  .cer .cin { padding: 16px 16px 24px; } .cer .cx { top: 16px; right: 16px; } .cer h2 { font-size: 54px; } .cer .ck, .cer .cd { font-size: 16px; } .cer .cd { padding-right: 0; }
+  .podio { margin-top: 20px; gap: 3px; }
+  .pd .av { width: 70px; height: 70px; font-size: 28px; } .pd.p1 .av { width: 94px; height: 94px; font-size: 38px; } .pd .crown { width: 40px; height: 26px; }
+  .pd > b { margin: 8px 2px; font-size: 19px; } .pd.p1 > b { font-size: 23px; } .pd .stp, .pd .stp strong { font-size: 15px; line-height: 1.25; } .pd .stp strong { font-weight: 700; }
+  .pd.p1 .stp { height: 185px; border-top-width: 7px; } .pd.p1 .stp big { font-size: 86px; } .pd.p2 .stp { height: 132px; border-top-width: 7px; } .pd.p2 .stp big { font-size: 60px; } .pd.p3 .stp { height: 102px; border-top-width: 7px; } .pd.p3 .stp big { font-size: 42px; }
+  .cgrid { grid-template-columns: minmax(0, 1fr); margin-top: 20px; } .cbox { min-height: 90px; } .cmed h3 { font-size: 24px; }
+  .cmed .mr { grid-template-columns: 44px minmax(0, 1fr) auto; } .cmed .mm { grid-row: 2; grid-column: 1 / -1; } .cmed .mc { font-size: 15px; }
+  .cer .cbtn .btn { padding: 0 18px; }
+}
 </style>
 
 <header class="top"><div class="topin">
@@ -1101,8 +1152,8 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .8); }
 
   <div class="view" id="v-classifica" hidden>
     <section class="sec">
-      <header><h2>Classifica generale</h2><p id="ranknote"></p></header>
-      <div class="fzctl"><label>Mostra <select id="rsel"><option value="cur">Stagione in corso</option><option value="all">Tutte le stagioni</option></select></label></div>
+      <div class="rkh"><h2>Classifica generale</h2><p id="ranknote"></p>
+        <div class="seg" id="rsel" role="group" aria-label="Mostra"><button type="button" data-rs="cur" aria-pressed="true">Stagione in corso</button><button type="button" data-rs="all" aria-pressed="false">Tutte le stagioni</button></div></div>
       <div id="rank"></div>
     </section>
   </div>
@@ -1165,20 +1216,19 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .8); }
 
   <div class="view" id="v-stagione" hidden>
     <section class="sec">
-      <header><h2 id="stitle">Stagione</h2><p id="snote"></p></header>
-      <div class="fzctl">
+      <div class="sthd"><h2 id="stitle">Stagione</h2><p id="snote"></p></div>
+      <div class="stctl">
+        <h3>Gestione stagione</h3>
         <label>Stagione <select id="ssel"></select></label>
-        <label>Nome <input type="text" id="sname" maxlength="40"></label>
-        <button type="button" class="btn ghost sm" data-st="name">Salva nome</button>
-        <button type="button" class="btn sm" data-st="close" id="sclose">Chiudi stagione e inizia la nuova</button>
+        <button type="button" class="btn ghost" id="srn" aria-expanded="false" aria-controls="srnbox">Rinomina</button>
+        <button type="button" class="btn ghost" data-st="close" id="sclose" title="Chiudi stagione e inizia la nuova">Chiudi stagione</button>
+        <div class="strn" id="srnbox" hidden><label>Nome <input type="text" id="sname" maxlength="40"></label><button type="button" class="btn" data-st="name">Salva nome</button></div>
         <span class="note" id="smsg" role="status"></span>
       </div>
       <div id="sboard"></div>
-      <div class="shrow"><h3 class="sh3">Classifica e andamento</h3><button type="button" class="btn ghost sm infob" data-info="stleg" aria-haspopup="dialog"><i aria-hidden="true">i</i>Come si legge</button></div>
+      <div class="shrow"><h3 class="sh3">Classifica<span class="od"> e andamento</span></h3><button type="button" class="btn ghost infob" data-info="stleg" aria-haspopup="dialog"><i aria-hidden="true">i</i>Come si legge</button></div>
       <div id="strend"></div>
-      <h3 class="sh3">Serate della stagione</h3>
-      <div class="tablewrap" id="sev"></div>
-      <h3 class="sh3">Giocatori della stagione</h3>
+      <h3 class="sh3">Statistiche<span class="od"> dei giocatori</span></h3>
       <div class="tablewrap" id="spl"></div>
       <h3 class="sh3">Albo delle stagioni</h3>
       <div class="tablewrap" id="salbo"></div>
@@ -2553,7 +2603,7 @@ try {
 
   /* ---------- archivio (database condiviso) ---------- */
   var A = { db: null, ok: false, canWrite: null, docs: [], ready: false, busy: false, msg: '', confirm: null, err: null, opened: false, sel: null };
-  var R = { sort: { col: 'kills', dir: -1 } };
+  var R = { sort: { col: 'kills', dir: -1 }, show: 'cur' };
 
   /* id della serata aperta: quello con cui è salvata (può essere la battaglia dello stesso giorno che ha sostituito), altrimenti quello calcolato dal log */
   function curId() { if (!S.parsed) return null; if (S.savedId && inArchive(S.savedId)) return S.savedId; return L.battleId(S.parsed); }
@@ -2583,6 +2633,7 @@ try {
     });
     var nm = $('#navmore'), na = $('#navalt'); if (nm) { nm.hidden = true; na.setAttribute('aria-expanded', 'false'); na.classList.toggle('on', v === 'presenze' || v === 'record' || v === 'plotone'); }
     if (v === 'archivio') { try { renderArchive(); } catch (e) {} } /* rosa e stagione possono essere cambiate nelle altre pagine */
+    if (v === 'classifica') { try { renderRank(); } catch (e) {} } /* i colori sono quelli delle squadre di oggi */
     if (v === 'fazioni') { try { renderFaz(); } catch (e) {} }
     if (v === 'presenze') { try { renderPres(); } catch (e) {} }
     if (v === 'stagione') { try { SEAS.confirm = false; renderStag(); } catch (e) {} }
@@ -2974,16 +3025,17 @@ try {
   }
 
   function renderRank() {
-    var box = $('#rank'), note = $('#ranknote');
+    var box = $('#rank'), note = $('#ranknote'), rs = R.show;
+    document.querySelectorAll('#rsel [data-rs]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.rs === rs)); });
     if (!A.ok || !A.ready || A.err || !A.docs.length) {
       note.textContent = '';
       box.innerHTML = '<div class="empty">' + (A.ok && A.ready && !A.err ? '<b>La classifica compare dopo la prima battaglia salvata.</b> Somma le statistiche di tutte le serate in archivio.' : 'La classifica usa le battaglie dell’archivio, che ora non è disponibile.') + '</div>';
       return;
     }
-    var by = {}, rs = $('#rsel') ? $('#rsel').value : 'all', rdocs = A.docs.slice();
-    var rankNote = '';
-    if (rs === 'cur') { var cs = curSeason(); rdocs = seasonDocs(cs); note.textContent = cs.label + ' · ' + plural(rdocs.length, 'serata', 'serate');
-      if (!rdocs.length) { rdocs = A.docs.slice(); note.textContent = 'Tutte le stagioni · ' + plural(rdocs.length, 'serata', 'serate'); rankNote = '<p class="note" style="margin-bottom:10px"><b>' + esc(cs.label) + ' non ha ancora serate:</b> intanto mostro la classifica di tutte le stagioni.</p>'; } }
+    var by = {}, rdocs = A.docs.slice(), rankNote = '', lab = 'Tutte le stagioni';
+    if (rs === 'cur') { var cs = curSeason(); rdocs = seasonDocs(cs); lab = cs.label;
+      if (!rdocs.length) { rdocs = A.docs.slice(); lab = 'Tutte le stagioni'; rankNote = '<p class="note"><b>' + esc(cs.label) + ' non ha ancora serate:</b> intanto mostro la classifica di tutte le stagioni.</p>'; } }
+    note.textContent = lab + ', ' + plural(rdocs.length, 'serata', 'serate') + ', solo giocatori umani';
     rdocs.sort(function (a, b) { return a.ts - b.ts; }).forEach(function (d) {
       (d.players || []).forEach(function (p) {
         var ck = canon(p.k); /* vecchio SteamID unito al nuovo */
@@ -3000,24 +3052,30 @@ try {
       if (c === 'name') return dir * a.name.localeCompare(b.name, 'it');
       return dir * (a[c] - b[c]) || b.kills - a.kills;
     });
-    var max = rows.reduce(function (m, p) { return Math.max(m, p.kills); }, 1);
-    var cols = [['name', 'Giocatore', 'Nome'], ['ev', 'Serate', 'Serate giocate'], ['evw', 'Serate vinte', 'Serate vinte con la propria squadra'], ['maps', 'Mappe', 'Mappe giocate'], ['mw', 'Mappe vinte', 'Mappe vinte'],
-      ['kills', 'Kill', 'Uccisioni'], ['deaths', 'Morti', 'Morti'], ['assists', 'Assist', 'Assist'], ['kd', 'K/D', 'Kill per morte'], ['hsp', 'HS %', 'Percentuale di headshot'], ['kpm', 'Kill/mappa', 'Kill medie per mappa']];
+    function mx(k) { return rows.reduce(function (m, p) { return Math.max(m, p[k]); }, 0) || 1; }
+    var max = mx('kills');
+    /* chiave, intestazione, spiegazione, nome sul telefono, valore */
+    function int(k) { return function (p) { return nf.format(p[k]); }; }
+    var cols = [['name', 'Giocatore', 'Nome', 'Nome'], ['ev', 'Serate', 'Serate giocate', 'Serate', int('ev')], ['evw', 'Serate vinte', 'Serate vinte con la propria squadra', 'Serate vinte', int('evw')], ['maps', 'Mappe', 'Mappe giocate', 'Mappe', int('maps')], ['mw', 'Mappe vinte', 'Mappe vinte', 'Mappe vinte', int('mw')],
+      ['kills', 'Kill', 'Uccisioni', 'Kill', int('kills')], ['deaths', 'Morti', 'Morti', 'Morti', int('deaths')], ['assists', 'Assist', 'Assist', 'Assist', int('assists')], ['kd', 'K/D', 'Kill per morte', 'K/D', function (p) { return p.kd.toFixed(2); }], ['hsp', 'HS', 'Percentuale di headshot', 'Headshot', function (p) { return Math.round(p.hsp * 100) + '%'; }], ['kpm', 'Kill/mappa', 'Kill medie per mappa', 'Kill/mappa', function (p) { return p.kpm.toFixed(1); }]];
+    var col = {}; cols.forEach(function (x) { col[x[0]] = x; });
     var head = '<thead><tr>' + cols.map(function (x) {
       var on = c === x[0];
       return '<th scope="col"' + (on ? ' aria-sort="' + (dir > 0 ? 'ascending' : 'descending') + '"' : '') + '><button data-rsort="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button></th>';
     }).join('') + '</tr></thead>';
     var body = rows.map(function (p, i) {
-      return '<tr class="pl"><td class="who"><span style="display:inline-flex;align-items:center;gap:9px;font-weight:600"><span class="rk num" style="font-family:var(--f-mono);font-size:11px;color:var(--muted);min-width:2ch;font-weight:400">' + (i + 1) + '</span>' + avHtml(p.key, p.name, 'sqn') + esc(p.name) + '</span></td>' +
-        '<td>' + p.ev + '</td><td>' + p.evw + '</td><td>' + p.maps + '</td><td>' + p.mw + '</td>' +
-        '<td><span class="kbar"><i class="sqn" style="width:' + Math.round(p.kills / max * 80) + 'px"></i><span>' + nf.format(p.kills) + '</span></span></td>' +
-        '<td>' + nf.format(p.deaths) + '</td><td>' + nf.format(p.assists) + '</td><td>' + p.kd.toFixed(2) + '</td><td>' + Math.round(p.hsp * 100) + '%</td><td>' + p.kpm.toFixed(1) + '</td></tr>';
+      var tc = teamCls(p.key);
+      return '<tr class="pl"><td><span class="whow"><span class="rk">' + (i + 1) + '</span>' + avHtml(p.key, p.name, tc) + esc(p.name) + '</span></td>' + cols.slice(1).map(function (x) {
+        return '<td>' + (x[0] === 'kills' ? kbarHtml(p.kills, max, tc).replace('>' + p.kills + '<', '>' + x[4](p) + '<') : x[0] === 'kd' ? '<b>' + x[4](p) + '</b>' : x[4](p)) + '</td>';
+      }).join('') + '</tr>';
     }).join('');
-    /* con "Stagione in corso" la nota della stagione resta; prima veniva sovrascritta col totale dell'archivio */
-    if (rs !== 'cur') note.textContent = 'Su ' + plural(rdocs.length, 'battaglia', 'battaglie') + ' · solo giocatori umani';
-    else note.textContent += ' · solo giocatori umani';
-    box.innerHTML = rankNote + '<div class="tablewrap"><table style="min-width:860px">' + head + '<tbody>' + body + '</tbody></table></div>' +
-      '<p class="note" style="margin-top:12px">“Serate vinte” conta le serate in cui la squadra del giocatore ha vinto. La squadra è quella dedotta per ogni serata.</p>';
+    /* telefono: i pulsanti scelgono il valore mostrato, il resto sta nella riga aperta. Ordinando per nome si vedono le kill */
+    var show = c === 'name' ? 'kills' : c, sm = mx(show), old = box.querySelector('.rsb'), left = old ? old.scrollLeft : 0, ord = ['kills', 'kd', 'hsp', 'kpm', 'mw', 'maps', 'evw', 'ev', 'deaths', 'assists', 'name'];
+    var mob = '<div class="rsb" role="group" aria-label="Ordina per">' + ord.map(function (k) { return '<button type="button" data-rsort="' + k + '" aria-pressed="' + (c === k) + '">' + col[k][3] + (c === k ? (dir > 0 ? ' ▲' : ' ▼') : '') + '</button>'; }).join('') + '</div><ul class="mlist rkd">' +
+      rows.map(function (p, i) { return mobRow({ id: 'c:' + p.key, rk: i + 1, k: p.key, n: p.name, c: teamCls(p.key), r: p[show] / sm, v: col[show][4](p), st: ['deaths', 'assists', 'kd', 'hsp', 'kpm', 'maps', 'mw', 'ev', 'evw', 'kills'].filter(function (k) { return k !== show; }).map(function (k) { return [col[k][3], col[k][4](p)]; }) }); }).join('') + '</ul>';
+    box.innerHTML = rankNote + mob + '<div class="tablewrap"><table class="tb">' + head + '<tbody>' + body + '</tbody></table></div>' +
+      '<p class="note"><span class="od">Clicca un’intestazione per ordinare. </span><span class="om">Tocca un soldato per il resto. </span>«Serate vinte» conta le serate in cui la squadra del giocatore ha vinto. La squadra è quella dedotta per ogni serata.</p>';
+    if (left) box.querySelector('.rsb').scrollLeft = left;
   }
 
   async function openBattle(id) {
@@ -3119,7 +3177,9 @@ try {
     if (rs) {
       var c = rs.dataset.rsort;
       R.sort = R.sort.col === c ? { col: c, dir: -R.sort.dir } : { col: c, dir: c === 'name' ? 1 : -1 };
-      renderRank(); return;
+      var inTb = !!rs.closest('table'); renderRank();
+      var nb = document.querySelector((inTb ? '#rank thead' : '#rank .rsb') + ' [data-rsort="' + c + '"]'); if (nb) nb.focus({ preventScroll: true }); /* il pulsante è stato ridisegnato */
+      return;
     }
     var t = e.target.closest('[data-act]');
     if (!t) {
@@ -3867,40 +3927,84 @@ try {
     R.byPts = R.r === R.b;
     return R;
   }
+  /* squadra di ogni soldato nella stagione: in corso = quella di oggi in Fazioni; chiusa = quella con cui ha giocato più serate (a pari, l'ultima) */
+  function seasonTeams(docs, isCur) {
+    var out = {};
+    if (isCur && F.saved) { resolveList(F.saved.blue || []).forEach(function (p) { out[canon(p.k)] = { c: 'fzb', n: p.n }; }); resolveList(F.saved.red || []).forEach(function (p) { out[canon(p.k)] = { c: 'fzr', n: p.n }; }); return out; }
+    var by = {};
+    docs.forEach(function (d) {
+      var bi = bluIdx(d);
+      (d.players || []).forEach(function (p) { if (p.sq !== 0 && p.sq !== 1) return; var k = canon(p.k), a = by[k] || (by[k] = { fzb: 0, fzr: 0 }), c = p.sq === bi ? 'fzb' : 'fzr'; a[c]++; a.last = c; a.n = p.n; });
+    });
+    Object.keys(by).forEach(function (k) { var a = by[k]; out[k] = { c: a.fzb === a.fzr ? a.last : a.fzb > a.fzr ? 'fzb' : 'fzr', n: a.n }; });
+    return out;
+  }
+  function dm(iso) { return dmy(iso).slice(0, 5); }
+  /* il lunedì della settimana w: dopo una stagione chiusa a mano la nuova può cominciare di martedì */
+  function mondayOf(s, w) { var a = isoAdd(s.start, 7 * (w - 1)); return isoAdd(a, (8 - new Date(a + 'T12:00:00').getDay()) % 7); }
+  /* i lunedì in riga, come le mappe di una battaglia; quelli giocati aprono la serata */
+  function monsHtml(s, T) {
+    var it = [], next = false, today = todayIso(), nW = seasonWeeks(s);
+    function one(x) {
+      var w = x.w || '', c = x.d.date, sc = (w === 'b' ? '<b>' + x.b + '</b>' : x.b) + '–' + (w === 'r' ? '<b>' + x.r + '</b>' : x.r);
+      return '<li class="' + w + '"><button type="button" data-act="open" data-id="' + esc(x.d.id) + '" title="Apri la battaglia ' + numOf(x.d.id) + ' (' + dmy(c) + '): Blu ' + x.b + ', Rossa ' + x.r + (w ? ', vince la ' + (w === 'b' ? 'Blu' : 'Rossa') : ', pari') + '"><i></i><span>' + dm(c) + '</span><em class="num">' + sc + '</em><span class="num">Totale ' + x.tb + '–' + x.tr + '</span></button></li>';
+    }
+    if (!s.auto) it = T.rows.map(one);
+    else for (var w = 1; w <= nW; w++) {
+      var here = T.rows.filter(function (x) { return Math.min(nW, x.wk) === w; }), dt = mondayOf(s, w);
+      if (here.length) { it = it.concat(here.map(one)); continue; }
+      if (dt > s.endC) continue;
+      var t = dt < today ? 'Nessuna serata' : next ? 'Da giocare' : 'Prossimo'; if (dt >= today) next = true;
+      it.push('<li><div><i></i><span>' + dm(dt) + '</span><em>' + t + '</em></div></li>');
+    }
+    return it.length ? '<ul class="mons" style="--n:' + Math.max(4, Math.min(8, it.length)) + '">' + it.join('') + '</ul>' : '';
+  }
+  /* riga che si apre, su telefono al posto delle tabelle. o: { id, rk, k, n, c, r (barra 0–1), mid, v, st: [[nome, valore]] } */
+  function mobRow(o) {
+    return '<li><details data-mob="' + esc(o.id) + '"' + (STR.mob[o.id] ? ' open' : '') + '><summary>' + (o.rk ? '<span class="rk">' + o.rk + '</span>' : '') + avHtml(o.k, o.n, o.c) + '<span class="nm">' + esc(o.n) + '<i class="' + o.c + '" style="--r:' + o.r.toFixed(3) + '"></i></span>' +
+      (o.mid ? '<span class="md num">' + o.mid + '</span>' : '') + '<b class="vl">' + o.v + '</b></summary><div class="stl6">' + o.st.map(function (x) { return '<div>' + x[0] + '<b>' + x[1] + '</b></div>'; }).join('') + '</div></details></li>';
+  }
+  document.addEventListener('toggle', function (e) { var k = e.target.dataset && e.target.dataset.mob; if (k) { if (e.target.open) STR.mob[k] = 1; else delete STR.mob[k]; } }, true);
+  function kbarHtml(v, max, c) { return '<span class="kbar"><i class="' + c + '" style="--r:' + (v / max).toFixed(3) + '"></i><span>' + v + '</span></span>'; }
   function renderStag() {
     var L2 = seasons(), cur = curSeason(L2);
     var sel = $('#ssel');
     if (!SEAS.sel || !L2.some(function (s) { return s.start === SEAS.sel; })) SEAS.sel = cur.start;
     sel.innerHTML = L2.slice().reverse().map(function (s) { return '<option value="' + s.start + '"' + (s.start === SEAS.sel ? ' selected' : '') + '>' + esc(s.label) + (s === cur ? ' (in corso)' : '') + '</option>'; }).join('');
-    var s = L2.filter(function (x) { return x.start === SEAS.sel; })[0], T = seasonTotals(s), isCur = s === cur;
-    $('#stitle').textContent = s.label;
-    var played = T.rows.length;
-    $('#snote').textContent = 'Dal ' + dmy(s.start) + ' al ' + dmy(s.endC) + (s.auto ? ' (8 lunedì)' : ' (chiusa a mano)') + ' · ' + plural(played, 'serata giocata', 'serate giocate');
+    var s = L2.filter(function (x) { return x.start === SEAS.sel; })[0], T = seasonTotals(s), isCur = s === cur, docs = seasonDocs(s), TM = seasonTeams(docs, isCur);
+    var played = T.rows.length, wk = isCur && s.auto ? 'unedì ' + Math.min(8, Math.floor(isoDiff(todayIso(), s.start) / 7) + 1) + ' di 8' : '';
+    $('#stitle').innerHTML = esc(s.label) + (wk ? '<span class="od">, l' + wk + '</span>' : '');
+    var per = dmy(s.start) + '–' + dmy(s.endC) + (s.auto ? '' : ', chiusa a mano') + (isCur ? '' : ', ' + plural(played, 'serata', 'serate'));
+    $('#snote').innerHTML = wk ? '<span class="od">' + per + '</span><span class="om">L' + wk + '</span>' : per;
     if (document.activeElement !== $('#sname')) $('#sname').value = s.label;
     var canW = A.ok && A.canWrite !== false;
-    $('[data-st="name"]').disabled = !canW;
+    $('[data-st="name"]').disabled = $('#srn').disabled = !canW;
     var cl = $('#sclose'); cl.hidden = !isCur; cl.disabled = !canW || !played;
-    cl.textContent = SEAS.confirm ? 'Sì, chiudi ' + s.label : 'Chiudi stagione e inizia la nuova';
-    cl.className = SEAS.confirm ? 'btn warn sm' : 'btn sm';
-    function tile(c) {
-      var red = c === 'r';
-      return '<div class="stile' + (red ? '' : ' b') + (T.lead === c ? ' lead' : '') + '"><div class="nm"><i class="sw ' + (red ? 'ros' : 'blu') + '"></i>Squadra ' + (red ? 'Rossa' : 'Blu') + '</div>' +
-        '<div class="big num">' + (red ? T.r : T.b) + ' <small>punti (mappe vinte)</small></div>' +
-        '<div class="sub">' + plural(red ? T.er : T.eb, 'serata vinta', 'serate vinte') + ' · ' + nf.format(red ? T.kr : T.kb) + ' kill di squadra</div></div>';
-    }
-    var leadTxt = !played ? 'Nessuna serata ancora in questa stagione.' : T.lead == null ? 'Squadre in parità.' :
-      (isCur ? 'In testa: ' : 'Vince la stagione: ') + 'Squadra ' + (T.lead === 'r' ? 'Rossa' : 'Blu') + (T.byPts ? ' (punti pari, decidono le kill di squadra)' : '');
-    $('#sboard').innerHTML = '<div class="sboard">' + tile('r') + tile('b') + '</div><p class="slead">' + leadTxt + (isCur && s.auto ? ' · Lunedì ' + Math.min(8, Math.floor(isoDiff(todayIso(), s.start) / 7) + 1) + ' di 8' : '') + '</p>';
-    $('#sev').innerHTML = played ? '<table class="stab"><thead><tr><th>N°</th><th class="l">Data</th><th>Lunedì</th><th>Mappe Rossa</th><th>Mappe Blu</th><th>Totale Rossa</th><th>Totale Blu</th><th class="l">Serata vinta da</th></tr></thead><tbody>' +
-      T.rows.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td class="l">' + dmy(x.d.date) + '</td><td>' + x.wk + (s.auto ? ' / 8' : '') + '</td><td>' + x.r + '</td><td>' + x.b + '</td><td>' + x.tr + '</td><td>' + x.tb + '</td><td class="l">' + (x.w ? '<i class="sw ' + (x.w === 'r' ? 'ros' : 'blu') + '"></i> Squadra ' + (x.w === 'r' ? 'Rossa' : 'Blu') : 'Pari') + '</td></tr>'; }).join('') +
-      '<tr class="tot"><td></td><td class="l">Totale</td><td></td><td>' + T.r + '</td><td>' + T.b + '</td><td>' + T.r + '</td><td>' + T.b + '</td><td class="l">' + T.er + ' – ' + T.eb + ' serate</td></tr></tbody></table>' : '<div class="empty">Ancora nessuna serata.</div>';
-    renderTrend(s);
-    var pl = seasonPlayers(seasonDocs(s)).sort(function (a, b) { return b.K - a.K; });
-    $('#spl').innerHTML = pl.length ? '<table class="stab"><thead><tr><th class="l">Giocatore</th><th>Serate</th><th>Puntuale</th><th>Mappe</th><th>Mappe vinte</th><th>Kill</th><th>Morti</th><th>K/D</th><th>HS %</th><th title="Colpi a segno su colpi sparati, sommati sulle serate con i dati di precisione">Precisione</th></tr></thead><tbody>' +
-      pl.map(function (a) { return '<tr><td class="l"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:600">' + avHtml(a.k, a.n, 'sqn') + esc(a.n) + '</span></td><td>' + a.ev + '</td><td>' + a.v + '/' + a.ev + '</td><td>' + a.m + '</td><td>' + a.mw + '</td><td>' + a.K + '</td><td>' + a.D + '</td><td>' + kd(a.K, a.D).toFixed(2) + '</td><td>' + (a.K ? Math.round(a.H / a.K * 100) : 0) + '%</td><td>' + seasonAcc(a) + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="empty">Ancora nessun giocatore.</div>';
-    var past = L2.filter(function (x) { return x !== cur && seasonDocs(x).length; }).reverse();
-    $('#salbo').innerHTML = past.length ? '<table class="stab"><thead><tr><th class="l">Stagione</th><th class="l">Periodo</th><th>Serate</th><th>Rossa</th><th>Blu</th><th class="l">Vincitrice</th><th></th></tr></thead><tbody>' +
-      past.map(function (x) { var P = seasonTotals(x); return '<tr><td class="l"><b>' + esc(x.label) + '</b></td><td class="l">' + dmy(x.start) + ' – ' + dmy(x.endC) + '</td><td>' + P.rows.length + '</td><td>' + P.r + '</td><td>' + P.b + '</td><td class="l">' + (P.lead ? '<i class="sw ' + (P.lead === 'r' ? 'ros' : 'blu') + '"></i> Squadra ' + (P.lead === 'r' ? 'Rossa' : 'Blu') : 'Pari') + '</td><td><button type="button" class="btn ghost sm" data-cer="' + x.start + '" title="Riapri la cerimonia di chiusura di ' + esc(x.label) + '">🏆 Cerimonia</button></td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">Le stagioni concluse compariranno qui.</p>';
+    cl.textContent = SEAS.confirm ? 'Sì, chiudi ' + s.label : 'Chiudi stagione';
+    cl.className = SEAS.confirm ? 'btn warn' : 'btn ghost';
+    var pl = seasonPlayers(docs).sort(function (a, b) { return b.K - a.K; }), pts = {}; pl.forEach(function (a) { pts[a.k] = a; });
+    function tc(k) { return TM[k] ? TM[k].c : 'sqn'; }
+    /* fascia: punti della stagione, serate vinte e rosa, ordinata per punti */
+    function rosa(c) { return Object.keys(TM).filter(function (k) { return TM[k].c === c; }).map(function (k) { var a = pts[k]; return { k: k, n: TM[k].n, p: a ? a.mw : 0, K: a ? a.K : 0 }; }).sort(function (a, b) { return b.p - a.p || b.K - a.K; }); }
+    function sq(n) { return '<span class="lg">Squadra ' + n + '</span><span class="sh">' + n + '</span>'; }
+    function sub(e, k) { return plural(e, 'serata vinta', 'serate vinte') + '<span class="dk">, ' + nf.format(k) + ' kill</span>'; }
+    var ld = T.lead === 'r' ? 'Rossa' : 'Blu', txt = !played ? 'Nessuna serata ancora in questa stagione.' : T.lead == null ? 'Squadre in parità.' :
+      !isCur || T.byPts ? (isCur ? 'In testa: ' : 'Vince la stagione: ') + 'Squadra ' + ld + (T.byPts ? ' (punti pari, decidono le kill di squadra)' : '') + '.' : '';
+    $('#sboard').innerHTML = fasciaHtml({ nb: sq('Blu'), nr: sq('Rossa'), pb: sub(T.eb, T.kb), pr: sub(T.er, T.kr), fb: rosa('fzb'), fr: rosa('fzr'), sb: T.b, sr: T.r, w: T.lead }) + monsHtml(s, T) + (txt ? '<p class="slead">' + txt + '</p>' : '') +
+      (played ? '<div class="skl"><span>Kill di squadra</span><b class="num">' + nf.format(T.kb) + '</b>' + dbar(T.kb, T.kr) + '<b class="num">' + nf.format(T.kr) + '</b></div>' : '');
+    renderTrend(s, tc);
+    var max = pl.reduce(function (m, a) { return Math.max(m, a.K); }, 1);
+    function hs(a) { return (a.K ? Math.round(a.H / a.K * 100) : 0) + '%'; }
+    $('#spl').innerHTML = pl.length ? '<table class="tb"><thead><tr><th>Giocatore</th><th>Serate</th><th title="Serate con la presenza in verde">Puntuale</th><th title="Mappe vinte su mappe giocate">Mappe vinte</th><th>Kill</th><th>Morti</th><th>K/D</th><th title="Percentuale di headshot">HS</th><th title="Colpi a segno su colpi sparati, sommati sulle serate con i dati di precisione">Precisione</th></tr></thead><tbody>' +
+      pl.map(function (a, i) { return '<tr><td><span class="whow"><span class="rk">' + (i + 1) + '</span>' + avHtml(a.k, a.n, tc(a.k)) + esc(a.n) + '</span></td><td>' + a.ev + '</td><td>' + a.v + '/' + a.ev + '</td><td>' + a.mw + '/' + a.m + '</td><td>' + kbarHtml(a.K, max, tc(a.k)) + '</td><td>' + a.D + '</td><td><b>' + kd(a.K, a.D).toFixed(2) + '</b></td><td>' + hs(a) + '</td><td>' + seasonAcc(a) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<div class="om"><div class="mlh"><span>Tocca un nome per i dettagli</span><span><i>K/D</i>Kill</span></div><ul class="mlist mid">' + pl.map(function (a) {
+        return mobRow({ id: 's:' + a.k, k: a.k, n: a.n, c: tc(a.k), r: a.K / max, mid: kd(a.K, a.D).toFixed(2), v: a.K, st: [['Serate', a.ev], ['Puntuale', a.v + '/' + a.ev], ['Mappe vinte', a.mw + '/' + a.m], ['Morti', a.D], ['Headshot', hs(a)], ['Precisione', seasonAcc(a)]] });
+      }).join('') + '</ul></div>' : '<div class="empty">Ancora nessun giocatore.</div>';
+    var past = L2.filter(function (x) { return x !== cur && seasonDocs(x).length; }).reverse().map(function (x) { return { s: x, P: seasonTotals(x) }; });
+    function cerBtn(x) { return '<button type="button" class="btn ghost" data-cer="' + x.start + '" title="Riapri la cerimonia di chiusura di ' + esc(x.label) + '">🏆 Cerimonia</button>'; }
+    $('#salbo').innerHTML = past.length ? '<table class="tb"><thead><tr><th>Stagione</th><th class="l">Periodo</th><th>Serate</th><th>Blu</th><th>Rossa</th><th class="l">Vincitrice</th><th></th></tr></thead><tbody>' +
+      past.map(function (y) { var x = y.s, P = y.P; return '<tr><td><b>' + esc(x.label) + '</b></td><td class="l">' + dmy(x.start) + '–' + dmy(x.endC) + '</td><td>' + P.rows.length + '</td><td class="sc nb' + (P.lead === 'b' ? ' w' : '') + '">' + P.b + '</td><td class="sc nr' + (P.lead === 'r' ? ' w' : '') + '">' + P.r + '</td><td class="l">' + (P.lead ? '<i class="sw ' + (P.lead === 'r' ? 'ros' : 'blu') + '"></i>Squadra ' + (P.lead === 'r' ? 'Rossa' : 'Blu') : 'Pari') + '</td><td>' + cerBtn(x) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<ul class="albm">' + past.map(function (y) { var x = y.s, P = y.P; return '<li class="' + (P.lead || '') + '"><div class="t"><b>' + esc(x.label) + ', ' + (P.lead ? 'vince la ' + (P.lead === 'r' ? 'Rossa' : 'Blu') : 'pari') + '</b>' + plural(P.rows.length, 'serata', 'serate') + ', ' + dm(x.start) + '–' + dmy(x.endC) + '</div><div class="sc num"><span>' + P.b + '</span>–<span>' + P.r + '</span></div>' + cerBtn(x) + '</li>'; }).join('') + '</ul>' : '<p class="note">Le stagioni concluse compariranno qui.</p>';
   }
   async function saveSeasons(list) {
     var data = { v: 1, list: list.map(function (s) { var o = { start: s.start, end: s.end || null, name: s.name || '' }; if (s.cer) o.cer = s.cer; return o; }) }; /* cer: cerimonia di chiusura (facoltativo) */
@@ -3916,7 +4020,7 @@ try {
         var s = L2.filter(function (x) { return x.start === SEAS.sel; })[0], nm = $('#sname').value.trim();
         if (!s || !nm) return;
         s.name = nm; await saveSeasons(L2.filter(function (x) { return !x.virt || x.n <= s.n; }).map(function (x) { if (x.virt) x.virt = false; return x; }));
-        msg.textContent = 'Nome salvato.'; renderStag();
+        msg.textContent = 'Nome salvato.'; $('#srnbox').hidden = true; $('#srn').setAttribute('aria-expanded', 'false'); renderStag();
       } else if (b.dataset.st === 'close') {
         if (!SEAS.confirm) { SEAS.confirm = true; renderStag(); return; }
         SEAS.confirm = false;
@@ -3934,7 +4038,8 @@ try {
   });
   function renderAll2() { try { renderStag(); renderPres(); renderArchive(); if (S.view === 'fazioni') renderFaz(); } catch (e) {} }
   $('#ssel').addEventListener('change', function (e) { SEAS.sel = e.target.value; SEAS.confirm = false; renderStag(); });
-  $('#rsel').addEventListener('change', function () { renderRank(); });
+  $('#rsel').addEventListener('click', function (e) { var b = e.target.closest('[data-rs]'); if (b) { R.show = b.dataset.rs; renderRank(); } });
+  $('#srn').addEventListener('click', function () { var o = $('#srnbox').hidden; $('#srnbox').hidden = !o; this.setAttribute('aria-expanded', String(o)); if (o) $('#sname').select(); });
 
   /* giocatori di un gruppo di serate (somme dei riepiloghi); v = presenze in verde */
   function seasonPlayers(docs) {
@@ -3959,7 +4064,7 @@ try {
   function seasonWeeks(s) { return s.auto ? 8 : Math.floor(isoDiff(s.endC, s.start) / 7) + 1; }
 
   /* ---- classifica della stagione: punti = mappe vinte; mini-grafico = indice prestazione di serata (PERF, in cima) ---- */
-  var STR = { open: {}, loading: null };
+  var STR = { open: {}, loading: null, mob: {} }; /* mob: righe aperte sul telefono (statistiche e classifica) */
   /* giocatori umani di una serata con le statistiche per l'indice (vedi PERF), dai dettagli; senza dettagli dai
      totali del riepilogo. Copia propria di analyze(): awardsOfDoc e la pagina Serata non vengono toccati */
   var PFC = {};
@@ -4016,7 +4121,7 @@ try {
   var SPK = { W: 150, H: 40, PX: 4, TOP: 2, BASE: 35, lo: 20, hi: 80 };
   function spkY(v) { var c = Math.max(SPK.lo, Math.min(SPK.hi, v)); return SPK.BASE - (SPK.BASE - SPK.TOP) * (c - SPK.lo) / (SPK.hi - SPK.lo); }
   function sparkSvg(o) {
-    var SW = SPK.W, SH = SPK.H, PX = SPK.PX, BASE = SPK.BASE, nW = o.nW, last = 0;
+    var SW = SPK.W, SH = SPK.H, PX = o.px || SPK.PX, BASE = SPK.BASE, nW = o.nW, last = 0;
     var X = function (w) { return (PX + (SW - 2 * PX) * (nW > 1 ? (w - 1) / (nW - 1) : .5)).toFixed(1); }, Y = function (v) { return spkY(v).toFixed(1); };
     var ns = ' vector-effect="non-scaling-stroke"/>';
     for (var w = 1; w <= nW; w++) if (o.ev[w]) last = w;
@@ -4031,7 +4136,7 @@ try {
       else if (o.ev[w]) { if (cur.length) segs.push(cur); cur = []; }
     }
     if (cur.length) segs.push(cur);
-    segs.forEach(function (sg) { if (sg.length > 1) g += '<polyline class="ln" points="' + sg.join(' ') + '" style="' + sty + (o.dash ? ';stroke-dasharray:5 3' : '') + '"' + ns; });
+    segs.forEach(function (sg) { if (sg.length > 1) g += '<polyline class="ln" points="' + sg.join(' ') + '" style="' + sty + '"' + ns; });
     for (w = 1; w <= nW; w++) if (o.v[w] != null) g += '<line class="dot' + (w === end ? ' end' : '') + '" x1="' + X(w) + '" x2="' + X(w) + '" y1="' + Y(o.v[w]) + '" y2="' + Y(o.v[w]) + '" style="' + sty + '"' + ns;
     /* zone sensibili (trasparenti, sopra i pallini) per il tooltip */
     if (o.tt) for (w = 1; w <= nW; w++) if (o.v[w] != null) g += '<line class="hit" data-tt="' + o.tt[w] + '" x1="' + X(w) + '" x2="' + X(w) + '" y1="' + Y(o.v[w]) + '" y2="' + Y(o.v[w]) + '"' + ns;
@@ -4058,24 +4163,17 @@ try {
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.spk .hit')) e.stopPropagation(); }, true);
     addEventListener('scroll', hide, true); addEventListener('resize', hide);
   })();
-  /* riquadro "Come si legge": esempio disegnato con sparkSvg (55, 72, assente, 41) e spiegazione delle colonne.
-     L'esempio è 200×70 dentro un disegno di 330×130; le etichette seguono le coordinate di sparkSvg (SPK) */
+  /* finestra "Come si legge": esempio disegnato con sparkSvg (55, 72, assente, 41) e spiegazione delle colonne */
   function trendLegend() {
-    var ox = 10, oy = 34, sx = 200 / SPK.W, sy = 70 / SPK.H, nW = 8;
-    var px = function (w) { return ox + (SPK.PX + (SPK.W - 2 * SPK.PX) * (w - 1) / (nW - 1)) * sx; }, py = function (v) { return oy + spkY(v) * sy; }, f = function (n) { return n.toFixed(1); };
     var tt = [null, '1° lunedì · 55', '2° lunedì · 72', null, '4° lunedì · 41'];
-    var ex = '<svg class="ex" viewBox="0 0 330 130" role="img" aria-label="Esempio: 4 lunedì giocati su 8, voti 55, 72, assente, 41">' +
-      sparkSvg({ v: [null, 55, 72, null, 41], ev: [0, 1, 1, 1, 1], nW: nW, c: 'var(--c1)', tt: tt, at: 'class="spk" x="' + ox + '" y="' + oy + '" width="200" height="70"' }) +
-      '<path class="ld" d="M' + f(px(2)) + ' ' + f(py(72) - 5) + 'V18"/><text class="el" x="4" y="13">sopra = meglio della media</text>' +
-      '<path class="ld" d="M' + f(px(4) + 4) + ' ' + f(py(41) - 4) + 'L148 ' + f(oy + 4) + '"/><text class="el" x="150" y="' + f(oy - 4) + '"><tspan x="150">pallino grande</tspan><tspan x="150" dy="13">= ultima serata</tspan></text>' +
-      '<text class="el" x="211" y="' + f(py(50) - 2) + '"><tspan x="211">linea tratteggiata</tspan><tspan x="211" dy="13">= media della serata</tspan></text>' +
-      '<path class="ld" d="M' + f((px(3) + px(4)) / 2 - 6) + ' ' + f(py(50) + 6) + 'V113"/><text class="el" x="40" y="125">buco = assente</text></svg>';
-    return '<div class="stleg"><p class="lt"><i aria-hidden="true">i</i>Come si legge</p>' + ex + '<ul>' +
-      '<li><b>Prestazione</b>: come hai giocato TU ogni lunedì. Conta solo il tuo gioco, non le mappe vinte né il risultato della squadra. Il voto va da 0 a 100 e unisce kill, K/D, danni, headshot, assist e precisione, più altre statistiche minori; morti, suicidi, compagni uccisi e campeggio tolgono punti. Le statistiche sono confrontate con gli altri giocatori presenti quella sera (i bot non contano). 50 = nella media: sopra la linea tratteggiata (fascia verde) hai giocato meglio della media, sotto (fascia rossa) peggio. Il grafico va da 20 a 80, uguale per tutti: i voti fuori restano sul bordo. Un buco nella linea vuol dire che eri assente. Passa col mouse o tocca un pallino per vedere data e voto.' + perfStatList() + '</li>' +
-      '<li><b>Forma</b><span class="mob"> (visibile da PC)</span>: il voto dell’ultima serata; la freccia dice se è sopra ▲ o sotto ▼ la tua media della stagione. “—” se eri assente l’ultimo lunedì.</li>' +
-      '<li><b>Pt</b>: mappe vinte dalla tua squadra mentre giocavi. Decide la classifica: vince la stagione chi ne ha di più dopo 8 lunedì.</li>' +
-      '<li><b>Distacco</b>: mappe che mancano per raggiungere il primo.</li>' +
-      '<li><b>Pari punti</b>: stessa posizione; l’ordine segue le kill.</li>' +
+    return '<div class="stleg"><p class="lt"><i aria-hidden="true">i</i>Come si legge</p><div><p class="cap">Sopra: meglio della media</p>' +
+      sparkSvg({ v: [null, 55, 72, null, 41], ev: [0, 1, 1, 1, 1], nW: 8, c: 'var(--blu)', tt: tt, lbl: 'Esempio: 4 lunedì giocati su 8, voti 55, 72, assente, 41' }) +
+      '<p class="cap">Sotto: peggio della media</p><p><b>Linea tratteggiata:</b> la media della serata, voto 50.</p><p><b>Pallino grande:</b> l’ultima serata.</p><p><b>Buco nella linea:</b> eri assente.</p></div><ul>' +
+      '<li><b>Prestazione:</b> come hai giocato TU ogni lunedì. Conta solo il tuo gioco, non le mappe vinte né il risultato della squadra. Il voto va da 0 a 100 e unisce kill, K/D, danni, headshot, assist e precisione, più altre statistiche minori; morti, suicidi, compagni uccisi e campeggio tolgono punti. Le statistiche sono confrontate con gli altri giocatori presenti quella sera (i bot non contano). 50 = nella media: sopra la linea tratteggiata (fascia verde) hai giocato meglio della media, sotto (fascia rossa) peggio. Il grafico va da 20 a 80, uguale per tutti: i voti fuori restano sul bordo. Un buco nella linea vuol dire che eri assente. Passa col mouse o tocca un pallino per vedere data e voto.' + perfStatList() + '</li>' +
+      '<li><b>Forma:</b> il voto dell’ultima serata; la freccia dice se è sopra ▲ o sotto ▼ la tua media della stagione. <span class="od">«assente»</span><span class="om">«–»</span> se non c’eri l’ultimo lunedì.</li>' +
+      '<li><b>Punti:</b> mappe vinte dalla tua squadra mentre giocavi. Decide la classifica: vince la stagione chi ne ha di più dopo 8 lunedì.</li>' +
+      '<li><b>Distacco:</b> mappe che mancano per raggiungere il primo<span class="om">; si legge aprendo la riga</span>.</li>' +
+      '<li><b>Pari punti:</b> stessa posizione; l’ordine segue le kill.</li>' +
       '<li><b>Tocca una riga</b> per vedere le serate di quel soldato, con voto, mappe vinte e kill.</li></ul></div>';
   }
   /* "tutte le statistiche" nel riquadro: elenco completo con i pesi, generato da PERF (peso > 0). Resta aperto
@@ -4087,7 +4185,7 @@ try {
     }).join('');
     var nt = on.some(function (st) { return st[1] === 'premi della serata'; }) ? '<p>Premi: +1 ciascuno; quelli della vergogna −1' +
       (PERF.neutri.length ? '; ' + esc(PERF.neutri.join(', ')) + ' 0 (le morti contano già)' : '') + '. Tutto è diviso per i minuti giocati dove serve; danni, precisione e colpi per kill solo nelle serate che li hanno: altrimenti il loro peso passa alle altre.</p>' : '';
-    return '<details class="pfall"' + (STR.leg ? ' open' : '') + '><summary>tutte le statistiche</summary><ul class="pfl"><li class="h"><span>statistica</span><b>peso</b><small>quota</small></li>' + li + '</ul>' + nt + '</details>';
+    return '<details class="pfall"' + (STR.leg ? ' open' : '') + '><summary>Tutte le statistiche del voto</summary><ul class="pfl"><li class="h"><span>statistica</span><b>peso</b><small>quota</small></li>' + li + '</ul>' + nt + '</details>';
   }
   document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('pfall')) STR.leg = e.target.open; }, true);
   /* finestre "Come si legge": un pulsante con data-info="chiave" apre INFO[chiave] in un popup centrato.
@@ -4113,7 +4211,8 @@ try {
     dlg.querySelector('.ib').scrollTop = 0; dlg.focus(); ovPush();
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-info]'); if (b) openInfo(b.dataset.info, b); });
-  function renderTrend(s) {
+  /* tc(k): classe della squadra del soldato (fzb, fzr o sqn), che dà il colore a foto e grafico */
+  function renderTrend(s, tc) {
     var box = $('#strend'); if (!box) return;
     var docs = seasonDocs(s);
     if (!docs.length) { box.innerHTML = '<div class="empty">La classifica compare dopo la prima serata della stagione.</div>'; return; }
@@ -4131,8 +4230,7 @@ try {
     /* a pari punti stessa posizione (1, 1, 1, 4): le kill decidono solo l'ordine */
     pl.forEach(function (a, i) {
       a.rk = i && a.mw === pl[i - 1].mw ? pl[i - 1].rk : i + 1;
-      /* 12 colori distinti; dal 13° si ripetono, ma con la linea tratteggiata */
-      a.c = 'var(--c' + (i % 12 + 1) + ')'; a.dash = i >= 12;
+      a.t = tc(a.k); a.c = 'var(--' + (a.t === 'fzb' ? 'blu' : a.t === 'fzr' ? 'ros' : 'muted') + ')';
       a.wk = {}; a.v = []; /* lunedì -> { mw, K, ix: [indici delle serate] }; v[w] = indice del lunedì (null = assente) */
     });
     var byK = {}; pl.forEach(function (a) { byK[a.k] = a; });
@@ -4155,38 +4253,44 @@ try {
     });
     Object.keys(STR.open).forEach(function (k) { if (!byK[k]) delete STR.open[k]; });
     var lead = pl.length ? pl[0].mw : 0;
-    var dates = function (w) { return evs[w] ? evs[w].map(function (d) { return dmy(d.date); }).join(', ') : dmy(isoAdd(s.start, 7 * (w - 1))); };
-    function spark(a) {
+    var dates = function (w) { return evs[w] ? evs[w].map(function (d) { return dmy(d.date); }).join(', ') : dmy(mondayOf(s, w)); };
+    function spark(a, big) {
       if (wait) return '<span class="spl">calcolo…</span>';
       var lw = a.lastW ? a.v[a.lastW] : null;
       var tt = []; for (var w = 1; w <= nW; w++) if (a.v[w] != null) tt[w] = esc(dates(w)) + ' · ' + a.v[w];
-      return sparkSvg({ v: a.v, ev: ev, nW: nW, c: a.c, dash: a.dash, tt: tt, lbl: esc(a.n) + ': prestazione ' + (lw != null ? lw + ' nell’ultima serata giocata, media ' + Math.round(a.avg) : 'non disponibile') + ' (50 = media della serata)' });
+      return sparkSvg({ v: a.v, ev: ev, nW: nW, c: a.c, tt: tt, px: big ? 9 : 0, at: big ? 'class="spk big"' : '', lbl: esc(a.n) + ': prestazione ' + (lw != null ? lw + ' nell’ultima serata giocata, media ' + Math.round(a.avg) : 'non disponibile') + ' (50 = media della serata)' });
+    }
+    /* sotto il grafico grande: le date, allineate ai pallini */
+    function bigDates() {
+      var h = ''; for (var w = 1; w <= nW; w++) h += '<span' + (ev[w] ? '' : ' class="z"') + ' style="left:' + (nW > 1 ? 6 + 88 * (w - 1) / (nW - 1) : 50).toFixed(2) + '%">' + (evs[w] ? dm(evs[w][0].date) : dm(mondayOf(s, w))) + '</span>';
+      return '<div class="bdt" aria-hidden="true">' + h + '</div>';
     }
     function forma(a) {
       if (wait) return '<span class="lw z">…</span>';
-      if (!a.wk[last]) return '<span class="lw z" title="Assente all’ultimo lunedì (' + dates(last) + ')">—<small>assente</small></span>';
+      if (!a.wk[last]) return '<span class="lw z" title="Assente all’ultimo lunedì (' + dates(last) + ')"><span class="od">assente</span><span class="om">–</span></span>';
       if (!a.lastW) return '<span class="lw z">–</span>';
       var v = a.v[a.lastW], d = v - a.avg, cl = d >= 5 ? 'up' : d <= -5 ? 'dn' : 'eq';
       return '<span class="lw" title="Voto dell’ultima serata giocata (' + dates(a.lastW) + '): ' + v + '; media della stagione ' + Math.round(a.avg) + '">' + v + '<i class="' + cl + '">' + (cl === 'up' ? '▲' : cl === 'dn' ? '▼' : '=') + '</i></span>';
     }
-    function detail(a) {
-      var rows = '';
+    function detail(a, gap) {
+      var rows = '', mw = s.auto ? ' di ' + nW : '';
       for (var w = 1; w <= last; w++) {
         var e = a.wk[w];
-        rows += '<tr><td>' + w + (s.auto ? ' / ' + nW : '') + '</td><td class="l">' + dates(w) + '</td>' +
-          (!evs[w] ? '<td class="z l" colspan="3">nessuna serata</td>' : e ? '<td>' + (wait ? '…' : a.v[w] != null ? a.v[w] : '–') + '</td><td>' + e.mw + '</td><td>' + e.K + '</td>' : '<td class="z">—<small>assente</small></td><td class="z">–</td><td class="z">–</td>') + '</tr>';
+        rows += '<tr><td><span class="od">' + w + mw + '</span><span class="om">' + (evs[w] ? evs[w].map(function (d) { return dm(d.date); }).join(', ') : dm(mondayOf(s, w))) + '</span></td><td class="od">' + dates(w) + '</td>' +
+          (!evs[w] ? '<td class="z" colspan="3">nessuna serata</td>' : e ? '<td class="ix">' + (wait ? '…' : a.v[w] != null ? a.v[w] : '–') + '</td><td>' + e.mw + '</td><td>' + e.K + '</td>' : '<td class="z">assente</td><td class="z">–</td><td class="z">–</td>') + '</tr>';
       }
       var sum = wait ? '' : a.avg == null ? '<p class="stm">Indice non disponibile.</p>' :
-        '<p class="stm">Media stagionale dell’indice: <b>' + Math.round(a.avg) + '</b> · Serata migliore: <b>' + a.best.v + '</b> (' + dates(a.best.w) + ')</p>';
-      return '<div class="std" id="std-' + esc(a.k) + '"><table><thead><tr><th>Lunedì</th><th>Data</th><th>Indice</th><th>Mappe vinte</th><th>Kill</th></tr></thead><tbody>' + rows + '</tbody></table>' + sum + '</div>';
+        '<p class="stm">Media stagionale dell’indice: <b>' + Math.round(a.avg) + '</b>. Serata migliore: <b>' + a.best.v + ' (' + dates(a.best.w) + ')</b></p>';
+      return '<div class="std" id="std-' + esc(a.k) + '"><table><thead><tr><th>Lunedì</th><th class="od">Data</th><th>Indice</th><th>Mappe<span class="od"> vinte</span></th><th>Kill</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<div><div class="od">' + spark(a, 1) + (wait ? '' : bigDates()) + '</div>' + sum + '<p class="stm om">Posizione ' + a.rk + ', distacco: ' + (gap ? '−' + gap : 'in testa') + '.</p></div></div>';
     }
     var rows = pl.map(function (a) {
       var on = !!STR.open[a.k], gap = lead - a.mw;
       return '<button type="button" class="str" data-strk="' + esc(a.k) + '" aria-expanded="' + on + '" aria-controls="std-' + esc(a.k) + '" title="' + (on ? 'Chiudi' : 'Mostra') + ' le serate di ' + esc(a.n) + '">' +
-        '<span class="rk">' + a.rk + '</span>' + avHtml(a.k, a.n, 'sqn') + '<span class="nm">' + esc(a.n) + '</span>' + spark(a) + forma(a) +
-        '<span class="gap' + (gap ? '' : ' lead1') + '">' + (gap ? '−' + gap : 'in testa') + '</span><span class="pt">' + a.mw + '</span></button>' + (on ? detail(a) : '');
+        '<span class="rk">' + a.rk + '</span>' + avHtml(a.k, a.n, a.t) + '<span class="nm">' + esc(a.n) + '</span>' + spark(a) + forma(a) +
+        '<span class="gap' + (gap ? '' : ' lead1') + '">' + (gap ? '−' + gap : 'in testa') + '</span><span class="pt">' + a.mw + '</span></button>' + (on ? detail(a, gap) : '');
     }).join('');
-    box.innerHTML = '<div class="stk"><div class="sth" aria-hidden="true"><span class="g">Giocatore</span><span>Prestazione</span><span class="lw r">Forma</span><span class="r">Distacco</span><span class="r">Pt</span></div>' + rows + '</div>';
+    box.innerHTML = '<div class="stk"><div class="sth" aria-hidden="true"><span class="g"><span class="od">Giocatore</span><span class="om">Tocca un nome</span></span><span class="r"><span class="od">Prestazione</span><span class="om">Andamento</span></span><span class="r">Forma</span><span class="r od">Distacco</span><span class="r"><span class="od">Punti</span><span class="om">Pt</span></span></div>' + rows + '</div><p class="stnote od">Clicca una riga per aprire o chiudere le serate di quel soldato. Se ne possono aprire più insieme.</p>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-strk]'); if (!b) return;
@@ -4196,6 +4300,97 @@ try {
     /* la riga è stata ridisegnata: il focus torna su di lei (tastiera) */
     var nb = [].filter.call(document.querySelectorAll('#strend [data-strk]'), function (x) { return x.dataset.strk === k; })[0]; if (nb) nb.focus();
   });
+
+  /* ---- festa della cerimonia ---- */
+/* Fuochi d'artificio e coriandoli della cerimonia: circa 3,8 secondi, poi si pulisce da solo.
+   festaCrea(canvas) prepara la scena; passo(dt) la fa avanzare e torna false quando è finita. */
+function festaCrea(cv) {
+  var DUR = 3.8, dpr = Math.min(2, window.devicePixelRatio || 1);
+  var W = cv.clientWidth, H = cv.clientHeight, x = cv.getContext('2d');
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  var COL = ['#f5a83a', '#ffd77a', '#3987e5', '#8dbdff', '#e5484d', '#ff9a9d', '#ffffff'];
+  var rnd = function (a, b) { return a + Math.random() * (b - a); };
+  var pick = function () { return COL[Math.floor(Math.random() * COL.length)]; };
+  var small = W < 560, t = 0, razzi = [], scint = [], lampi = [], cor = [];
+  /* razzi: partono scaglionati e scoppiano nella parte alta */
+  var N = small ? 7 : 11;
+  for (var i = 0; i < N; i++) {
+    razzi.push({ t0: i < 2 ? i * 0.12 : rnd(0.25, 2.3), px: W * ((i + 0.5) / N * 0.84 + 0.08) + rnd(-20, 20), top: H * rnd(0.12, 0.42), su: rnd(0.42, 0.6), c: pick(), ok: false });
+  }
+  /* coriandoli: due cannoni dai lati, poi una pioggia dall'alto */
+  function coriandolo(px, py, vx, vy, t0) {
+    cor.push({ t0: t0, x: px, y: py, vx: vx, vy: vy, w: rnd(5, 10), h: rnd(8, 15), r: rnd(0, 6.3), vr: rnd(-9, 9), g: rnd(0, 6.3), c: pick() });
+  }
+  var K = small ? 45 : 85, i2;
+  for (i2 = 0; i2 < K; i2++) {
+    var sx = i2 % 2 === 0, f = Math.min(1, W / 900);
+    coriandolo(sx ? -8 : W + 8, H * 0.72, (sx ? 1 : -1) * rnd(180, 760) * f, rnd(-950, -420) * Math.min(1, H / 800), rnd(0, 0.35));
+  }
+  for (i2 = 0; i2 < K; i2++) coriandolo(rnd(0, W), -20, rnd(-40, 40), rnd(90, 220), rnd(0.3, 2.2));
+  function scoppio(r) {
+    var n = small ? 48 : 78, v = rnd(360, 560) * (small ? 0.6 : 1), c2 = pick();
+    lampi.push({ x: r.px, y: r.top, v: 0, c: r.c, r: v * 0.3 });
+    for (var j = 0; j < n; j++) {
+      var a = j / n * Math.PI * 2 + rnd(-0.05, 0.05), s = v * (j % 3 === 0 ? 0.55 : rnd(0.85, 1.05));
+      scint.push({ x: r.px, y: r.top, vx: Math.cos(a) * s, vy: Math.sin(a) * s, v: 0, max: rnd(0.9, 1.45), c: j % 3 === 0 ? c2 : r.c });
+    }
+  }
+  return {
+    passo: function (dt) {
+      t += dt;
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+      if (t >= DUR) return false;
+      var fine = Math.min(1, (DUR - t) / 0.7);          /* ultimi 0,7 s: sfuma tutto */
+      x.lineCap = 'round';
+      razzi.forEach(function (r) {
+        var q = (t - r.t0) / r.su;
+        if (q < 0 || r.ok) return;
+        if (q >= 1) { r.ok = true; scoppio(r); return; }
+        var e = 1 - (1 - q) * (1 - q), y = H * 0.9 + (r.top - H * 0.9) * e;
+        x.globalAlpha = fine * 0.9; x.strokeStyle = r.c; x.lineWidth = 2.5;
+        x.beginPath(); x.moveTo(r.px, y); x.lineTo(r.px, y + 26 * (1 - q) + 6); x.stroke();
+      });
+      lampi = lampi.filter(function (l) {            /* bagliore breve al momento dello scoppio */
+        l.v += dt; if (l.v > 0.35) return false;
+        var g = x.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r);
+        g.addColorStop(0, l.c); g.addColorStop(1, l.c + '00');
+        x.globalAlpha = (1 - l.v / 0.35) * 0.55 * fine; x.fillStyle = g;
+        x.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+        return true;
+      });
+      scint = scint.filter(function (p) {
+        p.v += dt; if (p.v > p.max) return false;
+        var fr = Math.pow(0.18, dt); p.vx *= fr; p.vy = p.vy * fr + 120 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        var a = 1 - p.v / p.max, cd = 0.05 + 0.05 * a;
+        x.globalAlpha = Math.min(1, a * 1.6) * fine; x.strokeStyle = p.c; x.lineWidth = (small ? 1.4 : 1.8) + 2.2 * a;
+        x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x - p.vx * cd, p.y - p.vy * cd); x.stroke();
+        return true;
+      });
+      cor.forEach(function (p) {
+        if (t < p.t0) return;
+        p.vx *= Math.pow(0.35, dt); p.vy = Math.min(p.vy + 760 * dt, 250);
+        p.x += (p.vx + Math.sin(t * 3 + p.g) * 26) * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+        if (p.y > H + 20) return;
+        x.save(); x.globalAlpha = fine; x.translate(p.x, p.y); x.rotate(p.r); x.scale(1, Math.cos(t * 7 + p.g));
+        x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore();
+      });
+      x.globalAlpha = 1;
+      return true;
+    }
+  };
+}
+/* fa partire la festa e torna una funzione per fermarla; con "riduci animazioni" attivo non parte */
+function festaVia(cv) {
+  if (!cv || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return function () {};
+  var f = festaCrea(cv), prima = 0, id = 0;
+  var giro = function (ora) {
+    var dt = prima ? Math.min(0.05, (ora - prima) / 1000) : 0.016; prima = ora;
+    id = f.passo(dt) ? requestAnimationFrame(giro) : 0;
+  };
+  id = requestAnimationFrame(giro);
+  return function () { cancelAnimationFrame(id); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); };
+}
 
   /* ---- cerimonia di chiusura stagione ---- */
   async function buildCer(s, endD) {
@@ -4218,36 +4413,40 @@ try {
     return P.map(function (a) { var c = C[a.k] || { tot: 0, by: {} }; return { k: a.k, n: a.n, tot: c.tot, by: c.by }; })
       .sort(function (a, b) { return b.tot - a.tot || a.n.localeCompare(b.n); });
   }
-  var CER = { c: null };
-  /* posizione sul podio: a pari punti stessa posizione (1, 1, 3); le kill decidono solo l'ordine */
-  function podRank(pod, p) { return 1 + (pod || []).filter(function (q) { return q.p > p.p; }).length; }
+  var CER = { c: null, stop: null };
+  /* sul podio le posizioni sono sempre 1, 2 e 3: a parità di punti decidono le kill (C.pod è già in ordine) */
+  function podTie(pod) { return (pod || []).some(function (p, i) { return i && p.p === pod[i - 1].p; }); }
+  function cerFesta() { if (CER.stop) CER.stop(); var cv = $('#cerdlg .festa'); CER.stop = cv ? festaVia(cv) : null; }
+  function cerStop() { if (CER.stop) CER.stop(); CER.stop = null; }
   var CROWN = '<svg class="crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 23h34l2-17-9 7-10-11-10 11-9-7z" fill="#f0a830" stroke="#a87b10" stroke-width="1.5" stroke-linejoin="round"/><circle cx="20" cy="15" r="2.6" fill="#e5484d"/></svg>';
   function openCer(C) {
     CER.c = C;
     var dlg = $('#cerdlg');
-    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'cerdlg'; dlg.className = 'cer'; dlg.setAttribute('aria-labelledby', 'certitle'); document.body.appendChild(dlg); }
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'cerdlg'; dlg.className = 'cer'; dlg.tabIndex = -1; dlg.setAttribute('aria-labelledby', 'certitle'); dlg.addEventListener('close', cerStop); document.body.appendChild(dlg); }
     function pd(p, i) {
-      if (!p) return '<div class="pd p' + (i + 1) + '"></div>';
-      var r = podRank(C.pod, p);
-      return '<div class="pd p' + r + '">' + (r === 1 ? CROWN : '') + avHtml(p.k, p.n, 'sqn') + '<b>' + esc(p.n) + '</b><div class="stp"><big>' + r + '°</big><small>' + plural(p.p, 'punto', 'punti') + '</small></div></div>';
+      return '<div class="pd p' + (i + 1) + '">' + (p ? (i ? '' : CROWN) + avHtml(p.k, p.n, 'sqn') + '<b>' + esc(p.n) + '</b>' : '') + '<div class="stp"><big>' + (i + 1) + '</big>' + (p ? '<strong>' + plural(p.p, 'punto', 'punti') + '</strong><span>' + p.K + ' kill</span>' : '') + '</div></div>';
     }
     function box(t, p, txt) { return '<div class="cbox">' + (p ? avHtml(p.k, p.n, 'sqn') : '') + '<div><h4>' + t + '</h4>' + (p ? '<b>' + esc(p.n) + '</b><span class="t">' + txt + '</span>' : '<span class="t">Nessuno</span>') + '</div></div>'; }
-    var pod = C.pod || [];
-    dlg.innerHTML = '<div class="cin"><div class="ck">Plotone LoneWolf · dal 2003</div><h2 id="certitle">' + esc(C.label) + '</h2>' +
-      '<p class="cd">Dal ' + dmy(C.start) + ' al ' + dmy(C.end) + ' · ' + plural(C.mon, 'lunedì', 'lunedì') + ' · ' + plural(C.ev, 'serata', 'serate') + '</p>' +
+    var pod = C.pod || [], calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    dlg.innerHTML = '<div class="cin"><button type="button" class="btn ghost cx" data-cerx="close" aria-label="Chiudi" title="Chiudi">✕</button><p class="ck">Plotone LoneWolf, dal 2003</p><h2 id="certitle">' + esc(C.label) + '</h2>' +
+      '<p class="cd">Dal ' + dmy(C.start) + ' al ' + dmy(C.end) + ', ' + plural(C.mon, 'lunedì', 'lunedì') + ', ' + plural(C.ev, 'serata', 'serate') + '</p>' +
       '<div class="podio">' + pd(pod[1], 1) + pd(pod[0], 0) + pd(pod[2], 2) + '</div>' +
-      (pod.some(function (p, i) { return i && p.p === pod[i - 1].p; }) ? '<p class="cd" style="margin-top:-6px">A parità di punti l’ordine segue le kill.</p>' : '') +
+      (podTie(pod) ? '<p class="ctie">A parità di punti decidono le kill.</p>' : '') +
       '<div class="cgrid">' +
       box('🏅 Più premi in stagione', C.med, C.med ? plural(C.med.c, 'medaglia', 'medaglie') : '') +
       box('🎯 Cecchino della stagione', C.cec, C.cec ? C.cec.hs + '% headshot su ' + C.cec.K + ' kill' : '') +
       box('⏰ Il più puntuale', C.pun, C.pun ? C.pun.v + ' presenze in verde su ' + C.pun.ev : '') +
-      '<div class="cbox"><div><h4>⚔ Serate vinte</h4><div class="csq"><span class="b">Blu ' + C.sq.b + '</span> – <span class="r">' + C.sq.r + ' Rossa</span></div></div></div>' +
-      '</div>' + (C.meds && C.meds.length ? '<div class="cmed"><h3>🏅 Medagliere della stagione</h3>' + C.meds.map(function (m) {
+      '<div class="cbox"><div><h4>⚔️ Serate vinte</h4><div class="csq"><span class="b">Blu ' + C.sq.b + '</span> – <span class="r">' + C.sq.r + ' Rossa</span></div></div></div>' +
+      '</div>' + (C.meds && C.meds.length ? '<div class="cmed"><h3>Medagliere della stagione</h3>' + C.meds.map(function (m) {
         var ch = Object.keys(m.by).sort(function (a, b) { return m.by[b] - m.by[a] || a - b; }).map(function (i) { return AW_DEF[i] ? '<span class="mc">' + medalSvg(+i) + esc(AW_DEF[i][0]) + ' <b>×' + m.by[i] + '</b></span>' : ''; }).join('');
-        return '<div class="mr">' + avHtml(m.k, m.n, 'sqn') + '<b>' + esc(m.n) + '</b><span class="mt">' + m.tot + ' 🏅</span><div class="mm">' + (ch || '<span class="none">Nessuna medaglia</span>') + '</div></div>';
+        return '<div class="mr">' + avHtml(m.k, m.n, 'sqn') + '<b>' + esc(m.n) + '</b><div class="mm">' + (ch || '<span class="none">Nessuna medaglia</span>') + '</div><span class="mt" title="' + plural(m.tot, 'medaglia', 'medaglie') + '">' + m.tot + '</span></div>';
       }).join('') + '</div>' : '') +
-      '<div class="cbtn"><button type="button" class="btn go" data-cerx="png">Scarica PNG</button>' + (canShareFiles() ? '<button type="button" class="btn ghost" data-cerx="share">Condividi</button>' : '') + '<button type="button" class="btn ghost" data-cerx="close">Chiudi</button></div></div>';
+      '<div class="cbtn"><button type="button" class="btn" data-cerx="png">Scarica PNG</button>' + (canShareFiles() ? '<button type="button" class="btn ghost" data-cerx="share">Condividi</button>' : '') + (calm ? '' : '<button type="button" class="btn ghost" data-cerx="festa">Rifai la festa</button>') + '</div></div>';
     try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
+    dlg.scrollTop = 0; dlg.focus();
+    /* fuochi e coriandoli: il canvas sta dentro la finestra, altrimenti finirebbe sotto */
+    var cv = document.createElement('canvas'); cv.className = 'festa'; cv.setAttribute('aria-hidden', 'true'); dlg.appendChild(cv);
+    cerFesta();
   }
   async function drawCer(C) {
     var MD = C.meds || [], MY = 990, MCW = 1440, MX0 = (1600 - MCW) / 2, cv = document.createElement('canvas'), W = 1600, H = 1000; cv.width = W; cv.height = H;
@@ -4280,13 +4479,13 @@ try {
     x.fillStyle = '#f0a830'; x.fillText(fit(C.label.toUpperCase(), 1400, '900 84px ' + DISP), W / 2, 136);
     x.fillStyle = '#d4d8dc'; x.font = '600 24px ' + BODY; x.fillText('Dal ' + dmy(C.start) + ' al ' + dmy(C.end) + '  ·  ' + plural(C.mon, 'lunedì', 'lunedì') + '  ·  ' + plural(C.ev, 'serata', 'serate'), W / 2, 178);
     /* podio */
-    var P = [[1, 800, 540, 80, '#f0a830'], [2, 520, 570, 62, '#b3bac1'], [3, 1080, 600, 62, '#c7834a']], base = 700;
+    var P = [[1, 800, 476, 80, '#f0a830'], [2, 520, 540, 62, '#b3bac1'], [3, 1080, 585, 62, '#c7834a']], base = 700;
     P.forEach(function (q) {
-      var p = (C.pod || [])[q[0] - 1]; if (!p) return;
-      var rq = P[podRank(C.pod, p) - 1], cx = q[1], st = rq[2], r = rq[3];
+      var p = (C.pod || [])[q[0] - 1], rq = q, cx = q[1], st = rq[2], r = rq[3], oy = (base - st - 115) / 2; /* scritte a metà del gradino */
       x.fillStyle = rq[4]; x.fillRect(cx - 130, st, 260, base - st);
-      x.fillStyle = '#0b0e11'; x.textAlign = 'center'; x.font = '900 60px ' + DISP; x.fillText(rq[0] + '°', cx, st + 58);
-      x.font = '700 24px ' + BODY; x.fillText(plural(p.p, 'punto', 'punti'), cx, st + 90);
+      x.fillStyle = '#0b0e11'; x.textAlign = 'center'; x.font = '900 60px ' + DISP; x.fillText(String(rq[0]), cx, st + oy + 54);
+      if (!p) return; /* meno di tre giocatori: gradino vuoto */
+      x.font = '700 24px ' + BODY; x.fillText(plural(p.p, 'punto', 'punti'), cx, st + oy + 80); x.font = '600 20px ' + BODY; x.fillText(p.K + ' kill', cx, st + oy + 104);
       x.fillStyle = '#eceef0'; x.fillText(fit(p.n, 250, '700 28px ' + BODY), cx, st - 16);
       var cy = st - 50 - r;
       cvAvatar(x, imgs[p.k], p.n, cx, cy, r, rq[0] === 1 ? GOLD : GREY, DISP);
@@ -4298,6 +4497,7 @@ try {
       }
     });
     x.fillStyle = '#2a3138'; x.fillRect(360, base, 880, 4);
+    if (podTie(C.pod)) { x.fillStyle = '#b3bac1'; x.font = '600 20px ' + BODY; x.textAlign = 'center'; x.fillText('A parità di punti decidono le kill.', W / 2, base + 36); }
     /* riquadri */
     var bw = 350, gap = 24, x0 = (W - (4 * bw + 3 * gap)) / 2, by = 760, bh = 170;
     var BX = [['PIÙ PREMI IN STAGIONE', C.med, C.med ? plural(C.med.c, 'medaglia', 'medaglie') : ''], ['CECCHINO DELLA STAGIONE', C.cec, C.cec ? C.cec.hs + '% headshot · ' + C.cec.K + ' kill' : ''], ['IL PIÙ PUNTUALE', C.pun, C.pun ? C.pun.v + ' presenze in verde su ' + C.pun.ev : ''], ['SERATE VINTE', null, '']];
@@ -4364,7 +4564,8 @@ try {
       b.disabled = false; return;
     }
     var a = b.dataset.cerx;
-    if (a === 'close') { try { dlg.close(); } catch (er) { dlg.removeAttribute('open'); } return; }
+    if (a === 'close') { try { dlg.close(); } catch (er) { dlg.removeAttribute('open'); cerStop(); } return; }
+    if (a === 'festa') { cerFesta(); return; }
     if (!CER.c) return;
     b.disabled = true;
     try {
@@ -5591,7 +5792,7 @@ try {
     }));
     try {
       db.doc('impostazioni/stagioni').get().then(function (s) { if (s.exists) SEAS.cfg = s.data(); renderAll2(); }, function () {});
-      db.doc('impostazioni/fazioni').get().then(function (s) { if (s.exists) { F.saved = s.data(); F.init = false; } renderArchive(); heroLater(); if (S.view === 'fazioni') renderFaz(); }, function () {});
+      db.doc('impostazioni/fazioni').get().then(function (s) { if (s.exists) { F.saved = s.data(); F.init = false; } renderArchive(); heroLater(); if (S.view === 'fazioni') renderFaz(); if (S.view === 'stagione') renderStag(); }, function () {});
     } catch (e) {}
     try {
       A.unsub.push(db.collection('volti').limit(300).onSnapshot(function (snap) {
