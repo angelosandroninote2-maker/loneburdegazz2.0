@@ -248,26 +248,101 @@ dl.kv dt { color: var(--ink2); } dl.kv dd { margin: 0; font-weight: 700; text-al
 
 /* ---------- app su telefono (Android) ---------- */
 html { -webkit-tap-highlight-color: transparent; }
-/* elenco battaglie: a schede finché la tabella (circa 880px) non entra nello schermo */
+/* ---------- BATTAGLIE ---------- */
+#v-archivio { gap: 32px; }
+#lastb:empty, #bside:empty { display: none; }
+#v-archivio h2 { font-family: var(--f-display); font-weight: 800; font-size: 28px; line-height: 1.15; text-transform: none; letter-spacing: 0; }
+#v-archivio .sec > header { border-bottom: 0; padding-bottom: 0; margin-bottom: 10px; }
+#v-archivio .sec header p { font-size: 17px; }
+.lbh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; margin-bottom: 10px; }
+.lbh p { margin: 0; font-size: 17px; color: var(--muted); }
+/* fascia del punteggio: Blu sempre a sinistra */
+.fas { display: flex; align-items: center; gap: 20px; min-height: 96px; padding: 8px 20px; background: var(--surface); border-left: 12px solid var(--blu); border-right: 12px solid var(--ros); }
+.fas[data-act] { cursor: pointer; }
+.fas .ft { flex: none; min-width: 0; max-width: 24%; }
+.fas .ft.r { text-align: right; }
+.fas .fn { display: block; font-family: var(--f-display); font-weight: 800; font-size: 36px; line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
+.fas .fn .sh { display: none; }
+.fas .fp { display: block; font-size: 17px; line-height: 1.4; color: var(--ink2); }
+.fas .fs { flex: none; padding: 0 10px; font-family: var(--f-display); font-weight: 800; font-size: 80px; line-height: 1; white-space: nowrap; color: var(--muted); }
+.fas .fs .b, .nb.w { color: var(--blu-ink); } .fas .fs .r, .nr.w { color: var(--ros-ink); }
+.fas .ff { flex: 1 1 0; min-width: 0; display: flex; gap: 6px; justify-content: flex-end; }
+.fas .ff.r { flex-direction: row-reverse; }
+.fas .fc { flex: 0 1 46px; min-width: 26px; line-height: 0; }
+.fas .fc .av { width: 100%; height: auto; aspect-ratio: 1; font-size: 18px; }
+.fas .fc.abs { filter: grayscale(1); opacity: .45; }
+/* mappe in riga, senza riquadri */
+.mapr { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.mapr li { min-width: 0; border-top: 6px solid var(--line); padding-top: 6px; }
+.mapr li.b { border-top-color: var(--blu); } .mapr li.r { border-top-color: var(--ros); }
+.mapr span { display: block; font-size: 15px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapr em { font-style: normal; font-family: var(--f-display); font-weight: 700; font-size: 20px; line-height: 1.25; color: var(--muted); }
+.mapr em b { font-weight: 800; color: var(--ink); }
+.bcols { display: flex; align-items: flex-start; gap: 32px 48px; }
+.bcols > .sec { flex: 1 1 0; min-width: 0; }
+#bside { flex: 0 0 340px; display: flex; flex-direction: column; gap: 32px; }
+/* elenco */
+#v-archivio .tablewrap { border: 0; background: none; }
+table.archt { min-width: 0; font-size: 17px; }
+.archt thead th { padding: 10px 12px; font-family: var(--f-body); font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink2); background: none; border-bottom: 1px solid var(--row-bd, var(--line)); }
+.archt tr > * { text-align: left; }
+.archt td { height: 57px; padding: 0 12px; border-bottom: 1px solid var(--row-bd, var(--line)); }
+.archt tr > .nb, .archt tr > .pt, .archt tr > .act { text-align: right; }
+.archt td.nb, .archt td.nr { width: 1%; font-family: var(--f-display); font-weight: 800; font-size: 28px; color: var(--muted); }
+.archt td.nb.w { color: var(--blu-ink); } .archt td.nr.w { color: var(--ros-ink); }
+.archt td.bars { width: 34%; max-width: 0; }
+.archt .selr { vertical-align: middle; gap: 12px; font-weight: 700; }
+.archt .selr input { width: 20px; height: 20px; accent-color: var(--acc); }
+.archt tr.selrow:hover td, .archt tr.picked td { background: var(--surface); }
+.archt tr.cur td { background: none; }
+.archt tr.cur td:first-child { box-shadow: inset 4px 0 0 var(--acc); }
+.archt .by { margin-right: 8px; font-size: 15px; color: var(--ink2); }
+.archt .bn { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; font-size: 14px; line-height: 1.2; color: var(--ink2); }
+.archt .bn span, .archt .pl2 { overflow: hidden; text-overflow: ellipsis; }
+.archt .pl2 { display: none; }
+.dbar { display: flex; gap: 2px; height: 12px; }
+.dbar i { background: var(--blu); } .dbar i + i { background: var(--ros); }
+.dbar i[style*="flex-grow:0"] { display: none; }
+#v-archivio .archt .btn, #v-archivio .gest .btn, #v-archivio .bmore { min-height: 44px; margin: 0; padding: 0 17px; font-size: 16px; font-weight: 600; }
+#v-archivio .bmore { margin-top: 16px; }
+.gest { margin-top: 32px; }
+.gest h3 { font-family: var(--f-display); font-weight: 800; font-size: 22px; margin-bottom: 8px; }
+.gest .tools, .gest .danger { justify-content: flex-start; margin: 0; gap: 8px; }
+.gest .danger .st { font-size: 16px; }
+.gest .danger + .note, .gest .tools + .note { font-size: 16px; margin: 8px 0 14px; color: var(--ink2); }
+.gest .tools .btn { height: 44px; }
+/* riquadro stagione e più kill */
+.stbox { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 12px; padding: 24px; background: var(--surface); }
+.stbox .stl { color: var(--ink2); font-size: 17px; } .stbox .sh { display: none; }
+.stbox .n { font-family: var(--f-display); font-weight: 800; font-size: 76px; line-height: 1; color: var(--blu-ink); }
+.stbox .n.r { text-align: right; color: var(--ros-ink); }
+.stbox .dbar, .stbox p { grid-column: 1 / -1; }
+.stbox .dbar { height: 14px; }
+.stbox p { margin: 8px 0 0; font-size: 17px; color: var(--ink2); }
+.topk ol { margin: 4px 0 0; padding: 0; list-style: none; }
+.topk li { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 17px; font-weight: 600; }
+.topk li + li { border-top: 1px solid var(--row-bd, var(--line)); }
+.topk li span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.topk .av { width: 40px; height: 40px; font-size: 17px; }
+.topk b { font-family: var(--f-display); font-weight: 800; font-size: 28px; line-height: 1; }
+@media (max-width: 1199px) {
+  .fas .fn { font-size: 28px; }
+  .fas .fs { font-size: 64px; }
+  /* due file, al massimo tre facce per fila (di più solo se la squadra è più grande) */
+  .fas .ff { justify-content: flex-start; }
+  .fas .fl { display: flex; flex-wrap: wrap; gap: 6px; width: calc(var(--fc) * 32px + (var(--fc) - 1) * 6px); max-width: 100%; }
+  .fas .ff:first-of-type { justify-content: flex-end; }
+  .fas .ff.r .fl { flex-direction: row-reverse; }
+  .fas .fc { flex: none; min-width: 0; width: min(32px, calc((100% - (var(--fc) - 1) * 6px) / var(--fc))); }
+  .fas .fc .av { font-size: 14px; }
+}
+@media (min-width: 1200px) { .fas .fl { display: contents; } }
+@media (max-width: 899px) and (min-width: 760px) { .fas { gap: 14px; padding: 8px 14px; } .fas .fn { font-size: 22px; } .fas .fp { font-size: 16px; } .fas .fs { font-size: 52px; padding: 0; } }
 @media (max-width: 1099px) {
-  .tablewrap:has(.archt) { overflow: visible; border: 0; background: none; }
-  table.archt { min-width: 0 !important; display: block; }
-  table.archt thead { display: none; }
-  table.archt tbody { display: grid; gap: 10px; }
-  table.archt tr { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "n d t" "n w s" "n p a"; align-items: center; gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--frame, var(--line)); background: var(--surface); }
-  table.archt tr.cur { border-color: #f0a830; }
-  table.archt td { display: block; padding: 0 !important; border: 0 !important; background: none !important; text-align: left; white-space: nowrap; }
-  table.archt td:nth-child(1) { grid-area: n; align-self: stretch; display: flex; align-items: center; font-family: var(--f-display); font-weight: 800; font-size: 22px; }
-  table.archt td:nth-child(1) input { width: 20px; height: 20px; }
-  table.archt td:nth-child(2) { grid-area: d; font-weight: 700; font-size: 16px; }
-  table.archt td:nth-child(3) { grid-area: t; text-align: right; color: var(--muted); font-size: 13px; }
-  table.archt td:nth-child(4), table.archt td:nth-child(5) { display: none; }
-  table.archt td:nth-child(6) { grid-area: s; text-align: right; font-family: var(--f-display); font-weight: 800; font-size: 26px; line-height: 1; }
-  table.archt td:nth-child(7) { grid-area: p; color: var(--muted); font-size: 13px; }
-  table.archt td:nth-child(7)::before { content: "Punti "; }
-  table.archt td:nth-child(8) { grid-area: w; white-space: normal; }
-  table.archt td:nth-child(9) { grid-area: a; text-align: right; }
-  table.archt td:nth-child(9) .btn { min-height: 38px; padding: 8px 18px; }
+  .bcols { flex-direction: column; align-items: stretch; }
+  .bcols > .sec { flex: none; }
+  #bside { order: -1; flex: none; flex-direction: row; align-items: flex-start; }
+  #bside > * { flex: 1 1 0; min-width: 0; }
 }
 @media (max-width: 759px) {
   .wrap { gap: 18px; padding-top: 14px; }
@@ -291,6 +366,50 @@ html { -webkit-tap-highlight-color: transparent; }
   .drop .btn { margin-left: 0; height: 52px; }
   #msg { border-left-width: 6px; padding: 10px 14px; }
   body.v-archivio #msg { margin-top: -8px; }
+  /* battaglie */
+  #v-archivio, .bcols { gap: 20px; }
+  #v-archivio h2 { font-size: 24px; }
+  #v-archivio .sec header p { font-size: 16px; }
+  .lbh { flex-wrap: nowrap; }
+  #v-archivio .lbh h2 { font-family: var(--f-body); font-size: 16px; font-weight: 700; }
+  .lbh p { font-size: 16px; white-space: nowrap; }
+  .lbh .dk { display: none; }
+  .fas { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 12px; border-left-width: 6px; border-right-width: 6px; }
+  .fas .ft { max-width: none; grid-row: 1; }
+  .fas .ff { grid-row: 2; }
+  .fas .ft.r, .fas .ff.r { grid-column: 3; }
+  .fas .ff:first-of-type { justify-content: flex-start; }
+  .fas .fn { font-size: 24px; }
+  .fas .fn .sh { display: inline; } .fas .fn .lg { display: none; }
+  .fas .fp { font-size: 15px; }
+  .fas .fp .dk { display: none; }
+  .fas .fs { grid-column: 2; grid-row: 1 / 3; padding: 0; font-size: 46px; }
+  .mapr { display: flex; gap: 4px; margin-top: 6px; }
+  .mapr li { flex: 1 1 0; padding: 0; }
+  .mapr li > * { display: none; }
+  .topk { display: none; }
+  .stbox { grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 14px; padding: 12px 16px; }
+  .stbox .n { font-size: 40px; grid-row: 1; }
+  .stbox .dbar { grid-column: 2; grid-row: 1; height: 12px; }
+  .stbox .stt { grid-column: 1 / -1; font-size: 16px; color: var(--ink2); }
+  #v-archivio .stbox h2 { display: inline; font-family: var(--f-body); font-size: 16px; font-weight: 400; }
+  .stbox .stl { display: none; } .stbox .sh { display: inline; }
+  .stbox p { display: none; }
+  /* righe dell'elenco: sotto la barra i punti, con il nome della squadra accanto a ogni numero */
+  table.archt, .archt tbody { display: block; font-size: 16px; }
+  .archt thead { display: none; }
+  .archt tr { display: grid; grid-template-columns: 52px 46px minmax(20px, auto) minmax(0, 1fr) minmax(20px, auto) auto; grid-template-areas: "n d b g r a" "n d p p p a"; align-items: center; column-gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--row-bd, var(--line)); }
+  .archt td { display: block; width: auto !important; max-width: none !important; min-width: 0; height: auto; padding: 0; border: 0; }
+  .archt tr.cur td:first-child { box-shadow: none; }
+  .archt tr.cur { box-shadow: inset 3px 0 0 var(--acc); }
+  .archt tr.picked, .archt tr.selrow:hover { background: var(--surface); }
+  .archt td.n { grid-area: n; padding-left: 6px; } .archt td.d { grid-area: d; } .archt td.nb { grid-area: b; } .archt td.bars { grid-area: g; } .archt td.nr { grid-area: r; } .archt td.pt { grid-area: p; } .archt td.act { grid-area: a; }
+  .archt td.nb, .archt td.nr { font-size: 26px; line-height: 1.1; }
+  .archt .selr { gap: 6px; min-height: 44px; }
+  .archt .pl1, .archt .bn { display: none; }
+  .archt .pl2 { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; line-height: 1.3; color: var(--ink2); }
+  .archt .pl2 span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #v-archivio .archt .btn { padding: 0 12px; }
   /* tocchi più comodi */
   .btn, .btn.sm { min-height: 40px; }
 }
@@ -389,7 +508,6 @@ button.ptn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
   .tabs button[aria-current="page"], .tabs .nalt.on { color: var(--acc-ink); border-top-color: var(--acc); }
   .navmore { position: absolute; right: 0; bottom: 100%; display: grid; width: 240px; background: var(--surface); border: 1px solid var(--line); }
   .navmore button, .navmore button[aria-current="page"] { justify-content: flex-start; margin: 0; font-size: 20px; padding: 12px 18px; min-height: 53px; border: 0; text-align: left; overflow-wrap: anywhere; }
-  .navmore .navacc { font-family: var(--f-body); font-weight: 600; font-size: 17px; }
   .navmore button + button { border-top: 1px solid var(--line) !important; }
 }
 @media print { .tabs { display: none !important; } }
@@ -401,11 +519,8 @@ button.ptn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
 .btn.sm { padding: 5px 10px; font-size: 13px; }
 td.act { white-space: nowrap; }
 td.act .btn { margin-left: 6px; }
-td.nm2 { white-space: normal; min-width: 150px; }
 tr.cur td { background: var(--bg); }
 tr.cur td:first-child { box-shadow: inset 4px 0 0 var(--ink); }
-.vs { display: inline-flex; align-items: center; gap: 6px; }
-.vs + .vs { margin-left: 10px; }
 .empty { border: 1.5px dashed var(--line); padding: 28px 20px; color: var(--ink2); max-width: 62ch; }
 .empty b { color: var(--ink); }
 .danger { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
@@ -427,8 +542,6 @@ tr.picked td { background: var(--bg); }
 .barrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 18px; }
 .barrow .danger { margin-top: 0; }
 .barrow .tools { flex-wrap: wrap; }
-.updw { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
-.updw .note { font-size: 12px; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .tools label.btn { cursor: pointer; }
 .btn.ghost.dng { color: var(--ros-ink); border-color: var(--ros-ink); }
@@ -959,10 +1072,14 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .8); }
   <div id="msg" role="status"></div>
 
   <div class="view" id="v-archivio">
-    <section class="sec">
-      <header><h2>Elenco battaglie</h2><p id="archnote"></p></header>
-      <div id="arch"></div>
-    </section>
+    <section id="lastb" aria-label="Ultima battaglia"></section>
+    <div class="bcols">
+      <section class="sec">
+        <header><h2>Elenco battaglie</h2><p id="archnote"></p></header>
+        <div id="arch"></div>
+      </section>
+      <aside id="bside"></aside>
+    </div>
   </div>
 
   <div class="view" id="v-classifica" hidden>
@@ -2391,6 +2508,7 @@ try {
       if (a.dataset.view === v || (v === 'serata' && a.dataset.view === 'archivio')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     var nm = $('#navmore'), na = $('#navalt'); if (nm) { nm.hidden = true; na.setAttribute('aria-expanded', 'false'); na.classList.toggle('on', v === 'presenze' || v === 'record' || v === 'plotone'); }
+    if (v === 'archivio') { try { renderArchive(); } catch (e) {} } /* rosa e stagione possono essere cambiate nelle altre pagine */
     if (v === 'fazioni') { try { renderFaz(); } catch (e) {} }
     if (v === 'presenze') { try { renderPres(); } catch (e) {} }
     if (v === 'stagione') { try { SEAS.confirm = false; renderStag(); } catch (e) {} }
@@ -2579,7 +2697,7 @@ try {
     for (var q = 0; q < 2; q++) if (!nm[q] || isDefName(nm[q])) nm[q] = 'Squadra ' + ((q === 0) !== sw ? 'Blu' : 'Rossa');
     var win = d.winner == null ? 'pari' : 'vince ' + esc(nm[d.winner]);
     return '<div class="danger"><span class="st"><b>Sostituire la battaglia n. ' + numOf(d.id) + ' del ' + dmy(d.date) + '?</b> ' +
-      'Quella in archivio va dalle ' + hhmm(d.firstTime) + ' alle ' + hhmm(d.lastTime) + ', ' + plural(d.nMaps || 0, 'mappa', 'mappe') + ', mappe vinte ' + (d.wins ? d.wins[0] + ' – ' + d.wins[1] : '?') + ', ' + win + '. ' +
+      'Quella in archivio va dalle ' + hhmm(d.firstTime) + ' alle ' + hhmm(d.lastTime) + ', ' + plural(d.nMaps || 0, 'mappa', 'mappe') + ', mappe vinte ' + (d.wins ? 'Blu ' + d.wins[bluIdx(d)] + ', Rossa ' + d.wins[1 - bluIdx(d)] : '?') + ', ' + win + '. ' +
       'Verrà sovrascritta con la serata caricata ora (dalle ' + hhmm(S.parsed.firstTime) + ' alle ' + hhmm(S.parsed.lastTime) + ', ' + plural(S.r.maps.length, 'mappa', 'mappe') + '). Non si può annullare.</span>' +
       '<button class="btn warn sm" data-act="saveyes"' + (A.busy ? ' disabled' : '') + '>Sì, sostituisci</button><button class="btn ghost" data-act="saveno">Annulla</button></div>';
   }
@@ -2589,14 +2707,80 @@ try {
   function toolsHtml() {
     return '<div class="tools"><button class="btn ghost" data-act="export"' + (A.busy ? ' disabled' : '') + '>Esporta archivio</button>' +
       '<label class="btn ghost" for="imp">Importa archivio</label><input type="file" id="imp" accept=".json,application/json" hidden>' +
-      (A.canWrite === false ? '' : '<span class="updw"><label class="btn ghost" for="updlog" title="Carica i log di una serata già salvata: aggiungo solo i dati che mancano (vittime complete, assist e headshot su umani)">Aggiorna dai log</label><input type="file" id="updlog" accept=".log,.txt,text/plain" multiple hidden><span class="note">Servono i log originali della serata.</span></span>') + '</div>';
+      (A.canWrite === false ? '</div>' : '<label class="btn ghost" for="updlog" title="Carica i log di una serata già salvata: aggiungo solo i dati che mancano (vittime complete, assist e headshot su umani)">Aggiorna dai log</label><input type="file" id="updlog" accept=".log,.txt,text/plain" multiple hidden></div><p class="note">Per aggiornare servono i log originali della serata.</p>');
   }
 
   function renderTabs() { $('#cnt').textContent = A.ok && A.ready === true ? '(' + A.docs.length + ')' : ''; }
 
+  /* ---- Blu sempre a sinistra: è la squadra 0, tranne quando la serata è salvata con i colori scambiati (names[2] = '1') ---- */
+  function bluIdx(d) { return d && d.names && d.names[2] === '1' ? 1 : 0; }
+  /* nomi [Blu, Rossa]: full intero, sh per gli spazi stretti, own se è personalizzato */
+  function duoNames(d) {
+    var b = bluIdx(d);
+    return [b, 1 - b].map(function (q, i) { var n = (d.names || [])[q], own = n && !isDefName(n), c = i ? 'Rossa' : 'Blu'; return { own: !!own, full: own ? n : 'Squadra ' + c, sh: own ? n : c }; });
+  }
+  /* fascia del punteggio. o: nb/nr nomi (HTML), pb/pr righe sotto il nome (HTML), fb/fr facce [{k, n, abs}] dal migliore in giù, sb/sr punteggio, w 'b' | 'r' | null, attr attributi */
+  function fasciaHtml(o) {
+    function faces(l, c) {
+      return '<div class="ff' + (c === 'r' ? ' r' : '') + '" style="--fc:' + Math.max(3, Math.ceil(l.length / 2)) + '"><div class="fl">' + l.map(function (p) {
+        var t = esc(p.n + (p.abs ? ' (assente)' : ''));
+        return '<span class="fc' + (p.abs ? ' abs' : '') + '" title="' + t + '">' + avHtml(p.k, p.n, p.abs ? 'sqn' : c === 'r' ? 'fzr' : 'fzb').replace('alt=""', function () { return 'alt="' + t + '"'; }) + '</span>';
+      }).join('') + '</div></div>';
+    }
+    return '<div class="fas"' + (o.attr || '') + '><div class="ft"><span class="fn">' + o.nb + '</span><span class="fp">' + o.pb + '</span></div>' + faces(o.fb, 'b') +
+      '<div class="fs num"><span' + (o.w === 'b' ? ' class="b"' : '') + '>' + o.sb + '</span>–<span' + (o.w === 'r' ? ' class="r"' : '') + '>' + o.sr + '</span></div>' +
+      faces(o.fr, 'r') + '<div class="ft r"><span class="fn">' + o.nr + '</span><span class="fp">' + o.pr + '</span></div></div>';
+  }
+  /* facce di una battaglia: chi ha giocato, dal più al meno letale, poi (se richiesto) gli assenti della rosa di oggi */
+  function battleFaces(d, withAbs) {
+    var bi = bluIdx(d), here = {}, out = { b: [], r: [] };
+    (d.players || []).slice().sort(function (x, y) { return y.K - x.K; }).forEach(function (p) {
+      here[canon(p.k)] = 1;
+      if (p.sq === 0 || p.sq === 1) out[p.sq === bi ? 'b' : 'r'].push({ k: canon(p.k), n: p.n });
+    });
+    var ro = !withAbs ? null : F.init ? { b: F.blue, r: F.red } : F.saved && F.saved.red ? { b: F.saved.blue || [], r: F.saved.red } : null;
+    if (ro) {
+      resolveList(curBenchList()).forEach(function (p) { here[canon(p.k)] = 1; }); /* la panchina non è assente */
+      ['b', 'r'].forEach(function (c) { resolveList(ro[c]).forEach(function (p) { var k = canon(p.k); if (!here[k]) { here[k] = 1; out[c].push({ k: k, n: p.n, abs: 1 }); } }); });
+    }
+    return out;
+  }
+  function winOf(d) { return d.winner == null ? null : d.winner === bluIdx(d) ? 'b' : 'r'; }
+  function mapsRowHtml(d) {
+    var bi = bluIdx(d);
+    return '<ul class="mapr">' + (d.maps || []).map(function (m) {
+      var hi = Math.max(m.ct, m.t), lo = Math.min(m.ct, m.t), w = m.s === 0 || m.s === 1 ? (m.s === bi ? 'b' : 'r') : '', x = w === 'r' ? lo : hi, y = w === 'r' ? hi : lo;
+      var sc = m.inc && !w ? 'non conclusa' : (w === 'b' ? '<b>' + x + '</b>' : x) + '–' + (w === 'r' ? '<b>' + y + '</b>' : y);
+      return '<li class="' + w + '" title="' + esc(m.l) + ': ' + (m.inc && !w ? 'non conclusa' : 'Blu ' + x + ', Rossa ' + y) + '"><span>' + esc(m.l) + '</span><em class="num">' + sc + '</em></li>';
+    }).join('') + '</ul>';
+  }
+  function renderLast(d) {
+    var box = $('#lastb'), side = $('#bside');
+    if (!d) { box.innerHTML = side.innerHTML = ''; return; }
+    var bi = bluIdx(d), nm = duoNames(d), w = winOf(d), n = numOf(d.id), f = battleFaces(d, true), dt = new Date(d.date + 'T12:00:00');
+    var day = dt.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }); day = day.charAt(0).toUpperCase() + day.slice(1);
+    function nome(x) { return '<span class="lg">' + esc(x.full) + '</span><span class="sh">' + esc(x.sh) + '</span>'; }
+    function punti(c, i) { return (w === c ? (d.by === 'punti' ? 'Vince ai punti, ' : '<span class="dk">Vince, </span>') : '') + nf.format(d.points[i]) + ' punti'; }
+    box.innerHTML = '<div class="lbh"><h2>' + esc(day) + '<span class="dk">, battaglia ' + n + '</span></h2><p><span class="dk">' + hhmm(d.firstTime) + '–' + hhmm(d.lastTime) + ', </span>' + plural(d.nMaps, 'mappa', 'mappe') + '<span class="dk">, ' + plural((d.players || []).length, 'giocatore', 'giocatori') + '</span></p></div>' +
+      fasciaHtml({ nb: nome(nm[0]), nr: nome(nm[1]), pb: punti('b', bi), pr: punti('r', 1 - bi), fb: f.b, fr: f.r, sb: d.wins[bi], sr: d.wins[1 - bi], w: w,
+        attr: ' data-act="open" data-id="' + esc(d.id) + '" role="button" tabindex="0" aria-label="Apri la battaglia ' + n + ': ' + esc(nm[0].full) + ' ' + d.wins[bi] + ', ' + esc(nm[1].full) + ' ' + d.wins[1 - bi] + '"' }) + mapsRowHtml(d);
+    /* riquadro della stagione in corso */
+    var s = curSeason(), T = seasonTotals(s), txt;
+    if (!T.rows.length) txt = 'Ancora nessuna serata in questa stagione.';
+    else txt = (T.lead == null ? 'Squadre in parità.' : (T.lead === 'b' ? 'Blu' : 'Rossa') + ' in testa' + (T.byPts ? ' per kill di squadra, a punti pari.' : ' di ' + plural(Math.abs(T.b - T.r), 'mappa', 'mappe') + '.')) + ' Serate vinte: Blu ' + T.eb + ', Rossa ' + T.er + '.';
+    var top = (d.players || []).slice().sort(function (x, y) { return y.K - x.K; }).slice(0, 3);
+    var wk = s.auto ? 'Lunedì ' + Math.min(8, Math.floor(isoDiff(todayIso(), s.start) / 7) + 1) + ' di 8' : plural(T.rows.length, 'serata', 'serate');
+    side.innerHTML = '<section class="stbox"><div class="stt"><h2>' + esc(s.label) + '</h2><span class="sh">, ' + wk.toLowerCase() + '</span></div><span class="stl">' + wk + '</span>' +
+      '<span class="n num" title="Mappe vinte dalla Squadra Blu">' + T.b + '</span><span class="n r num" title="Mappe vinte dalla Squadra Rossa">' + T.r + '</span>' + dbar(T.b, T.r) + '<p>' + txt + '</p></section>' +
+      '<section class="topk"><h2>Più kill della serata</h2><ol>' + top.map(function (p) { return '<li>' + avHtml(canon(p.k), p.n, p.sq === bi ? 'fzb' : p.sq === 1 - bi ? 'fzr' : 'sqn') + '<span>' + esc(p.n) + '</span><b class="num">' + nf.format(p.K) + '</b></li>'; }).join('') + '</ol></section>';
+  }
+  function dbar(b, r) { return '<div class="dbar" aria-hidden="true"><i style="flex-grow:' + b + '"></i><i style="flex-grow:' + r + '"></i></div>'; }
+  document.addEventListener('keydown', function (e) { var t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('.fas[data-act]')) { e.preventDefault(); t.click(); } });
+
   function renderArchive() {
     renderTabs();
     var box = $('#arch'), note = $('#archnote');
+    renderLast(A.ok && A.ready === true && !A.err ? lastDoc() : null);
     if (!A.ok && A.ready === false) { note.textContent = ''; box.innerHTML = '<div class="empty">Carico l’archivio…</div>'; renderRank(); return; }
     if (!A.ok) {
       note.textContent = '';
@@ -2609,25 +2793,26 @@ try {
     if (!docs.length) {
       note.textContent = '';
       box.innerHTML = localNote() + '<div class="empty"><b>Nessuna battaglia in archivio.</b> Carica il log di una serata con “Carica un log” e premi “Salva nell’archivio”. Compare qui con data, mappe e vincitore.<div class="barrow" style="justify-content:flex-start;margin-top:14px"><label class="btn sm" for="file">Carica un log</label><button type="button" class="btn ghost" data-act="demo">Vedi un esempio</button></div></div>' +
-        '<div class="barrow">' + toolsHtml() + '</div>' + impHtml() + (A.msg && S.view === 'archivio' ? '<p class="note" role="status" style="margin-top:12px"><b>' + esc(A.msg) + '</b></p>' : '');
+        '<div class="gest"><h3>Gestione archivio</h3>' + toolsHtml() + '</div>' + impHtml() + (A.msg && S.view === 'archivio' ? '<p class="note" role="status" style="margin-top:12px"><b>' + esc(A.msg) + '</b></p>' : '');
       renderRank(); return;
     }
     var maps = 0; docs.forEach(function (d) { maps += d.nMaps; });
-    note.textContent = plural(docs.length, 'battaglia', 'battaglie') + ' · ' + plural(maps, 'mappa', 'mappe');
+    note.textContent = plural(docs.length, 'battaglia', 'battaglie') + ', ' + plural(maps, 'mappa', 'mappe');
     var curr = curId();
-    var rows = docs.map(function (d) {
-      var n = numOf(d.id), nm = (d.names || []).slice(0, 2), sw = (d.names && d.names[2]) === '1', cc = sw ? ['ros', 'blu'] : ['blu', 'ros'];
-      for (var q = 0; q < 2; q++) if (!nm[q] || isDefName(nm[q])) nm[q] = 'Squadra ' + (cc[q] === 'blu' ? 'Blu' : 'Rossa');
-      var win = d.winner == null ? '<span class="tag">pari</span>' : '<span class="vs"><i class="sw ' + cc[d.winner] + '"></i><b>' + esc(nm[d.winner]) + '</b></span> <span class="tag">' + (d.by === 'punti' ? 'ai punti' : 'alle mappe') + '</span>';
-      var act = '<button class="btn sm" data-act="open" data-id="' + esc(d.id) + '"' + (A.busy ? ' disabled' : '') + '>Apri</button>';
-      var picked = A.sel === d.id;
-      return '<tr class="pl selrow' + (d.id === curr ? ' cur' : '') + (picked ? ' picked' : '') + '" data-sel="' + esc(d.id) + '"><td class="num"><label class="selr"><input type="radio" name="selb" data-sel="' + esc(d.id) + '"' + (picked ? ' checked' : '') + ' aria-label="Seleziona la battaglia n. ' + n + '"> ' + n + '</label></td><td>' + dmy(d.date) + '</td><td>' + hhmm(d.firstTime) + '–' + hhmm(d.lastTime) + '</td>' +
-        '<td>' + d.nMaps + '</td>' +
-        '<td class="nm2"><span class="vs"><i class="sw ' + cc[0] + '"></i>' + esc(nm[0]) + '</span><span class="vs"><i class="sw ' + cc[1] + '"></i>' + esc(nm[1]) + '</span></td>' +
-        '<td class="num">' + d.wins[0] + ' – ' + d.wins[1] + '</td><td class="num">' + nf.format(d.points[0]) + ' – ' + nf.format(d.points[1]) + '</td>' +
-        '<td class="nm2">' + win + '</td><td class="act">' + act + '</td></tr>';
+    var shown = A.all ? docs : docs.slice(0, 8);
+    var rows = shown.map(function (d) {
+      var n = numOf(d.id), bi = bluIdx(d), nm = duoNames(d), w = winOf(d), picked = A.sel === d.id;
+      var b = d.wins[bi], r = d.wins[1 - bi], pb = nf.format(d.points[bi]), pr = nf.format(d.points[1 - bi]), by = w == null ? 'pari' : d.by === 'punti' ? 'ai punti' : '';
+      return '<tr class="selrow' + (d.id === curr ? ' cur' : '') + (picked ? ' picked' : '') + '" data-sel="' + esc(d.id) + '"><td class="n num"><label class="selr"><input type="radio" name="selb" data-sel="' + esc(d.id) + '"' + (picked ? ' checked' : '') + ' aria-label="Seleziona la battaglia n. ' + n + '"> ' + n + '</label></td>' +
+        '<td class="d num" title="' + dmy(d.date) + ', ' + hhmm(d.firstTime) + '–' + hhmm(d.lastTime) + ', ' + plural(d.nMaps, 'mappa', 'mappe') + '">' + dmy(d.date).slice(0, 5) + '</td>' +
+        '<td class="nb num' + (w === 'b' ? ' w' : '') + '" title="' + esc(nm[0].full) + '">' + b + '</td>' +
+        '<td class="bars">' + dbar(b, r) + (nm[0].own || nm[1].own ? '<div class="bn"><span>' + esc(nm[0].full) + '</span><span>' + esc(nm[1].full) + '</span></div>' : '') + '</td>' +
+        '<td class="nr num' + (w === 'r' ? ' w' : '') + '" title="' + esc(nm[1].full) + '">' + r + '</td>' +
+        '<td class="pt num"><span class="pl1">' + (by ? '<span class="by">' + by + '</span>' : '') + pb + '–' + pr + '</span>' +
+        '<span class="pl2"><span>' + esc(nm[0].sh) + ' ' + pb + '</span>' + (by ? '<b>' + by + '</b>' : '') + '<span>' + pr + ' ' + esc(nm[1].sh) + '</span></span></td>' +
+        '<td class="act"><button class="btn ghost" data-act="open" data-id="' + esc(d.id) + '" aria-label="Apri la battaglia ' + n + '"' + (A.busy ? ' disabled' : '') + '>Apri</button></td></tr>';
     }).join('');
-    var th = ['N°', 'Data', 'Orario', 'Mappe', 'Squadre', 'Mappe vinte', 'Punti', 'Vincitrice', ''].map(function (t, i) { return '<th scope="col" style="padding:10px;' + (i === 0 || i === 4 || i === 7 ? 'text-align:left' : '') + '">' + t + '</th>'; }).join('');
+    var th = [['n', 'N.'], ['d', 'Data'], ['nb', 'Blu'], ['bars', 'Mappe vinte'], ['nr', 'Rossa'], ['pt', 'Punti Blu–Rossa'], ['act', '']].map(function (t) { return '<th scope="col" class="' + t[0] + '">' + t[1] + '</th>'; }).join('');
     var selDoc = docs.filter(function (d) { return d.id === A.sel; })[0];
     var canDel = A.canWrite !== false, off = A.busy || !canDel ? ' disabled' : '';
     var danger;
@@ -2636,12 +2821,16 @@ try {
     } else if (A.confirm && selDoc) {
       danger = '<div class="danger"><span class="st"><b>Eliminare la battaglia n. ' + numOf(selDoc.id) + ' del ' + dmy(selDoc.date) + '?</b> Non si può annullare.</span><button class="btn warn sm" data-act="delyes">Sì, elimina</button><button class="btn ghost" data-act="delno">Annulla</button></div>';
     } else {
-      danger = '<div class="danger"><button class="btn ghost dng" data-act="del"' + (!selDoc ? ' disabled' : off) + '>Elimina battaglia' + (selDoc ? ' n. ' + numOf(selDoc.id) : '') + '</button>' +
-        '<button class="btn ghost dng" data-act="delall"' + off + '>Elimina TUTTO</button>' +
-        '<span class="note">' + (!canDel ? 'Solo il proprietario può eliminare.' : !selDoc ? 'Seleziona una battaglia dall’elenco per eliminarla.' : '') + '</span></div>';
+      danger = '<div class="danger"><button class="btn ghost dng" data-act="del"' + (!selDoc ? ' disabled' : off) + '>Elimina battaglia' + (selDoc ? ' ' + numOf(selDoc.id) : '') + '</button>' +
+        '<button class="btn ghost dng" data-act="delall"' + off + '>Elimina tutto</button></div>' +
+        '<p class="note">' + (!canDel ? 'Solo il proprietario può eliminare.' : 'Scegli una battaglia dall’elenco per eliminarla. Prima ti chiede conferma.') + '</p>';
     }
-    box.innerHTML = localNote() + '<div class="tablewrap"><table class="archt" style="min-width:820px"><thead><tr>' + th + '</tr></thead><tbody>' + rows + '</tbody></table></div>' + '<div class="barrow">' + danger + toolsHtml() + '</div>' + updHtml() + impHtml() +
+    var hadF = document.activeElement && document.activeElement.name === 'selb'; /* da tastiera la scelta non deve perdere il fuoco */
+    box.innerHTML = localNote() + '<div class="tablewrap"><table class="archt"><thead><tr>' + th + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      (docs.length > shown.length ? '<button type="button" class="btn ghost bmore" data-act="more">' + (docs.length - 8 === 1 ? 'Mostra l’altra' : 'Mostra le altre ' + (docs.length - 8)) + '</button>' : '') +
+      '<div class="gest"><h3>Gestione archivio</h3>' + toolsHtml() + danger + '</div>' + updHtml() + impHtml() +
       (A.msg && S.view === 'archivio' ? '<p class="note" role="status" style="margin-top:12px"><b>' + esc(A.msg) + '</b></p>' : '');
+    if (hadF) { var fr = box.querySelector('input[name=selb]:checked'); if (fr) fr.focus({ preventScroll: true }); }
     renderRank();
   }
 
@@ -2795,6 +2984,7 @@ try {
       applySwap(); renderAll(); return;
     }
     if (act === 'demo') openDemo();
+    else if (act === 'more') { A.all = true; renderArchive(); }
     else if (act === 'export') exportAll();
     else if (act === 'retry') { A.ready = false; A.ok = false; renderArchive(); renderSave(); initArchive(); }
     else if (act === 'save') saveCur();
@@ -3588,7 +3778,7 @@ try {
       }
     } catch (er) { msg.textContent = er && er.code === 'invalid_argument' ? 'Non hai il permesso di modificare le stagioni.' : 'Operazione non riuscita.'; SEAS.confirm = false; renderStag(); }
   });
-  function renderAll2() { try { renderStag(); renderPres(); renderRank(); if (S.view === 'fazioni') renderFaz(); } catch (e) {} }
+  function renderAll2() { try { renderStag(); renderPres(); renderArchive(); if (S.view === 'fazioni') renderFaz(); } catch (e) {} }
   $('#ssel').addEventListener('change', function (e) { SEAS.sel = e.target.value; SEAS.confirm = false; renderStag(); });
   $('#rsel').addEventListener('change', function () { renderRank(); });
 
@@ -5063,7 +5253,7 @@ try {
 
   function facesChanged() {
     if (S.r) { renderTable(); renderAwards(); try { if ($('#pagbox').open) drawPag(); } catch (e) {} }
-    renderRank();
+    renderArchive(); /* anche la classifica */
     if (S.view === 'fazioni') renderFaz();
   }
   function faceMsg(m) { ['#facemsg', '#fzmsg'].forEach(function (s) { var el = $(s); if (el) el.textContent = m || ''; }); }
@@ -5216,7 +5406,7 @@ try {
     }));
     try {
       db.doc('impostazioni/stagioni').get().then(function (s) { if (s.exists) SEAS.cfg = s.data(); renderAll2(); }, function () {});
-      db.doc('impostazioni/fazioni').get().then(function (s) { if (s.exists) { F.saved = s.data(); F.init = false; } if (S.view === 'fazioni') renderFaz(); }, function () {});
+      db.doc('impostazioni/fazioni').get().then(function (s) { if (s.exists) { F.saved = s.data(); F.init = false; } renderArchive(); if (S.view === 'fazioni') renderFaz(); }, function () {});
     } catch (e) {}
     try {
       A.unsub.push(db.collection('volti').limit(300).onSnapshot(function (snap) {
