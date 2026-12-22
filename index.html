@@ -72,11 +72,12 @@
   --line: #8a959f;
   /* solo tema chiaro: nel tema scuro valgono "initial" e ogni regola usa il suo valore di riserva */
   --frame: #3f4852; --th-bg: #d9dfe4; --th-bd: 2px solid #12171c; --th-tx: #1f262d; --row-bd: #aeb7bf; --row-alt: #f0f3f5;
+  --pz-bg: var(--surface); --pz-bd: 1px solid var(--row-bd); --pz-in: 14px; --pz-pd: 12px; --pz-m: 6px; --pz-out: #edf0f3; /* Presenze: riquadro bianco, rientro, caselle della panchina */
   --blu: #2a78d6;
   --ros: #e3142a;
   --blu-ink: #1d5aa3;
   --ros-ink: #c40d1e;
-  --acc: #f5a83a; --acc-ink: #8a5208; --ok-ink: #14703a; --pres-ok: #c4e6cf; --pres-ok-tx: #14532d;
+  --acc: #f5a83a; --acc-ink: #8a5208; --ok-ink: #14703a; --pres-ok: #aedfbd; --pres-ok-tx: #0c4022;
   --md1: #c97a00; --md2: #8593a0; --md3: #74401b; --mv1: #1f262d; --mv2: #5d6974; --mv3: #98a4af; --rec-bd: var(--line); --rec-ln: var(--row-bd); /* medagliere dei record e della vergogna: primo, secondo, terzo */
   --gut: clamp(16px, 2.8vw, 40px);
   --band: #66727c; --pres-v: #2fb96a; --pres-g: #f2c94c; --pres-a: #f2994a; --pres-r: #cf3030; /* uguali nei due temi */
@@ -92,7 +93,7 @@
     --blu: #3987e5; --ros: #ff2d37; --blu-ink: #7db0f0; --ros-ink: #ff5057; --focus: #eceef0;
     --acc: #f5a83a; --acc-ink: #f5a83a; --ok-ink: #5fd38a; --pres-ok: #173a26; --pres-ok-tx: #a9dfbd;
     --md1: #f5a83a; --md2: #c3ccd4; --md3: #a8683a; --mv1: #dfe5ea; --mv2: #8d99a4; --mv3: #515d68; --rec-bd: #59606a; --rec-ln: #3c4147;
-    --frame: initial; --th-bg: initial; --th-bd: initial; --th-tx: initial; --row-bd: initial; --row-alt: initial;
+    --frame: initial; --th-bg: initial; --th-bd: initial; --th-tx: initial; --row-bd: initial; --row-alt: initial; --pz-bg: initial; --pz-bd: initial; --pz-in: initial; --pz-out: initial; --pz-pd: initial; --pz-m: initial;
     color-scheme: dark;
   }
 }
@@ -101,7 +102,7 @@
   --blu: #3987e5; --ros: #ff2d37; --blu-ink: #7db0f0; --ros-ink: #ff5057; --focus: #eceef0;
   --acc: #f5a83a; --acc-ink: #f5a83a; --ok-ink: #5fd38a; --pres-ok: #173a26; --pres-ok-tx: #a9dfbd;
   --md1: #f5a83a; --md2: #c3ccd4; --md3: #a8683a; --mv1: #dfe5ea; --mv2: #8d99a4; --mv3: #515d68; --rec-bd: #59606a; --rec-ln: #3c4147;
-  --frame: initial; --th-bg: initial; --th-bd: initial; --th-tx: initial; --row-bd: initial; --row-alt: initial;
+  --frame: initial; --th-bg: initial; --th-bd: initial; --th-tx: initial; --row-bd: initial; --row-alt: initial; --pz-bg: initial; --pz-bd: initial; --pz-in: initial; --pz-out: initial; --pz-pd: initial; --pz-m: initial;
   color-scheme: dark;
 }
 :root[data-swap="1"] { --sq0: var(--ros); --sq1: var(--blu); }
@@ -1044,20 +1045,23 @@ dialog.infodlg[open]::backdrop { animation: infobg .18s ease-out; }
 .pc.v { background: var(--pres-ok); box-shadow: inset 0 0 0 1px var(--pres-v); } .pc.ov { box-shadow: inset 0 0 0 2px var(--ink); }
 .pc.g, .pb4 .g { background: var(--pres-g); } .pc.a, .pb4 .a { background: var(--pres-a); } .pc.r, .pb4 .r { background: var(--pres-r); } .pc.vv, .pb4 .v { background: var(--pres-v); } .pc.n { border: 1px dashed var(--muted); }
 #v-presenze .tablewrap { border: 0; background: none; }
-table.ptab { width: 100%; min-width: calc(58px + var(--n) * 75px); table-layout: fixed; border-collapse: separate; border-spacing: 3px; margin: 0 -3px; font-size: 17px; }
+#v-presenze #pres { border: var(--pz-bd, 0); background: var(--pz-bg, none); padding: var(--pz-in, 0px) var(--pz-in, 0px) var(--pz-in, 0px) 0; } #v-presenze #pres .note, #v-presenze #pres .empty { padding-left: var(--pz-in, 0px); }
+#pres .ptab { --dx: var(--pz-in, 0px); }
+#v-presenze #presm { background: var(--pz-bg, none); padding: var(--pz-m, 0px) 0; } #presm .ptab { --dx: var(--pz-m, 0px); } #v-presenze #presm .note, #v-presenze #presm .empty { padding: 0 var(--pz-m, 0px); }
+table.ptab { width: 100%; min-width: calc(58px + var(--dx, 0px) + var(--n) * 75px); table-layout: fixed; border-collapse: separate; border-spacing: 3px; margin: 0 -3px; font-size: 17px; }
 table.ptab th { padding: 0; font-weight: 400; letter-spacing: 0; text-transform: none; background: none; border: 0; }
 table.ptab thead th { height: auto; padding-bottom: 6px; vertical-align: bottom; text-align: center; white-space: normal; font-family: var(--f-display); font-weight: 700; font-size: 18px; line-height: 1.05; overflow-wrap: anywhere; color: var(--ink); }
 table.ptab thead th.pb { color: var(--muted); }
 table.ptab thead th .av { display: flex; width: 40px; height: 40px; margin: 0 auto 6px; }
-table.ptab .dt { position: sticky; left: 0; z-index: 1; background: var(--bg); text-align: left; padding: 0 0 0 3px; }
-table.ptab thead th.dt { width: 64px; font-family: var(--f-body); font-weight: 400; font-size: 16px; color: var(--ink2); }
+table.ptab .dt { position: sticky; left: 0; z-index: 1; background: var(--pz-bg, var(--bg)); text-align: left; padding: 0 0 0 calc(3px + var(--dx, 0px)); box-shadow: -3px 0 0 var(--pz-bg, var(--bg)); }
+table.ptab thead th.dt { width: calc(64px + var(--dx, 0px)); font-family: var(--f-body); font-weight: 400; font-size: 16px; color: var(--ink2); }
 table.ptab tbody th.dt { font-family: var(--f-display); font-weight: 700; font-size: 20px; }
 table.ptab td { height: 44px; padding: 0; border: 0; text-align: center; background: none; }
-table.ptab tr.psep th { height: 42px; padding: 0 0 0 3px; text-align: left; vertical-align: bottom; }
+table.ptab tr.psep th { height: 42px; padding: 0 0 0 calc(3px + var(--dx, 0px)); text-align: left; vertical-align: bottom; }
 table.ptab tr.psep:not(:first-child) th { height: 60px; }
-table.ptab tr.psep span { position: sticky; left: 3px; font-size: 17px; color: var(--ink2); } table.ptab tr.psep b { margin-right: 12px; font-family: var(--f-display); font-weight: 800; font-size: 24px; color: var(--ink); }
+table.ptab tr.psep span { position: sticky; left: calc(3px + var(--dx, 0px)); font-size: 17px; color: var(--ink2); } table.ptab tr.psep b { margin-right: 12px; font-family: var(--f-display); font-weight: 800; font-size: 24px; color: var(--ink); }
 .pcell { font-family: var(--f-body); font-weight: 600; font-size: 17px; line-height: 44px; font-variant-numeric: tabular-nums; }
-table.ptab td.pv, .pdl .pv { background: var(--pres-ok); color: var(--pres-ok-tx); } table.ptab td.pg, .pdl .pg { background: var(--pres-g); color: #12171c; } table.ptab td.pa, .pdl .pa { background: var(--pres-a); color: #12171c; } table.ptab td.pr, .pdl .pr { background: var(--pres-r); color: #fff; } td.pn { color: var(--ink2); }
+table.ptab td.pv, .pdl .pv { background: var(--pres-ok); color: var(--pres-ok-tx); } table.ptab td.pg, .pdl .pg { background: var(--pres-g); color: #12171c; } table.ptab td.pa, .pdl .pa { background: var(--pres-a); color: #12171c; } table.ptab td.pr, .pdl .pr { background: var(--pres-r); color: #fff; } td.pn { color: var(--ink2); } table.ptab td.pn { background: var(--pz-out, none); }
 .pcell.ov { box-shadow: inset 0 0 0 2px var(--ink); }
 .pcell button { display: block; width: 100%; height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .pcell button:hover { box-shadow: inset 0 0 0 2px var(--focus); } .pcell button:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; }
@@ -1074,7 +1078,7 @@ body dialog.prd { width: min(480px, calc(100vw - 24px)); margin: auto; }
 .prd .op:hover { border-color: var(--ink); } .prd .op.on { border: 2px solid var(--ink); padding: 0 13px; } .prd .op:disabled { opacity: .6; cursor: wait; }
 .prd .op .pc { width: 20px; height: 20px; } .prd .op em { margin-left: auto; font-style: normal; font-weight: 400; color: var(--ink2); } .prd .note { max-width: none; font-size: 16px; color: var(--acc-ink); } .prd .note:empty { display: none; }
 
-@media (max-width: 1279px) { .fzcol h3 { font-size: 28px; } .fzlist .mv { gap: 8px; } .fzlist .mv .al { display: none; } #fzgest .fzlist .btn { padding: 0 10px; } .plotgrid { gap: 20px 32px; } .ptl li { grid-template-columns: 38px 150px minmax(0, 1fr) minmax(0, 340px) 64px; } }
+@media (max-width: 1279px) { table.ptab thead th { font-size: 17px; } .fzcol h3 { font-size: 28px; } .fzlist .mv { gap: 8px; } .fzlist .mv .al { display: none; } #fzgest .fzlist .btn { padding: 0 10px; } .plotgrid { gap: 20px 32px; } .ptl li { grid-template-columns: 38px 150px minmax(0, 1fr) minmax(0, 340px) 64px; } }
 @media (max-width: 1099px) { .fzgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } #fzC { grid-column: 1 / -1; } .fzctl [data-fz="flip"] { margin-left: 0; } #plotwho { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1199px) { #plotvoti .tb thead th { white-space: normal; line-height: 1.15; } #plotvoti .tb thead th, #plotvoti .tb tbody td { padding-left: 5px; padding-right: 5px; } }
 @media (max-width: 899px) { #plotvoti .tb { font-size: 16px; } #plotvoti .tb thead th { font-size: 14px; } #plotvoti .tb thead th, #plotvoti .tb tbody td { padding-left: 2px; padding-right: 2px; } #plotvoti .av { width: 32px; height: 32px; } #plotvoti .pnbtn { gap: 6px; } .prhd p { flex: 1 0 60%; } .ptl li { grid-template-columns: 38px 130px minmax(0, 1fr) minmax(0, 240px) 60px; } .ptl li { padding: 6px 0; } }
@@ -1100,7 +1104,7 @@ body dialog.prd { width: min(480px, calc(100vw - 24px)); margin: auto; }
   .prnav button { width: 52px; height: 52px; padding: 0; border: 1px solid var(--line); background: none; color: var(--ink); font-size: 26px; font-weight: 700; line-height: 1; } .prnav button:disabled { visibility: hidden; }
   .prnav b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1.15; } .prnav span { font-size: 16px; color: var(--ink2); }
   .prsum { margin: 12px 0 4px; font-size: 17px; }
-  .pdl { margin: 0; padding: 0; list-style: none; } .pdl li { display: grid; grid-template-columns: 38px minmax(0, 1fr) 84px; align-items: center; gap: 12px; min-height: 57px; border-bottom: 1px solid var(--row-bd, var(--line)); font-size: 17px; font-weight: 600; } .pdl .av { width: 38px; height: 38px; font-size: 16px; } .pdl .pcell { text-align: center; }
+  .pdl { margin: 0; padding: 0 var(--pz-pd, 0px); list-style: none; background: var(--pz-bg, none); } .pdl li { display: grid; grid-template-columns: 38px minmax(0, 1fr) 84px; align-items: center; gap: 12px; min-height: 57px; border-bottom: 1px solid var(--row-bd, var(--line)); font-size: 17px; font-weight: 600; } .pdl .av { width: 38px; height: 38px; font-size: 16px; } .pdl .pcell { text-align: center; }
   .prben { margin: 12px 0 0; font-size: 16px; color: var(--ink2); }
   .plegend { gap: 8px 16px; margin: 16px 0 4px; font-size: 16px; }
   .prseg { display: flex; } .prseg button { flex: 1; min-height: 44px; padding: 0 6px; }
