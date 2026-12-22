@@ -3919,6 +3919,13 @@ try {
     F.red = F.red.filter(function (p) { return !bk[p.k]; }); F.blue = F.blue.filter(function (p) { return !bk[p.k]; });
     F.init = true; fzMark();
   }
+  /* data della prossima serata: quella scelta a mano o una settimana dopo l'ultima battaglia; vuota se non si può sapere.
+     Si calcola qui e non solo in Fazioni: serve anche al PDF del Plotonometro aperto direttamente dal suo indirizzo */
+  function fzNextDate() {
+    if (F.dateTouched) return F.date;
+    var d = lastDoc();
+    return d && /^\d{4}-\d\d-\d\d$/.test(d.date) ? addDays(d.date, 7) : '';
+  }
   function renderFaz() {
     var d = lastDoc();
     if (!F.init && A.ready && !fzReady()) F.bench = curBenchList().slice();
@@ -3930,7 +3937,7 @@ try {
       F.red = F.red.filter(function (p) { return !bk[p.k]; }); F.blue = F.blue.filter(function (p) { return !bk[p.k]; });
       F.init = true; fzMark();
     }
-    if (!F.dateTouched) F.date = d ? addDays(d.date, 7) : todayIso();
+    F.date = fzNextDate() || todayIso();
     $('#fzdate').value = F.date; if (document.activeElement !== $('#fzclan')) $('#fzclan').value = F.clan;
     F.red = resolveList(F.red); F.blue = resolveList(F.blue); F.bench = resolveList(F.bench);
     var rs = fzRedSide();
@@ -5370,11 +5377,11 @@ function festaVia(cv) {
         '<div><b>Squadra Rossa</b> · ' + s.t1.length + '<br>' + s.t1.map(function (k) { return esc(nm(k) + vt(k)); }).join(', ') + '<div class="m">presenze attese ' + E.ex1.toFixed(1) + ' · puntualità ' + Math.round(E.pu1 * 100) + '%</div></div></div>' +
         (s.nrm ? '<div class="m" style="margin-top:4px">' + plotDet(s, R, true) + '</div>' : '') + '</div>';
     }
-    var w = PL.w, sea = '';
-    try { var fs3 = seasonOf(F.date); if (fs3) sea = ' · ' + fs3.label; } catch (e) {}
+    var w = PL.w, sea = '', nd = fzNextDate();
+    try { var fs3 = nd && seasonOf(nd); if (fs3) sea = ' · ' + fs3.label; } catch (e) {}
     var rows = M.list.slice().sort(function (a, b) { return (b.forza == null ? -999 : b.forza) - (a.forza == null ? -999 : a.forza); });
     var now = new Date();
-    return '<h1>Plotonometro</h1><div class="pp-sub">' + esc((F.clan || '').trim() || 'Clan') + ' · proposte per la serata del ' + dmy(F.date) + sea + ' · generato il ' + now.toLocaleDateString('it-IT') + ' alle ' + now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + '</div>' +
+    return '<h1>Plotonometro</h1><div class="pp-sub">' + esc((F.clan || '').trim() || 'Clan') + (nd ? ' · proposte per la serata del ' + dmy(nd) + sea : '') + ' · generato il ' + now.toLocaleDateString('it-IT') + ' alle ' + now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + '</div>' +
       '<h2>Filtri usati</h2><div class="pp-filt"><div><b>Giocatori considerati (' + on.length + '):</b> ' + on.map(function (p) { return esc(p.n + vt(p.k)); }).join(', ') +
       (off.length ? '<br><b>Esclusi (' + off.length + '):</b> ' + off.map(function (p) { return esc(p.n) + (p.bench ? ' (panchina)' : ''); }).join(', ') : '') + '</div>' +
       '<div><b>Quanto conta:</b><ul><li>Forza ' + w.forza + '</li><li>Presenze ' + w.pres + '</li><li>Puntualità ' + w.punt + '</li><li>Stile di gioco ' + w.stile + '</li><li>Cambiare poco ' + w.stab + '</li></ul><b>Forza calcolata:</b> ' + modeName(M.mode) + '</div></div>' +
@@ -5391,7 +5398,7 @@ function festaVia(cv) {
     if (!box) { box = document.createElement('div'); box.id = 'plotprint'; document.body.appendChild(box); }
     box.innerHTML = html;
     renderPlot();
-    var old = document.title; document.title = 'Plotonometro ' + F.date;
+    var old = document.title; document.title = ('Plotonometro ' + fzNextDate()).trim();
     var done = function () { document.title = old; window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     setTimeout(function () { try { window.print(); } catch (e) {} setTimeout(done, 1500); }, 50);
