@@ -1,6 +1,8 @@
 /* Service worker: tiene una copia del sito per aprirlo anche con rete lenta. Le pagine si prendono prima dalla rete, così gli aggiornamenti arrivano subito. */
 var NAME = 'lbg-v23';
-var SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-48.png'];
+var SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-48.png',
+  /* caratteri: subito quelli per le scritte in italiano; gli alfabeti rari si salvano quando servono */
+  'font/barlow-500i-latin.woff2', 'font/barlow-600i-latin.woff2', 'font/barlow-400-latin.woff2', 'font/barlow-500-latin.woff2', 'font/barlow-600-latin.woff2', 'font/barlow-700-latin.woff2', 'font/barlow-condensed-500-latin.woff2', 'font/barlow-condensed-600-latin.woff2', 'font/barlow-condensed-700-latin.woff2', 'font/barlow-condensed-800-latin.woff2', 'font/barlow-condensed-900-latin.woff2', 'font/jetbrains-mono-latin.woff2'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(NAME).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); /* dal server, non dalla copia del browser */ }).then(function () { return self.skipWaiting(); }));
 });
@@ -12,8 +14,8 @@ self.addEventListener('fetch', function (e) {
   if (r.method !== 'GET') return;
   var u = new URL(r.url);
   if (u.origin !== location.origin) return;          /* Firebase e Google restano fuori dalla copia */
-  /* emoji animate: non cambiano, quindi si salvano alla prima richiesta e poi si usa la copia */
-  if (/\/emo\/[^\/]+\.webp$/.test(u.pathname)) {
+  /* emoji animate e caratteri: non cambiano, quindi si salvano alla prima richiesta e poi si usa la copia */
+  if (/\/(emo\/[^\/]+\.webp|font\/[^\/]+\.woff2)$/.test(u.pathname)) {
     e.respondWith(caches.match(r).then(function (m) {
       return m || fetch(r).then(function (res) { if (res && res.ok) { var c2 = res.clone(); caches.open(NAME).then(function (c) { c.put(r, c2); }); } return res; });
     }));
