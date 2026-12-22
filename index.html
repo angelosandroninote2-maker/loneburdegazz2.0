@@ -978,6 +978,7 @@ dialog.infodlg[open]::backdrop { animation: infobg .18s ease-out; }
 .prseg button:focus-visible { outline-offset: -4px; } .prseg button[aria-pressed="true"]:focus-visible { outline-color: var(--acc); }
 #v-presenze .note { max-width: none; font-size: 17px; line-height: 1.5; color: var(--ink2); } #v-presenze p.note { margin: 12px 0 0; } #v-presenze p.note:empty { display: none; }
 #v-presenze .empty { font-size: 17px; }
+#faznet .empty { margin-bottom: 16px; }
 .plegend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 14px 0 12px; font-size: 17px; color: var(--ink2); }
 .plegend span { display: inline-flex; align-items: center; gap: 8px; }
 .pc { flex: none; display: inline-block; width: 18px; height: 18px; }
@@ -1218,7 +1219,7 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
 
   <div class="view" id="v-fazioni" hidden>
     <section class="sec">
-      <h2 class="vh">Fazioni della prossima serata</h2><p class="vh" id="faznote"></p>
+      <h2 class="vh">Fazioni della prossima serata</h2><p class="vh" id="faznote"></p><div id="faznet"></div>
       <div class="fzimg">
         <div class="fzprev"><canvas id="fzcanvas" width="1600" height="900" role="img" aria-label="Infografica delle fazioni della prossima serata"></canvas></div>
         <div class="fzout">
@@ -1441,7 +1442,7 @@ try {
   };
   var snapAll = function (s) {
     var docs = s.docs.map(function (d) { return snapDoc(d.id, d.data()); });
-    return { docs: docs, size: docs.length, empty: !docs.length };
+    return { docs: docs, size: docs.length, empty: !docs.length, cached: !!(s.metadata && s.metadata.fromCache) };
   };
   var packDoc = function (d) { var o = { _j: JSON.stringify(d) }; if (typeof d.ts === 'number') o.ts = d.ts; return o; };
   var docref = function (path) {
@@ -1466,7 +1467,12 @@ try {
       doc: function (id) { return docref(name + '/' + id); },
       get: function () { return wrap(getDocs(build())).then(snapAll); },
       onSnapshot: function (next, errcb) {
-        return onSnapshot(build(), function (s) { next(snapAll(s)); }, function (e) { if (errcb) errcb(errOf(e)); });
+        /* senza rete Firestore risponde con un elenco vuoto preso dalla memoria: serve sapere quando poi risponde il server, anche se è vuoto davvero */
+        var was = null;
+        return onSnapshot(build(), { includeMetadataChanges: true }, function (s) {
+          var c = s.metadata.fromCache, go = was === null || s.docChanges().length || (s.empty && was !== c);
+          was = c; if (go) next(snapAll(s));
+        }, function (e) { if (errcb) errcb(errOf(e)); });
       }
     };
     return api;
@@ -2816,7 +2822,7 @@ try {
       var a = M && k ? M.by[k] : null, bx = function (v, t) { return '<div><b>' + v + '</b><span>' + t + '</span></div>'; };
       if (a) h += '<div class="bx">' + bx(a.ev, (a.ev === 1 ? 'serata' : 'serate') + ' dal ' + recShort(dmy(RULES_SINCE))) + bx(Math.round(a.pres * 100) + '%', 'presenze') + bx(a.m ? (a.K / a.m).toFixed(1).replace('.', ',') : '–', 'kill per mappa') + bx(a.voto == null ? '–' : a.voto, 'forza Plotonometro') + '</div>' +
         '<button type="button" class="btn" data-ptst="' + esc(k) + '">Apri scheda soldato</button>';
-      else h += '<p><span>Nessuna battaglia dal ' + dmy(RULES_SINCE) + ' in archivio.</span></p>';
+      else h += '<p><span>' + (netOff() ? 'Sei senza rete: le battaglie non si possono caricare' : 'Nessuna battaglia dal ' + dmy(RULES_SINCE) + ' in archivio.') + '</span></p>';
     }
     return '<section class="ptcard" id="ptcard" aria-label="Scheda di ' + esc(n[0]) + '"' + (st ? ' style="' + st + '"' : '') + '>' + h + '</section>';
   }
@@ -2945,7 +2951,36 @@ try {
       (A.canWrite === false ? '</div>' : '<label class="btn ghost" for="updlog" title="Carica i log di una serata già salvata: aggiungo solo i dati che mancano (vittime complete, assist e headshot su umani)">Aggiorna dai log</label><input type="file" id="updlog" accept=".log,.txt,text/plain" multiple hidden></div><p class="note">Per aggiornare servono i log originali della serata.</p>');
   }
 
-  function renderTabs() { $('#cnt').textContent = A.ok && A.ready === true ? '(' + A.docs.length + ')' : ''; }
+  /* ---- senza rete: "archivio vuoto" si dice solo se l'ha confermato il server (A.srv). A.off = il database online non ha risposto ---- */
+  function netOff() { return !!window.LBG_FB && !A.srv && !A.docs.length && (A.off || navigator.onLine === false); }
+  function netHtml() {
+    return '<div class="empty" role="status"><b>Sei senza rete: le battaglie non si possono caricare</b><div class="barrow" style="justify-content:flex-start;margin-top:14px"><button type="button" class="btn" style="min-height:44px" data-act="netretry"' + (A.trying ? ' disabled' : '') + '>' + (A.trying ? 'Riprovo…' : 'Riprova') + '</button></div></div>';
+  }
+  function netPaint() {
+    try { renderArchive(); renderSave(); } catch (e) {}
+    var f = { fazioni: renderFaz, presenze: renderPres, stagione: renderStag, record: renderRec, plotone: renderPlotone }[S.view];
+    if (f) try { f(); } catch (e) {}
+  }
+  /* si ricarica la pagina solo se la rete è tornata davvero: la libreria del database, se non è partita, riparte solo così */
+  async function netRetry() {
+    if (A.trying) return;
+    A.trying = true; netPaint();
+    var ok = false, seen = new Promise(function (r) { setTimeout(r, 500); }), ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 8000);
+    try {
+      ok = (await fetch('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js', { cache: 'no-store', signal: ac.signal })).ok;
+    } catch (e) {}
+    clearTimeout(t); await seen; /* "Riprovo…" si deve vedere anche se la risposta è immediata */
+    A.trying = false;
+    if (ok && netOff()) {
+      var unsaved = S.parsed && S.source !== 'demo' && !inArchive(curId());
+      if (!unsaved || confirm('La rete è tornata. Per caricare le battaglie la pagina si riapre e il log che hai aperto si chiude: dovrai ricaricarlo. Continuo?')) { location.reload(); return; }
+    }
+    netPaint();
+    var b = document.querySelector('.view:not([hidden]) [data-act="netretry"]'); if (b) b.focus({ preventScroll: true });
+  }
+  ['online', 'offline'].forEach(function (n) { window.addEventListener(n, function () { if (window.LBG_FB && !A.srv && !A.docs.length) netPaint(); }); });
+
+  function renderTabs() { $('#cnt').textContent = A.ok && A.ready === true && !netOff() ? '(' + A.docs.length + ')' : ''; }
 
   /* ---- Blu sempre a sinistra: è la squadra 0, tranne quando la serata è salvata con i colori scambiati (names[2] = '1') ---- */
   function bluIdx(d) { return d && d.names && d.names[2] === '1' ? 1 : 0; }
@@ -3076,6 +3111,7 @@ try {
     renderTabs();
     var box = $('#arch'), note = $('#archnote');
     renderLast(A.ok && A.ready === true && !A.err ? lastDoc() : null);
+    if (netOff()) { note.textContent = ''; box.innerHTML = netHtml(); renderRank(); return; }
     if (!A.ok && A.ready === false) { note.textContent = ''; box.innerHTML = '<div class="empty">Carico l’archivio…</div>'; renderRank(); return; }
     if (!A.ok) {
       note.textContent = '';
@@ -3133,6 +3169,7 @@ try {
   function renderRank() {
     var box = $('#rank'), note = $('#ranknote'), rs = R.show;
     document.querySelectorAll('#rsel [data-rs]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.rs === rs)); });
+    if (netOff()) { note.textContent = ''; box.innerHTML = netHtml(); return; }
     if (!A.ok || !A.ready || A.err || !A.docs.length) {
       note.textContent = '';
       box.innerHTML = '<div class="empty">' + (A.ok && A.ready && !A.err ? '<b>La classifica compare dopo la prima battaglia salvata.</b> Somma le statistiche di tutte le serate in archivio.' : 'La classifica usa le battaglie dell’archivio, che ora non è disponibile.') + '</div>';
@@ -3304,6 +3341,7 @@ try {
     if (act === 'demo') openDemo();
     else if (act === 'more') { A.all = true; renderArchive(); }
     else if (act === 'export') exportAll();
+    else if (act === 'netretry') netRetry();
     else if (act === 'retry') { A.ready = false; A.ok = false; renderArchive(); renderSave(); initArchive(); }
     else if (act === 'save') saveCur();
     else if (act === 'saveyes') saveCur(true);
@@ -3705,7 +3743,8 @@ try {
     $('#fzdate').value = F.date; if (document.activeElement !== $('#fzclan')) $('#fzclan').value = F.clan;
     F.red = resolveList(F.red); F.blue = resolveList(F.blue); F.bench = resolveList(F.bench);
     var rs = fzRedSide();
-    $('#faznote').textContent = d ? 'Ultima battaglia ' + dmy(d.date) + ': la Squadra Rossa era ' + (redSideOf(d) === 'T' ? 'Terroristi' : 'Antiterroristi') + '. Questa volta si invertono.' : 'Nessuna battaglia in archivio: componi le squadre a mano.';
+    $('#faznet').innerHTML = netOff() ? netHtml() : '';
+    $('#faznote').textContent = netOff() ? '' : d ? 'Ultima battaglia ' + dmy(d.date) + ': la Squadra Rossa era ' + (redSideOf(d) === 'T' ? 'Terroristi' : 'Antiterroristi') + '. Questa volta si invertono.' : 'Nessuna battaglia in archivio: componi le squadre a mano.';
     var TN = { red: 'Rossa', blue: 'Blu', bench: 'Panchina' };
     function row(k, n, cls, tos) {
       return '<li>' + avHtml(k, n, cls, { click: true }) + '<span class="nm">' + esc(n) + '</span><span class="mv">' + tos.map(function (to) {
@@ -3952,7 +3991,7 @@ try {
     var noPres = M.rows.filter(function (r) { return !r.d.pres; }).length;
     $('#preswarn').textContent = noPres ? noPres + ' senza orari: ricaricale con i log completi per avere i ritardi' : '';
     $('#presleg').hidden = $('#prespt').hidden = $('#prestab').hidden = !n;
-    if (!n) { box.innerHTML = $('#presday').innerHTML = '<div class="empty">Le presenze compaiono dopo la prima battaglia salvata.</div>'; $('#presnote').textContent = ''; return; }
+    if (!n) { box.innerHTML = $('#presday').innerHTML = netOff() ? netHtml() : '<div class="empty">Le presenze compaiono dopo la prima battaglia salvata.</div>'; $('#presnote').textContent = ''; return; }
     var canW = A.ok && A.canWrite !== false, L2 = seasons(), cs = curSeason(L2);
     var cur = M.rows.filter(function (r) { return cs && r.d.date >= cs.start && r.d.date <= cs.endC; }), show = cur.length ? PR.show : 'all'; /* stagione appena iniziata: si vedono tutte */
     Array.prototype.forEach.call(document.querySelectorAll('[data-ps]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.ps === show)); b.disabled = b.dataset.ps === 'cur' && !cur.length; });
@@ -4207,6 +4246,7 @@ try {
       '<div class="om"><div class="mlh"><span>Tocca un nome per i dettagli</span><span><i>K/D</i>Kill</span></div><ul class="mlist mid">' + pl.map(function (a) {
         return mobRow({ id: 's:' + a.k, k: a.k, n: a.n, c: tc(a.k), r: a.K / max, mid: kd(a.K, a.D).toFixed(2), v: a.K, st: [['Serate', a.ev], ['Puntuale', a.v + '/' + a.ev], ['Mappe vinte', a.mw + '/' + a.m], ['Morti', a.D], ['Headshot', hs(a)], ['Precisione', seasonAcc(a)]] });
       }).join('') + '</ul></div>' : '<div class="empty">Ancora nessun giocatore.</div>';
+    if (netOff()) { $('#sboard').innerHTML = netHtml(); $('#strend').innerHTML = $('#spl').innerHTML = $('#salbo').innerHTML = '<p class="note">Non disponibile senza rete.</p>'; return; }
     var past = L2.filter(function (x) { return x !== cur && seasonDocs(x).length; }).reverse().map(function (x) { return { s: x, P: seasonTotals(x) }; });
     function cerBtn(x) { return '<button type="button" class="btn ghost" data-cer="' + x.start + '" title="Riapri la cerimonia di chiusura di ' + esc(x.label) + '">🏆 Cerimonia</button>'; }
     $('#salbo').innerHTML = past.length ? '<table class="tb"><thead><tr><th>Stagione</th><th class="l">Periodo</th><th>Serate</th><th>Blu</th><th>Rossa</th><th class="l">Vincitrice</th><th></th></tr></thead><tbody>' +
@@ -5379,6 +5419,7 @@ function festaVia(cv) {
     var seq = ++REC.seq, docs = (A.docs || []).filter(function (d) { return d.date >= RULES_SINCE; }).sort(function (a, b) { return a.ts - b.ts; });
     $('#recnote').textContent = plural(docs.length, 'serata', 'serate') + ', dal ' + dmy(RULES_SINCE);
     Array.prototype.forEach.call(document.querySelectorAll('#v-record [data-share]'), function (b) { b.hidden = !canShareFiles(); });
+    if (netOff()) { $('#recnote').textContent = ''; box.innerHTML = netHtml(); return; }
     if (!docs.length) { box.innerHTML = '<div class="empty">I record compaiono dopo la prima battaglia salvata dal ' + dmy(RULES_SINCE) + '.</div>'; return; }
     var need = docs.some(function (d) { return !PL.det || PL.det[d.id] === undefined; });
     if (need) { if (!box.innerHTML) box.innerHTML = '<p class="note">Carico i record…</p>'; await plotDetails(docs); if (S.view !== 'record' || seq !== REC.seq) return; }
@@ -6006,14 +6047,14 @@ async function gifRecord(r) {
     if (window.LBG_FB) {
       try { var fb = await Promise.race([window.LBG_FB.ready, new Promise(function (ok, no) { setTimeout(function () { no({ message: 'nessuna risposta (rete assente?)' }); }, 8000); })]); db = fb.db; user = fb.user; }
       catch (e) {
-        db = null; A.diag = 'database online non raggiungibile: ' + ((e && (e.code || e.message)) || 'errore');
+        db = null; A.off = true; A.diag = 'database online non raggiungibile: ' + ((e && (e.code || e.message)) || 'errore');
         /* rete lenta: se Firebase risponde dopo gli 8 secondi si lascia l'archivio locale e si passa a quello condiviso */
         if (!A.lateFb) {
           A.lateFb = true;
           window.LBG_FB.ready.then(function () {
             if (A.mode === 'online') return;
             (A.unsub || []).forEach(function (f) { try { f(); } catch (er) {} });
-            A.unsub = []; A.subscribed = false; A.ok = false; A.ready = false; A.err = null; A.docs = []; A.msg = ''; PL.det = null; /* dettagli letti dall'archivio locale */
+            A.unsub = []; A.subscribed = false; A.ok = false; A.ready = false; A.err = null; A.docs = []; A.off = false; A.msg = ''; PL.det = null; /* dettagli letti dall'archivio locale */
             initArchive();
           }, function () {});
         }
@@ -6053,6 +6094,7 @@ async function gifRecord(r) {
       A.ready = true; A.err = null;
       if (A.msg === 'L’archivio non risponde ancora. Riprovo in automatico.') A.msg = '';
       A.docs = snap.docs.map(function (d) { return d.data(); });
+      if (A.mode === 'online') { A.off = !!snap.cached; if (!snap.cached) A.srv = true; }
       /* serata cambiata, aggiunta o eliminata (anche da un altro dispositivo): i suoi dettagli in memoria si rileggono.
          Si confronta il testo appena arrivato (A.docs viene ritoccato dalle pagine, es. la panchina in Presenze) */
       var nj = {}; A.docs.forEach(function (d) { nj[d.id] = JSON.stringify(d); });
