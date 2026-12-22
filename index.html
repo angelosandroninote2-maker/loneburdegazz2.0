@@ -473,6 +473,13 @@ tr.picked td { background: var(--bg); }
 #v-serata .savebar .danger { margin: 0; }
 #v-serata .savebar .tag { font-family: var(--f-body); font-size: 14px; letter-spacing: 0; text-transform: none; }
 #v-serata .note, .det .note { font-size: 16px; color: var(--ink2); }
+/* conferma delle squadre di quella sera */
+.tmask { flex: 1 1 100%; } .tmask p { margin: 4px 0 8px; font-size: 16px; color: var(--ink2); max-width: 78ch; } .tmask h3 { font-size: 22px; }
+.tmask ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 0 32px; margin: 0; padding: 0; list-style: none; }
+.tmask li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--row-bd, var(--line)); }
+.tmask label { min-width: 0; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; } .tmask small { display: block; font-size: 15px; color: var(--ink2); }
+#v-serata .tmask .facebar { margin: 14px 0 0; padding: 0; background: none; }
+.tmask select { flex: none; width: 150px; min-height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); font-size: 16px; }
 /* nomi delle squadre nella fascia, da scrivere sul posto */
 .fas input.nm { display: block; box-sizing: border-box; width: 100%; min-width: 0; padding: 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: inherit; font: inherit; line-height: 1.1; text-transform: uppercase; text-align: inherit; text-overflow: ellipsis; }
 .fas input.nm:hover { border-bottom-color: var(--line); } .fas input.nm:focus { border-bottom-color: var(--ink); outline: none; }
@@ -2161,7 +2168,7 @@ try {
   /* ---- Blu sempre a sinistra anche nella serata aperta: qui conta lo scambio in corso (S.swap), salvato o no ---- */
   function liveDoc(base) {
     var r = S.r, e = r.evening;
-    return Object.assign({}, base || {}, { id: curId(), date: r.date, firstTime: r.firstTime, lastTime: r.lastTime, nMaps: r.maps.length,
+    return Object.assign({}, base || {}, base && base.teams ? keepTeams(base) : {}, { id: curId(), date: r.date, firstTime: r.firstTime, lastTime: r.lastTime, nMaps: r.maps.length,
       names: [S.names[0], S.names[1], S.swap ? '1' : ''], wins: e.wins, points: e.points, winner: e.winner, by: e.by,
       maps: r.maps.map(function (m) { return { l: m.label, ct: m.ctScore, t: m.tScore, s: m.winnerSquad, inc: m.complete ? 0 : 1 }; }),
       players: r.players.filter(function (p) { return !p.bot; }).map(function (p) { return { k: p.key, n: p.name, sq: p.squad, K: p.kills }; }) });
@@ -2201,7 +2208,9 @@ try {
     else if (e.by === 'punti') why = 'Mappe pari (' + e.wins[0] + ' a ' + e.wins[1] + '): decide il totale punti, ' + nf.format(e.points[w]) + ' a ' + nf.format(e.points[1 - w]) + '.';
     else why = 'Mappe e punti sono pari.';
     var unknown = r.maps.length - e.decided;
-    if (unknown > 0) why += ' ' + plural(unknown, 'mappa non assegnata', 'mappe non assegnate') + ' (pareggio o squadre non riconoscibili).';
+    var nc = r.maps.filter(function (m) { return m.incomplete && m.winnerSquad == null; }).length, na = unknown - nc;
+    if (nc > 0) why += ' ' + plural(nc, 'mappa non conclusa', 'mappe non concluse') + '.';
+    if (na > 0) why += ' ' + plural(na, 'mappa non assegnata', 'mappe non assegnate') + ' (pareggio o squadre non riconoscibili).';
     function nome(q) {
       return '<input class="nm' + (S.names[q].length > 14 ? ' long' : '') + '" data-sq="' + q + '" id="sqname' + q + '" aria-label="Nome della squadra ' + colorOf(q) + '" title="Scrivi per cambiare il nome" value="' + esc(S.names[q]) + '" maxlength="28" autocomplete="off" spellcheck="false">';
     }
@@ -2753,6 +2762,7 @@ try {
       if (uns) st = '<b>Modifiche non salvate.</b> ' + (canSave() ? 'Le vedi solo tu: per tenerle premi “Aggiorna archivio”.' : 'Le vedi solo tu e solo finché non riapri la battaglia.');
       h =
         (A.ask && dup && dup.id === A.ask ? askHtml(dup) : '') +
+        (S.tm && S.tm.of === S.parsed && !S.tm.ok && !has && canSave() ? teamsAskHtml() : '') +
         (uns || !has || S.source === 'demo' ? '<span class="st">' + (canSave() || S.source === 'demo' || A.canWrite !== false ? st : 'Archivio in sola lettura. ' + st) + '</span>' : '') +
         (A.msg ? '<span class="st" role="status"><b>' + esc(A.msg) + '</b></span>' : '');
     }
@@ -2806,21 +2816,72 @@ try {
       here[canon(p.k)] = 1;
       if (p.sq === 0 || p.sq === 1) out[p.sq === bi ? 'b' : 'r'].push({ k: canon(p.k), n: p.n });
     });
-    var ro = withAbs ? savedRoster(d) : null;
+    /* le squadre salvate con la battaglia valgono sempre; senza, per l'ultima si guardano quelle di Fazioni */
+    var own = d.teams ? { b: teamList(d, bi), r: teamList(d, 1 - bi) } : null, ro = own || (withAbs ? savedRoster(d, F.saved) : null);
     if (ro) {
-      resolveList((d.bench || []).map(function (k, i) { return { k: k, n: d.benchN && d.benchN[i] || k.replace(/^name:/, '') }; }).concat(F.saved.bench || [])).forEach(function (p) { here[canon(p.k)] = 1; }); /* la panchina non è assente */
+      resolveList((d.bench || []).map(function (k, i) { return { k: k, n: d.benchN && d.benchN[i] || k.replace(/^name:/, '') }; }).concat(own ? [] : F.saved.bench || [])).forEach(function (p) { here[canon(p.k)] = 1; }); /* la panchina non è assente */
       ['b', 'r'].forEach(function (c) { resolveList(ro[c]).forEach(function (p) { var k = canon(p.k); if (!here[k]) { here[k] = 1; out[c].push({ k: k, n: p.n, abs: 1 }); } }); });
     }
     return out;
   }
   /* squadre salvate in Fazioni, solo se erano già quelle quando la serata è finita: salvate dopo, non dicono chi mancava quella sera
      (l'archivio tiene una sola versione, senza storia). Gli spostamenti non salvati (F.red, F.blue) non contano mai */
-  function savedRoster(d) {
-    var s = F.saved; if (!s || !s.red || !s.ts || !d.lastTime) return null;
+  function savedRoster(d, s) {
+    if (!s || !s.red || !s.ts || !d.lastTime) return null;
     var p = d.date.split('-'), t = d.lastTime.split(':');
     var end = new Date(+p[0], p[1] - 1, +p[2] + (d.lastTime < d.firstTime ? 1 : 0), +t[0], +t[1], +t[2] || 0).getTime();
     return s.ts <= end ? { b: s.blue || [], r: s.red } : null;
   }
+  /* ---- squadre complete di quella sera, salvate con la battaglia: teams[q] = chiavi della squadra q (0 o 1, come players[].sq), teamsN i nomi.
+     Il colore lo dice names[2]: scambiando i colori si scambiano anche loro. Le battaglie salvate prima non le hanno ---- */
+  function teamList(d, q) { return (d.teams[q] || []).map(function (k, i) { return { k: k, n: d.teamsN && d.teamsN[q] && d.teamsN[q][i] || String(k).replace(/^name:/, '') }; }); }
+  function sqOf(players) { var m = {}; players.forEach(function (p) { if (!p.bot && (p.squad === 0 || p.squad === 1)) m[canon(p.key)] = p.squad; }); return m; }
+  /* squadre già salvate con la battaglia: restano quelle. Se il log ricaricato numera i due lati al contrario, si girano per restare con i loro giocatori */
+  function keepTeams(old) {
+    var t = { teams: old.teams, teamsN: old.teamsN || [[], []] };
+    if (S.source === 'archive') return t;
+    var m = sqOf(S.r.players), same = 0, diff = 0;
+    (old.players || []).forEach(function (p) { var q = m[canon(p.k)]; if (q == null || p.sq == null) return; if (q === p.sq) same++; else diff++; });
+    return diff > same ? { teams: [t.teams[1], t.teams[0]], teamsN: [t.teamsN[1], t.teamsN[0]] } : t;
+  }
+  /* squadre di Fazioni (Blu, Rossa) -> lati della serata: ogni lista va dove hanno giocato i suoi; se non si capisce, vale il colore */
+  function bluSide(blue, red) {
+    var m = sqOf(S.r.players), v = 0;
+    blue.forEach(function (p) { var q = m[canon(p.k)]; if (q != null) v += q ? -1 : 1; });
+    red.forEach(function (p) { var q = m[canon(p.k)]; if (q != null) v += q ? 1 : -1; });
+    return v > 0 ? 0 : v < 0 ? 1 : S.swap ? 1 : 0;
+  }
+  /* serata nuova: { t: [lato 0, lato 1], b: panchina }, oppure null se bisogna chiedere (S.tm = scelte da confermare) */
+  async function newTeams() {
+    var tm = S.tm && S.tm.of === S.parsed ? S.tm : null;
+    if (tm && tm.ok) return tm.ok === 2 ? {} : { t: [0, 1].map(function (q) { return tm.l.filter(function (p) { return p.v === q; }); }), b: tm.l.filter(function (p) { return p.v === 'p'; }) };
+    var of = S.parsed, s = F.saved;
+    try { var sn = await A.db.doc('impostazioni/fazioni').get(); s = sn.exists ? sn.data() : null; } catch (e) {} /* un altro dispositivo può averle cambiate */
+    if (S.parsed !== of) return null;
+    var blue = resolveList(s && s.blue || []), red = resolveList(s && s.red || []), bench = resolveList(s && s.bench || defBench()), bs = bluSide(blue, red);
+    if (savedRoster(liveDoc(), s)) return { t: bs ? [red, blue] : [blue, red], b: bench };
+    var seen = {}, l = [], sq = sqOf(S.r.players);
+    function add(list, v) { list.forEach(function (p) { var k = canon(p.k); if (seen[k]) return; seen[k] = 1; l.push({ k: k, n: p.n, v: v, pl: sq[k] }); }); }
+    add(blue, bs); add(red, 1 - bs); add(bench, 'p');
+    add(S.r.players.filter(function (p) { return !p.bot; }).map(function (p) { return { k: p.key, n: p.name }; }), '');
+    var pool = fzPool(); add(Object.keys(pool).map(function (k) { return { k: k, n: pool[k] }; }), '');
+    S.tm = { of: of, l: l, ts: s && s.red ? s.ts || 0 : null, ok: 0 };
+    return null;
+  }
+  function teamsAskHtml() {
+    var tm = S.tm, r = S.r, bi = S.swap ? 1 : 0, dt = tm.ts ? new Date(tm.ts) : null;
+    var why = tm.ts == null ? 'In Fazioni non ci sono squadre salvate.' : !tm.ts ? 'Non so quando sono state salvate le squadre di Fazioni.' :
+      'Le squadre di Fazioni sono state salvate il ' + dt.toLocaleDateString('it-IT') + ' alle ' + dt.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + ', dopo la fine della serata (' + hhmm(r.lastTime) + '): potrebbero non essere quelle di quella sera.';
+    return '<div class="tmask" role="group" aria-labelledby="tmt"><h3 id="tmt">Chi era in squadra quella sera?</h3><p>' + why + ' Controlla ogni nome, correggi se serve e conferma. Finché non confermi non salvo niente.</p><ul>' +
+      tm.l.map(function (p, i) {
+        return '<li><label for="tm' + i + '"><b>' + esc(p.n) + '</b><small>' + (p.pl == null ? 'non ha giocato' : 'ha giocato nella ' + colorOf(p.pl)) + '</small></label><select id="tm' + i + '" data-tm="' + i + '">' +
+          [[bi, 'Blu'], [1 - bi, 'Rossa'], ['p', 'Panchina'], ['', 'Nessuna squadra']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === p.v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></li>';
+      }).join('') + '</ul><div class="facebar"><button type="button" class="btn" data-act="teamyes">Conferma e salva</button><button type="button" class="btn ghost" data-act="teamskip">Salva senza squadre</button><button type="button" class="btn ghost" data-act="teamno">Annulla</button></div></div>';
+  }
+  document.addEventListener('change', function (e) {
+    var i = e.target && e.target.dataset ? e.target.dataset.tm : null; if (i == null || !S.tm) return;
+    var v = e.target.value; S.tm.l[+i].v = v === '0' ? 0 : v === '1' ? 1 : v;
+  });
   function winOf(d) { return d.winner == null ? null : d.winner === bluIdx(d) ? 'b' : 'r'; }
   function mapsRowHtml(d) {
     var bi = bluIdx(d);
@@ -2988,6 +3049,13 @@ try {
     if (dup) target = dup.id;
     A.ask = null;
     A.busy = true; A.msg = 'Salvo…'; renderSave();
+    /* serata nuova: servono le squadre di quella sera. Se quelle di Fazioni sono state salvate dopo la fine, prima si chiede */
+    var tnew = null;
+    if (!inArchive(target)) {
+      var of = S.parsed;
+      try { tnew = await newTeams(); } catch (e) { tnew = null; }
+      if (!tnew) { A.busy = false; A.msg = ''; renderSave(); var fs0 = S.parsed === of && $('#savebar select'); if (fs0) fs0.focus(); return; }
+    }
     try {
       var pk = L.pack(S.parsed, S.r, [S.names[0], S.names[1], S.swap ? '1' : ''], S.overrides);
       pk.id = pk.detail.id = pk.summary.id = target;
@@ -3000,13 +3068,19 @@ try {
         var oldP = {}; (old.players || []).forEach(function (p) { oldP[p.k] = p; });
         pk.summary.players.forEach(function (p) { var q = oldP[p.k]; if (q) ['Kh', 'Dh', 'Ah', 'Hh'].forEach(function (f) { if (p[f] == null && q[f] != null) p[f] = q[f]; }); });
       }
-      var bnow = resolveList(curBenchList());
-      pk.summary.bench = old && old.bench ? old.bench : bnow.map(function (p) { return p.k; });
-      pk.summary.benchN = old && old.benchN ? old.benchN : bnow.map(function (p) { return p.n; });
+      /* squadre complete: una battaglia già salvata tiene le sue (o resta senza, se non le ha); mai quelle di oggi */
+      if (old) { if (old.teams) Object.assign(pk.summary, keepTeams(old)); }
+      else if (tnew && tnew.t) {
+        pk.summary.teams = tnew.t.map(function (l) { return l.map(function (p) { return p.k; }); });
+        pk.summary.teamsN = tnew.t.map(function (l) { return l.map(function (p) { return p.n; }); });
+      }
+      var bnow = resolveList(!old && tnew && tnew.b || curBenchList());
+      if (old) ['bench', 'benchN'].forEach(function (f) { if (old[f]) pk.summary[f] = old[f]; }); /* vecchia senza panchina: resta senza */
+      else { pk.summary.bench = bnow.map(function (p) { return p.k; }); pk.summary.benchN = bnow.map(function (p) { return p.n; }); }
       await A.db.doc('dettagli/' + pk.id).set(pk.detail);
       detDrop(pk.id); /* prima di battaglie/: quella scrittura ridisegna le pagine */
       await A.db.doc('battaglie/' + pk.id).set(pk.summary);
-      S.savedId = pk.id; A.msg = dup ? 'Battaglia n. ' + numOf(pk.id) + ' sostituita.' : 'Salvata.';
+      S.tm = null; S.savedId = pk.id; A.msg = dup ? 'Battaglia n. ' + numOf(pk.id) + ' sostituita.' : 'Salvata.';
     } catch (e) {
       var c = e && e.code;
       if (c === 'invalid_argument') { A.canWrite = false; A.msg = 'Non hai il permesso di salvare.'; }
@@ -3068,6 +3142,8 @@ try {
     else if (act === 'save') saveCur();
     else if (act === 'saveyes') saveCur(true);
     else if (act === 'saveno') { A.ask = null; renderSave(); }
+    else if (act === 'teamyes' || act === 'teamskip') { if (S.tm) { S.tm.ok = act === 'teamyes' ? 1 : 2; saveCur(); } }
+    else if (act === 'teamno') { S.tm = null; renderSave(); }
     else if (act === 'open') openBattle(id);
     else if (act === 'del') { if (A.sel) { A.confirm = A.sel; A.msg = ''; renderArchive(); } }
     else if (act === 'delall') { A.confirm = '*'; A.msg = ''; renderArchive(); }
