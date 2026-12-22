@@ -2830,7 +2830,11 @@ try {
     PT.w = window.innerWidth;
     var fo = main.contains(document.activeElement) && document.activeElement.dataset.ptn; /* la pagina si ridisegna: il fuoco torna sul nome */
     Array.prototype.forEach.call(document.querySelectorAll('[data-ptv]'), function (b) { b.setAttribute('aria-pressed', b.dataset.ptv === PT.view ? 'true' : 'false'); });
-    main.innerHTML = PT.view === 'tempo' ? ptTimeHtml(ptTel()) : window.matchMedia && matchMedia('(max-width: 999px)').matches ? ptListHtml() : ptTreeHtml(main.clientWidth);
+    /* l'albero si rimpicciolisce per starci: se le scritte più piccole (14.5px) scendono sotto i 12px si usa l'elenco del telefono */
+    var minW = ptLayout(1360).min * 12 / 14.5, av = main.clientWidth;
+    var draw = function () { main.innerHTML = PT.view === 'tempo' ? ptTimeHtml(ptTel()) : av < minW ? ptListHtml() : ptTreeHtml(av); };
+    draw();
+    if (main.clientWidth !== av) { av = main.clientWidth; draw(); } /* è comparsa la barra di scorrimento: lo spazio è cambiato */
     if (fo) ptFocus(fo);
   }
   /* immagine dell'albero intero, sempre scura */
