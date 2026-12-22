@@ -12,6 +12,13 @@ self.addEventListener('fetch', function (e) {
   if (r.method !== 'GET') return;
   var u = new URL(r.url);
   if (u.origin !== location.origin) return;          /* Firebase e Google restano fuori dalla copia */
+  /* emoji animate: non cambiano, quindi si salvano alla prima richiesta e poi si usa la copia */
+  if (/\/emo\/[^\/]+\.webp$/.test(u.pathname)) {
+    e.respondWith(caches.match(r).then(function (m) {
+      return m || fetch(r).then(function (res) { if (res && res.ok) { var c2 = res.clone(); caches.open(NAME).then(function (c) { c.put(r, c2); }); } return res; });
+    }));
+    return;
+  }
   var nav = r.mode === 'navigate';
   /* pagina e file del sito: chiede sempre al server se sono cambiati (GitHub Pages li fa tenere in cache fino a 10 minuti) */
   var fromCache = function () { return caches.match(r).then(function (m) { return m || (nav ? caches.match('./') : undefined); }); };

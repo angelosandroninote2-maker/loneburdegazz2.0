@@ -713,89 +713,6 @@ dialog.pst::backdrop { background: rgba(5, 7, 9, .75); }
 #plotprint th:first-child, #plotprint td:first-child, #plotprint td.l, #plotprint th.l { text-align: left; }
 #plotprint .pp-foot { margin-top: 10px; font-size: 8.5pt; color: #6c7680; }
 
-/* pagina Record: il trono e le mattonelle */
-.rech { font-family: var(--f-body); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); margin: 22px 0 10px; }
-.rech:first-child { margin-top: 0; }
-.rectr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.rectile, .rectc { position: relative; overflow: hidden; text-align: left; font: inherit; color: var(--ink); cursor: pointer; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); min-width: 0; }
-.rectile:hover, .rectc:hover { border-color: var(--ink2); }
-.rectile:focus-visible, .rectc:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.recemo { position: absolute; right: 12px; top: 50%; transform: translateY(-50%) rotate(-12deg); font-size: 40px; line-height: 1; opacity: .85; pointer-events: none; user-select: none; }
-.rectc { display: flex; align-items: center; gap: 16px; padding: 18px 20px; background: linear-gradient(135deg, color-mix(in srgb, #f0a830 11%, var(--surface)), var(--surface) 70%); border-color: color-mix(in srgb, #f0a830 40%, var(--line)); }
-.rectc .av { width: 76px; height: 76px; font-size: 30px; }
-.rectc .recemo { font-size: 58px; right: 16px; }
-.rectc > div { min-width: 0; }
-.recl { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--logo-acc, #f0a830); }
-.recv { font-family: var(--f-display); font-weight: 900; font-size: 34px; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.recv small { font-family: var(--f-body); font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 4px; }
-.rectc .recv { font-size: 56px; line-height: 1; }
-.recsub { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-.rectc .recsub { padding-right: 66px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.recsub b { font-size: 16px; color: var(--ink); }
-.recgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.rectile { display: grid; gap: 4px; padding: 12px 14px; }
-.rectile h3 { font-family: var(--f-body); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rectile .recv { display: flex; align-items: center; gap: 8px; }
-.rectile .rvv { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; }
-.rectile .rvv small { margin-left: 0; }
-.rectile .rvv .reclive { margin-left: 2px; align-self: center; white-space: nowrap; }
-.rectile .recemo { position: static; transform: rotate(-12deg); font-size: 30px; flex: none; }
-.rectile .rvn { white-space: nowrap; }
-.recwho { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
-.recwho > span.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.recwho .av, .recwho .recsw { width: 24px; height: 24px; font-size: 11px; border-width: 1.5px; }
-.recsw { display: inline-block; flex: none; width: 24px; height: 24px; border-radius: 50%; }
-.rectc .recsw { width: 76px; height: 76px; }
-.rectile.empty { cursor: default; }
-.rectile.empty .note { font-size: 13px; }
-.rectile.shame { background: repeating-linear-gradient(135deg, var(--surface) 0 9px, color-mix(in srgb, var(--ink) 5%, var(--surface)) 9px 18px); border-style: dashed; }
-.rectile.shame .recv { color: var(--ink2); }
-.recinfo { font-size: 13px; color: var(--muted); margin: -4px 0 10px; }
-.recinfo summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
-.recinfo summary::-webkit-details-marker { display: none; }
-.recinfo summary i { font-style: normal; font-weight: 800; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
-.recinfo p { margin-top: 4px; max-width: 80ch; }
-.recfoot { font-size: 12px; color: var(--muted); margin-top: 18px; max-width: 110ch; }
-dialog.recdlg { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 0; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; }
-dialog.recdlg::backdrop { background: rgba(10, 12, 15, .55); }
-.recdlg .rdb { position: relative; padding: 10px 20px 20px; }
-.recdlg .grab { display: none; }
-.recdlg .x { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; padding: 8px; min-height: 40px; cursor: pointer; }
-.recdlg .recl { margin: 8px 70px 10px 0; }
-.recdlg .rdm { display: flex; align-items: center; gap: 14px; }
-.recdlg .rdm .av, .recdlg .rdm .recsw { width: 64px; height: 64px; font-size: 26px; }
-.recdlg .rdm > div { min-width: 0; }
-.recdlg .recv { font-size: 46px; line-height: 1; }
-.recdlg .rdn { font-weight: 800; font-size: 18px; overflow-wrap: anywhere; }
-.recdlg .rdpod { list-style: none; margin: 16px 0 0; padding: 10px 0 0; border-top: 1px dashed var(--line); display: grid; gap: 6px; }
-.recdlg .rdpod li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
-.recdlg .rdpod li span:last-child { font-family: var(--f-mono); font-size: 12px; color: var(--ink2); text-align: right; white-space: nowrap; }
-.recdlg .rdpod li span:first-child { min-width: 0; overflow-wrap: anywhere; }
-@media (max-width: 1099px) { .recgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rectr { grid-template-columns: 1fr; } }
-@media (max-width: 759px) {
-  .rectr { gap: 10px; }
-  .rectc { padding: 12px 14px; gap: 12px; }
-  .rectc .recsub { padding-right: 52px; }
-  .rectc .av, .rectc .recsw { width: 54px; height: 54px; font-size: 22px; }
-  .rectc .recv { font-size: 40px; }
-  .rectc .recemo { font-size: 40px; right: 12px; }
-  .recgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .rectile { padding: 10px 12px; }
-  .rectile h3 { font-size: 11px; letter-spacing: .06em; }
-  .rectile .recv { font-size: 26px; gap: 4px; }
-  .rectile .recwho { font-size: 14px; }
-  .rectile .recemo { font-size: 24px; }
-  dialog.recdlg { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: 0; max-height: 85vh; padding-bottom: env(safe-area-inset-bottom, 0px); }
-  dialog.recdlg[open] { animation: recup .22s ease-out; }
-  .recdlg .grab { display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 6px; }
-  .recdlg .rdb { padding-top: 10px; touch-action: none; }
-}
-.recact { display: flex; gap: 8px; margin-right: auto; align-self: center; }
-.recdlg .rdact { margin-top: 16px; display: flex; }
-.recdlg .rdact .btn { flex: 1; justify-content: center; min-height: 44px; }
-@keyframes recup { from { transform: translateY(100%); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { dialog.recdlg[open] { animation: none; } }
-.reclive { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; border: 1px solid currentColor; color: var(--logo-acc, #f0a830); margin-left: 6px; }
 
 @media (max-width: 760px) {
   .wrap { gap: 36px; }
@@ -1136,6 +1053,61 @@ body dialog.prd { width: min(480px, calc(100vw - 24px)); margin: auto; }
   .prxl { width: 100%; min-height: 52px; margin-top: 16px; }
   .ptl li { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 6px 12px; padding: 10px 0; } .ptl .bw { grid-column: 1 / -1; grid-row: 2; } .ptl .tx { grid-column: 1 / -1; grid-row: 3; font-size: 16px; } .ptl .pt { grid-row: 1; grid-column: 3; font-size: 26px; } .pb4 { height: 10px; }
 }
+@media (prefers-reduced-motion: reduce) { [data-emo] { animation: none !important; } }
+/* pagina Record: il trono, le righe che si aprono, l'albo della vergogna */
+#v-record h2, .rech { font-family: var(--f-display); font-weight: 800; font-size: 28px; line-height: 1.15; text-transform: none; letter-spacing: 0; }
+.rech { margin: 26px 0 4px; }
+#v-record .note { font-size: 17px; color: var(--ink2); max-width: none; }
+.recemo { display: inline-block; flex: none; transform: rotate(-12deg); line-height: 1.2; pointer-events: none; user-select: none; }
+.rectr { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.rectc { flex: 1 1 320px; min-width: 0; padding: 20px 22px 14px; background: var(--surface); }
+.rectc h3 { font-family: var(--f-display); font-weight: 700; font-size: 25px; line-height: 1.15; color: var(--acc-ink); }
+.rectop { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 96px; }
+.recbig { min-width: 0; font-family: var(--f-display); font-weight: 900; font-size: 84px; line-height: 1; }
+.recbig small { margin-left: 8px; font-weight: 700; font-size: 26px; }
+.rectc .recemo { font-size: 62px; }
+.recwho { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-bottom: 13px; font-size: 17px; line-height: 1.4; border-bottom: 1px solid var(--row-bd, var(--line)); }
+.recwho > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .recwho b { font-weight: 600; } .recwho span.w { display: block; color: var(--ink2); }
+.recwho .av { width: 44px; height: 44px; font-size: 18px; } .recwho .recsw { width: 44px; height: 44px; }
+.recgif { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; }
+.recgif:hover { border-color: var(--ink); } .recgif:disabled, #v-record .btn:disabled { opacity: .5; cursor: wait; }
+.recgif svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* record di una squadra: striscia del suo colore al posto della foto */
+.recsw { flex: none; display: inline-flex; justify-content: center; width: 34px; height: 34px; } .recsw::before { content: ""; width: 8px; height: 100%; background: var(--blu); } .recsw.r::before { background: var(--ros); }
+.recpod { list-style: none; margin: 0; padding: 0; font-size: 17px; }
+.recpod li { display: grid; grid-template-columns: 20px 28px minmax(0, 1fr) auto minmax(66px, auto); align-items: center; gap: 0 12px; min-height: 42px; }
+.recpod .rk { font-family: var(--f-display); font-weight: 700; font-size: 20px; color: var(--muted); } .recpod .av { width: 28px; height: 28px; font-size: 13px; } .recpod .recsw { width: 28px; height: 28px; }
+.recpod .nm { overflow-wrap: anywhere; line-height: 1.2; } .recpod .dt { color: var(--ink2); } .recpod .vl { font-family: var(--f-display); font-weight: 800; font-size: 23px; text-align: right; white-space: nowrap; }
+.rectc .recpod { padding-top: 7px; }
+.reclive { font-size: 16px; font-weight: 600; color: var(--acc-ink); white-space: nowrap; }
+.rcr { border-bottom: 1px solid var(--row-bd, var(--line)); }
+.rcr > summary, .rcr0 { display: grid; grid-template-columns: minmax(0, 440fr) 34px minmax(0, 236fr) minmax(0, 330fr) minmax(130px, auto) 44px 16px; align-items: center; gap: 0 12px; min-height: 60px; padding: 4px 4px 4px 0; font-size: 17px; line-height: 1.25; }
+.rcr > summary { cursor: pointer; list-style: none; } .rcr > summary::-webkit-details-marker { display: none; }
+.rcr > summary::after { content: "▼"; font-size: 15px; text-align: right; } .rcr[open] > summary::after { content: "▲"; }
+.rcr > summary:hover h4 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.rcr > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.rcr h4, .rcr0 h4 { margin: 0; font-size: 17px; font-weight: 600; } .rcr .av { width: 34px; height: 34px; font-size: 15px; }
+.rcr .nm { overflow-wrap: anywhere; } .rcr summary .nm { font-weight: 600; } .rcr .wh { color: var(--ink2); overflow-wrap: anywhere; }
+.rcr .vl0 { text-align: right; white-space: nowrap; } .rcr .vl0 b { font-family: var(--f-display); font-weight: 800; font-size: 34px; line-height: 1; } .rcr .vl0 small { margin-left: 6px; font-size: 17px; color: var(--ink2); }
+.rcr summary .recemo { font-size: 34px; text-align: center; } .rcr0 { border-bottom: 1px solid var(--row-bd, var(--line)); grid-template-columns: minmax(0, 440fr) minmax(0, 860fr); } .rcr0 p { margin: 0; }
+.rcb { display: flex; align-items: center; justify-content: space-between; gap: 12px 34px; padding: 4px 34px 16px 0; }
+.rcb .recpod { flex: 0 1 560px; min-width: 0; } .rcb .recpod .av { width: 28px; height: 28px; font-size: 13px; } .rcb > .recwhen { display: none; } .rcb > .note { flex: 1; }
+.rcb .rcg { display: flex; align-items: center; gap: 34px; flex: none; } .rcb .recemo { font-size: 76px; } .rcb .btn { min-height: 44px; padding: 0 16px; font-size: 17px; font-weight: 600; }
+#recmn { margin-top: 24px; } #recmn .inner { padding: 8px 0 14px; }
+.recrul { margin: 0; font-size: 17px; line-height: 1.45; } .recrul div { display: grid; grid-template-columns: 300px minmax(0, 800px); gap: 2px 20px; padding: 11px 0; border-bottom: 1px solid var(--row-bd, var(--line)); } .recrul dt { font-weight: 600; } .recrul dd { margin: 0; color: var(--ink2); }
+@media (max-width: 1099px) { .rcr > summary { grid-template-columns: minmax(0, 300fr) 34px minmax(0, 190fr) minmax(0, 240fr) minmax(110px, auto) 44px 16px; gap: 0 10px; } .recrul div { grid-template-columns: 220px minmax(0, 1fr); } }
+@media (max-width: 759px) {
+  #v-record h2, .rech { font-size: 24px; } #v-record .note { font-size: 16px; }
+  .rectr { gap: 6px; } .rectc { padding: 14px 16px 10px; } .rectc h3 { font-size: 23px; } .rectop { min-height: 74px; } .recbig { font-size: 64px; } .recbig small { font-size: 21px; } .rectc .recemo { font-size: 46px; }
+  .recwho, .recpod, .reclive { font-size: 16px; } .recwho { padding-bottom: 10px; } .recwho b { font-size: 17px; } .recpod li { grid-template-columns: 20px 28px minmax(0, 1fr) auto minmax(50px, auto); }
+  .rcr > summary { grid-template-columns: 22px minmax(0, 1fr) auto 32px 14px; gap: 2px 8px; min-height: 68px; padding: 8px 2px 8px 0; font-size: 16px; }
+  .rcr h4 { grid-column: 1 / 3; grid-row: 1; } .rcr summary .av, .rcr summary .recsw { grid-column: 1; grid-row: 2; width: 22px; height: 22px; font-size: 11px; } .rcr summary .recsw::before { width: 6px; } .rcr summary .nm { grid-column: 2; grid-row: 2; font-weight: 400; color: var(--ink2); }
+  .rcr summary .wh, .rcr .vl0 small { display: none; } .rcr .vl0 { grid-column: 3; grid-row: 1 / 3; } .rcr .vl0 b { font-size: 29px; } .rcr summary .recemo { grid-column: 4; grid-row: 1 / 3; font-size: 27px; } .rcr > summary::after { grid-column: 5; grid-row: 1 / 3; }
+  .rcr0 { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 68px; font-size: 16px; }
+  .rcb { display: block; padding: 0 0 14px; } .rcb > .recwhen { display: block; margin: 0 0 4px; font-size: 16px; color: var(--ink2); } .rcb .rcg { flex-direction: row-reverse; justify-content: space-between; margin-top: 10px; } .rcb .recemo { font-size: 64px; margin-right: 6px; }
+  .recrul { font-size: 16px; } .recrul div { grid-template-columns: minmax(0, 1fr); }
+  .recout { display: flex; gap: 8px; margin-top: 14px; } .recout .btn { flex: 1; min-height: 48px; justify-content: center; font-size: 17px; font-weight: 600; }
+}
 /* ---- cerimonia di chiusura stagione (sempre scura: i colori non seguono il tema della pagina) ---- */
 dialog.cer { --bg: #0f1215; --surface: #171b1f; --ink: #eceef0; --ink2: #d0d6db; --muted: #b6bec5; --line: #4a535b; --row-bd: #2f363c; --blu: #3987e5; --ros: #e5484d; --blu-ink: #7db0f0; --ros-ink: #ff8a8d; --focus: #eceef0; --acc: #f5a83a; --tile: #20252a;
   --gold: #f5a83a; --gold2: #ffd77a; --silv: #aeb7bf; --silv2: #dfe4e8; --bron: #c7834a; --bron2: #e8ab7c;
@@ -1345,9 +1317,10 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
 
   <div class="view" id="v-record" hidden>
     <section class="sec">
-      <header><h2>Albo dei record</h2><div class="recact"><button type="button" class="btn go sm" data-recpng="albo">Scarica PNG</button><button type="button" class="btn ghost sm" data-recpng="albo" data-share="1" id="recshare" hidden>Condividi</button></div><p id="recnote"></p></header>
+      <div class="prhd"><h2>Record</h2><p id="recnote"></p>
+        <button type="button" class="btn od" data-recpng="albo">Scarica immagine</button><button type="button" class="btn ghost od" data-recpng="albo" data-share="1" hidden>Condividi</button></div>
       <div id="rec"></div>
-      <dialog id="recdlg" class="recdlg" aria-labelledby="recdt"><div class="rdb" id="recdb"></div></dialog>
+      <div class="om"><div class="recout"><button type="button" class="btn" data-recpng="albo">Scarica immagine</button><button type="button" class="btn ghost" data-recpng="albo" data-share="1" hidden>Condividi</button></div></div>
     </section>
   </div>
 
@@ -3890,15 +3863,15 @@ try {
   }
   var PR = { show: 'cur', id: null }; /* show: stagione in corso o tutte; id: serata vista sul telefono (null = l'ultima) */
   var PGIO = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
-  /* aprendo Fazioni o Presenze i menu sono chiusi e Presenze riparte dall'ultima serata */
+  /* aprendo Fazioni, Presenze o Record i menu sono chiusi e Presenze riparte dall'ultima serata */
   function menuReset(v) {
     if (v === 'presenze' && PR) { PR.show = 'cur'; PR.id = null; $('#presmsg').textContent = ''; }
-    if (v === 'fazioni' || v === 'presenze') Array.prototype.forEach.call(document.querySelectorAll('#v-' + v + ' details.mnu'), function (d) { d.open = false; });
+    if (v === 'fazioni' || v === 'presenze' || v === 'record') Array.prototype.forEach.call(document.querySelectorAll('#v-' + v + ' details[name]'), function (d) { d.open = false; });
   }
   /* uno solo aperto alla volta: dove il browser non conosce l'attributo "name" lo fa questo */
   if (!('name' in HTMLDetailsElement.prototype)) document.addEventListener('toggle', function (e) {
-    var t = e.target; if (!t.open || !t.classList || !t.classList.contains('mnu')) return;
-    Array.prototype.forEach.call(document.querySelectorAll('details.mnu[name="' + t.getAttribute('name') + '"]'), function (d) { if (d !== t) d.open = false; });
+    var t = e.target; if (!t.open || !t.getAttribute('name')) return;
+    Array.prototype.forEach.call(document.querySelectorAll('details[name="' + t.getAttribute('name') + '"]'), function (d) { if (d !== t) d.open = false; });
   }, true);
   function presName(n) { return esc(n).replace(/([a-z0-9])([A-Z])/g, '$1<wbr>$2').replace(/([\]_])/g, '$1<wbr>'); }
   function presTxt(c) { return c.c === 'r' ? 'assente' : c.c === 'n' ? '–' : c.t || '✓'; }
@@ -4637,7 +4610,7 @@ function festaVia(cv) {
   function openCer(C) {
     CER.c = C;
     var dlg = $('#cerdlg');
-    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'cerdlg'; dlg.className = 'cer'; dlg.tabIndex = -1; dlg.setAttribute('aria-labelledby', 'certitle'); dlg.addEventListener('close', cerStop); document.body.appendChild(dlg); }
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'cerdlg'; dlg.className = 'cer'; dlg.tabIndex = -1; dlg.setAttribute('aria-labelledby', 'certitle'); dlg.addEventListener('close', cerStop); document.body.appendChild(dlg); animaEmoji(dlg); }
     function pd(p, i) {
       return '<div class="pd p' + (i + 1) + '">' + (p ? (i ? '' : CROWN) + avHtml(p.k, p.n, 'sqn') + '<b>' + esc(p.n) + '</b>' : '') + '<div class="stp"><big>' + (i + 1) + '</big>' + (p ? '<strong>' + plural(p.p, 'punto', 'punti') + '</strong><span>' + p.K + ' kill</span>' : '') + '</div></div>';
     }
@@ -5378,44 +5351,63 @@ function festaVia(cv) {
   }
   function recDisp(r, e) { return e.disp || String(e.v); }
   function recUnit(r, e) { return r.id === 'ne' || r.id === 'vo' || r.id === 'mv' || r.id === 'mc' || r.id === 'xp' ? '' : e.v === 1 && r.id === 'xv' ? 'volta' : e.v === 1 && r.id === 'ta' ? 'assenza' : e.v === 1 && r.id === 'tr' ? 'ritardo' : e.v === 1 && r.id === 'xs' ? 'suicidio' : e.v === 1 && r.id === 'xc' ? 'avviso' : (e.v === 1 && r.id === 'ts' ? 'serata' : e.v === 1 && r.id === 'pv' ? 'lunedì' : e.v === 1 && r.id === 'co' ? 'medaglia' : r.u); }
-  var REC = { det: null };
+  var REC = { det: null, seq: 0 };
+  /* unità scritte in pagina e nella GIF: qui si legge anche "minuti"; le immagini PNG restano com'erano */
+  function recUv(r, e) { return r.id === 'mv' ? 'minuti' : r.id === 'ms' ? 'kill' : recU(r, e); }
+  function recTel() { return !!(window.matchMedia && matchMedia('(max-width: 759px)').matches); }
   async function renderRec() {
     var box = $('#rec'); if (!box) return;
-    var docs = (A.docs || []).filter(function (d) { return d.date >= RULES_SINCE; }).sort(function (a, b) { return a.ts - b.ts; });
-    $('#recnote').textContent = 'Dal ' + dmy(RULES_SINCE) + ' (divieto di AWP, SCAR-20 e G3SG1) · ' + plural(docs.length, 'serata', 'serate');
+    var seq = ++REC.seq, docs = (A.docs || []).filter(function (d) { return d.date >= RULES_SINCE; }).sort(function (a, b) { return a.ts - b.ts; });
+    $('#recnote').textContent = plural(docs.length, 'serata', 'serate') + ', dal ' + dmy(RULES_SINCE);
+    Array.prototype.forEach.call(document.querySelectorAll('#v-record [data-share]'), function (b) { b.hidden = !canShareFiles(); });
     if (!docs.length) { box.innerHTML = '<div class="empty">I record compaiono dopo la prima battaglia salvata dal ' + dmy(RULES_SINCE) + '.</div>'; return; }
     var need = docs.some(function (d) { return !PL.det || PL.det[d.id] === undefined; });
-    if (need) { if (!box.innerHTML) box.innerHTML = '<p class="note">Carico i record…</p>'; await plotDetails(docs); if (S.view !== 'record') return; }
-    var E = recEntries(docs, PL.det);
+    if (need) { if (!box.innerHTML) box.innerHTML = '<p class="note">Carico i record…</p>'; await plotDetails(docs); if (S.view !== 'record' || seq !== REC.seq) return; }
+    var E = recEntries(docs, PL.det), LS = recLists();
     REC.E = E;
-    function pic(a) { return a.k ? avHtml(a.k, a.n, 'sqn') : '<span class="recsw" style="background:var(--' + (a.team === 'Rossa' ? 'ros' : 'blu') + ')" aria-hidden="true"></span>'; }
-    function val(r, a) { return '<div class="recv">' + esc(recDisp(r, a)) + (recU(r, a) ? '<small>' + recU(r, a) + '</small>' : '') + '</div>'; }
+    function pic(a) { return a.k ? avHtml(a.k, a.n, teamCls(a.k)) : '<span class="recsw' + (a.team === 'Rossa' ? ' r' : '') + '" aria-hidden="true"></span>'; }
+    function unit(r, a) { return recUv(r, a) ? '<small>' + recUv(r, a) + '</small>' : ''; }
     function emo(r) { return REC_EMO[r.id] ? '<span class="recemo" aria-hidden="true">' + REC_EMO[r.id] + '</span>' : ''; }
-    var live = '<span class="reclive">in corso</span>';
+    function live(a) { return a.live ? ' <span class="reclive">in corso</span>' : ''; }
+    function when(r, a) { return esc(recWhenV(r, a)) + live(a); }
+    var ICD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>', ICS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8 12 3.5 16.5 8M5 12v8h14v-8"/></svg>', shr = canShareFiles();
+    function podium(r, R) {
+      return R.length > 1 ? '<ol class="recpod" start="2">' + R.slice(1, 3).map(function (e, i) {
+        return '<li><span class="rk">' + (i + 2) + '</span>' + pic(e) + '<span class="nm">' + esc(e.n) + live(e) + '</span><span class="dt" title="' + dmy(e.d) + '">' + recShort(dmy(e.d)) + '</span><span class="vl">' + esc(recDisp(r, e)) + '</span></li>'; }).join('') + '</ol>' : '<p class="note">Nessun altro in classifica.</p>';
+    }
     function throne(r) {
-      var a = recRank(E[r.id], true)[0];
-      if (!a) return '<div class="rectc"><div><span class="recl">' + r.t + '</span><p class="note">Ancora nessun dato.</p></div>' + emo(r) + '</div>';
-      return '<button type="button" class="rectc" data-rec="' + r.id + '" aria-haspopup="dialog" aria-label="' + esc(r.t + ': ' + recDisp(r, a) + ' ' + recU(r, a) + ', ' + a.n + '. Apri il podio') + '">' + pic(a) +
-        '<div><span class="recl">' + r.t + '</span>' + val(r, a) + '<div class="recsub" title="' + esc(a.n) + ' · ' + recShort(recWhen(r, a)) + '"><b>' + esc(a.n) + '</b> · ' + recShort(recWhen(r, a)) + (a.live ? live : '') + '</div></div>' + emo(r) + '</button>';
+      var R = recRank(E[r.id], true), a = R[0];
+      if (!a) return '<section class="rectc"><h3>' + r.t + '</h3><div class="rectop"><p class="note">Ancora nessun dato.</p>' + emo(r) + '</div></section>';
+      return '<section class="rectc"><h3>' + r.t + '</h3><div class="rectop"><div class="recbig">' + esc(recDisp(r, a)) + unit(r, a) + '</div>' + emo(r) + '</div>' +
+        '<div class="recwho">' + pic(a) + '<div><b>' + esc(a.n) + '</b><span class="w" title="' + recWhen(r, a) + '">' + when(r, a) + '</span></div>' +
+        '<button type="button" class="recgif" data-recpng="' + r.id + '" aria-label="Scarica o condividi la GIF: ' + r.t + '" title="GIF del record"><span class="od">' + ICD + '</span><span class="om">' + (shr ? ICS : ICD) + '</span></button></div>' + podium(r, R) + '</section>';
     }
-    function tile(r) {
-      var a = recRank(E[r.id], true)[0], cl = 'rectile' + (r.sh ? ' shame' : '');
-      if (!a) return '<div class="' + cl + ' empty"><h3 title="' + r.t + '">' + r.t + '</h3><p class="note">Ancora nessun dato.</p>' + emo(r) + '</div>';
-      return '<button type="button" class="' + cl + '" data-rec="' + r.id + '" aria-haspopup="dialog" aria-label="' + esc(r.t + ': ' + recDisp(r, a) + ' ' + recU(r, a) + ', ' + a.n + (a.live ? ', in corso' : '') + '. Apri il podio') + '"><h3 title="' + r.t + '">' + r.t + '</h3>' +
-        '<div class="recv"><span class="rvv"><span class="rvn">' + esc(recDisp(r, a)) + '</span>' + (recU(r, a) ? '<small>' + recU(r, a) + '</small>' : '') + (a.live ? live : '') + '</span>' + emo(r) + '</div>' +
-        '<div class="recwho">' + pic(a) + '<span class="nm">' + esc(a.n) + '</span></div></button>';
+    function row(r) {
+      var R = recRank(E[r.id], true), a = R[0];
+      if (!a) return '<div class="rcr0"><h4>' + r.t + '</h4><p class="note">Ancora nessun dato</p></div>';
+      return '<details class="rcr" name="rec" data-rk="' + r.id + '"><summary><h4>' + r.t + '</h4>' + pic(a) + '<span class="nm">' + esc(a.n) + '</span><span class="wh" title="' + recWhen(r, a) + '">' + when(r, a) + '</span><span class="vl0"><b>' + esc(recDisp(r, a)) + '</b>' + unit(r, a) + '</span>' + emo(r) + '</summary>' +
+        '<div class="rcb"><p class="recwhen">' + (recUv(r, a) ? esc(recDisp(r, a)) + ' ' + recUv(r, a) + ', ' : '') + when(r, a) + '</p>' + podium(r, R) +
+        '<div class="rcg">' + emo(r) + '<button type="button" class="btn ghost" data-recpng="' + r.id + '"><span class="od">Scarica GIF</span><span class="om">' + (shr ? 'Condividi GIF' : 'Scarica GIF') + '</span></button></div></div></details>';
     }
-    var byId = {}; REC_DEF.forEach(function (r) { byId[r.id] = r; });
-    var LS = recLists(), norm = LS.norm, sham = LS.sham;
+    var RUL = [
+      ['Quali serate', 'Quelle dal ' + dmy(RULES_SINCE) + ', da quando sono vietati AWP, SCAR-20 e G3SG1.'],
+      ['A parità', 'Vale chi ci è arrivato prima. Nel voto del pagellone vince la prestazione più netta rispetto agli altri presenti.'],
+      ['In corso', 'La serie non si è ancora interrotta.'],
+      ['Mappa più veloce e più combattuta', 'Solo mappe finite al limite di ' + L.MAX_KILL + ' kill. Il tempo va dall’inizio alla fine della mappa.'],
+      ['Danni', 'Solo dalle serate con le statistiche di precisione, dal 06/12/2026.'],
+      ['Peggior K/D e precisione', 'K/D dalle 30 morti in su. Precisione dai 100 colpi in su, solo nelle serate con le statistiche di precisione.'],
+      ['Vittima preferita', 'Chi è stato ucciso più volte dallo stesso avversario in una serata.'],
+      ['Assenze e ritardi', 'Vengono da Presenze: assenza è il rosso (non ha giocato e non era in panchina), ritardo è il giallo o l’arancione. Una serata in verde o in panchina interrompe le serie; un’assenza interrompe quella dei ritardi.']];
+    var op = {}; Array.prototype.forEach.call(box.querySelectorAll('details[open]'), function (d) { op[d.dataset.rk] = 1; }); /* i dati si aggiornano: resta aperto quello che era aperto */
     REC.n = docs.length;
-    var rsh = $('#recshare'); if (rsh) rsh.hidden = !canShareFiles();
-    box.innerHTML = '<h3 class="rech">Il trono</h3><div class="rectr">' + REC_TRONO.map(function (id) { return throne(byId[id]); }).join('') + '</div>' +
-      '<h3 class="rech">Tutti i record · tocca per il podio</h3><div class="recgrid">' + norm.map(tile).join('') + '</div>' +
-      '<h3 class="rech">Albo della vergogna</h3><details class="recinfo"><summary><i aria-hidden="true">i</i>I primati che nessuno vuole: come si contano</summary><p>K/D dalle 30 morti in su; precisione dai 100 colpi in su, solo nelle serate con le statistiche di precisione. Vittima preferita: chi è stato ucciso più volte dallo stesso avversario in una serata. Assenze e ritardi vengono dalla pagina Presenze: assenza = lunedì in rosso (non ha giocato e non era in panchina), ritardo = lunedì in giallo o arancione. Una serata in verde o in panchina interrompe le serie, un’assenza interrompe quella dei ritardi.</p></details>' +
-      '<div class="recgrid">' + sham.map(tile).join('') + '</div><p class="recfoot">A parità vale chi ci è arrivato prima. Nel voto del pagellone, a parità di voto vince la prestazione più netta rispetto agli altri presenti. “In corso” vuol dire che la serie non si è ancora interrotta. Mappa più veloce e più combattuta contano solo le mappe finite al limite di ' + L.MAX_KILL + ' kill; il tempo va dall’inizio della mappa alla fine. I danni ci sono solo dalle serate con le statistiche di precisione (dal 6 dicembre 2026).</p>';
+    box.innerHTML = '<div class="rectr">' + LS.thr.map(throne).join('') + '</div><h3 class="rech">Gli altri record</h3>' + LS.norm.map(row).join('') +
+      '<div id="recmn"><details class="mnu" name="recmenu" data-rk="sham"><summary><b>Albo della vergogna</b><span>' + LS.sham.length + ' primati che nessuno vuole</span></summary><div class="inner">' + LS.sham.map(row).join('') + '</div></details>' +
+      '<details class="mnu" name="recmenu" data-rk="rul"><summary><b>Come si contano</b><span>Le regole dei record</span></summary><div class="inner"><dl class="recrul">' + RUL.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl></div></details></div>';
+    Array.prototype.forEach.call(box.querySelectorAll('details'), function (d) { if (op[d.dataset.rk]) d.open = true; });
   }
-  /* data corta gg/mm, per le schede del trono */
+  /* data corta gg/mm */
   function recShort(t) { return String(t).replace(/(\d\d\/\d\d)\/\d{4}/g, '$1'); }
+  function recWhenV(r, a) { return recShort(recWhen(r, a, 1)).replace(' · ', ', '); }
   function recWhen(r, a, raw) { return r.id === 'ts' || r.id === 'pv' || r.id === 'co' || r.id === 'xa' || r.id === 'xr' || r.id === 'ta' || r.id === 'tr' ? a.x : dmy(a.d) + (a.x ? ' · ' + (raw ? a.x : esc(a.x)) : ''); }
   function recLists() {
     var byId = {}; REC_DEF.forEach(function (r) { byId[r.id] = r; });
@@ -5423,38 +5415,6 @@ function festaVia(cv) {
       norm: REC_ORD.map(function (id) { return byId[id]; }).concat(REC_DEF.filter(function (r) { return !r.sh && REC_TRONO.indexOf(r.id) < 0 && REC_ORD.indexOf(r.id) < 0; })),
       sham: REC_DEF.filter(function (r) { return r.sh; }) };
   }
-  /* dettaglio di un record: pannello dal basso su telefono, finestrella al centro su computer */
-  function recOpen(id) {
-    var dlg = $('#recdlg'), body = $('#recdb'), r = REC_DEF.filter(function (x) { return x.id === id; })[0];
-    if (!dlg || !r || !REC.E) return;
-    var R = recRank(REC.E[r.id], true), a = R[0]; if (!a) return;
-    if (dlg.parentNode !== document.body) document.body.appendChild(dlg);
-    if (!dlg._w) { dlg._w = 1; dlg.addEventListener('close', function () { ovPop(); }); }
-    var pic = a.k ? avHtml(a.k, a.n, 'sqn') : '<span class="recsw" style="background:var(--' + (a.team === 'Rossa' ? 'ros' : 'blu') + ')" aria-hidden="true"></span>';
-    body.innerHTML = '<span class="grab" aria-hidden="true"></span><button type="button" class="x" data-recx>Chiudi</button>' +
-      '<h2 class="recl" id="recdt">' + r.t + '</h2><div class="rdm">' + pic + '<div><div class="recv">' + esc(recDisp(r, a)) + (recU(r, a) ? '<small>' + recU(r, a) + '</small>' : '') + '</div>' +
-      '<div class="rdn">' + esc(a.n) + (a.live ? '<span class="reclive">in corso</span>' : '') + '</div><div class="recsub">' + recWhen(r, a) + '</div></div></div>' +
-      (R.length > 1 ? '<ol class="rdpod">' + R.slice(1, 3).map(function (e, i) { return '<li><span>' + (i + 2) + '. ' + esc(e.n) + (e.live ? ' · in corso' : '') + '</span><span>' + esc(recDisp(r, e)) + (recU(r, e) ? ' ' + recU(r, e) : '') + ' · ' + dmy(e.d) + '</span></li>'; }).join('') + '</ol>' : '<p class="note" style="margin-top:14px">Nessun altro in classifica.</p>') +
-      '<div class="rdact"><button type="button" class="btn go" data-recpng="' + r.id + '"' + (canShareFiles() ? ' data-share="1">Condividi questo record' : '>Scarica PNG') + '</button></div>';
-    body.style.transform = '';
-    try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
-    ovPush();
-  }
-  function recClose() { var d = $('#recdlg'); if (!d || !d.open) return; try { d.close(); } catch (e) { d.removeAttribute('open'); } }
-  document.addEventListener('click', function (e) {
-    var t = e.target; if (!t || !t.closest) return;
-    var b = t.closest('[data-rec]'); if (b && !t.closest('#recdlg')) { recOpen(b.getAttribute('data-rec')); return; }
-    if (t.closest('[data-recx]') || t.id === 'recdlg') recClose();
-  });
-  (function () {
-    var y0 = null, dy = 0;
-    document.addEventListener('pointerdown', function (e) { var b = e.target.closest && e.target.closest('#recdb'); if (!b || e.target.closest('button') || !matchMedia('(max-width: 759px)').matches) return; y0 = e.clientY; dy = 0; b.style.transition = 'none'; });
-    document.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); $('#recdb').style.transform = dy ? 'translateY(' + dy + 'px)' : ''; });
-    function end() { if (y0 === null) return; var b = $('#recdb'); y0 = null; b.style.transition = 'transform .15s'; if (dy > 80) { b.style.transform = ''; recClose(); } else b.style.transform = ''; dy = 0; }
-    document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
-  })();
-  window.addEventListener('popstate', function () { if (!(history.state && history.state.lbgOv)) recClose(); });
-
   /* ---------- immagini PNG dell'albo: Scarica / Condividi ---------- */
   var REC_EF = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
   function recToday(sep) { var d = new Date(); return ('0' + d.getDate()).slice(-2) + sep + ('0' + (d.getMonth() + 1)).slice(-2) + sep + d.getFullYear(); }
@@ -5587,49 +5547,107 @@ function festaVia(cv) {
     x.textAlign = 'center'; x.fillStyle = '#838c95'; x.font = '600 20px ' + o.BODY; x.fillText('LONEBURDEGAZZ 2.0', W / 2, H - 28);
     return recBlob(cv);
   }
-  /* card quadrata 1080x1080 di un record, per WhatsApp */
-  async function recCardBlob(id) {
-    var r = recLists().byId[id]; if (!r || !REC.E) return null;
-    var R = recRank(REC.E[r.id], true).slice(0, 3), a = R[0]; if (!a) return null;
-    var imgs = await recCvPrep(R), S2 = 1080, P = 70;
-    var cv = document.createElement('canvas'); cv.width = cv.height = S2;
-    var x = cv.getContext('2d'), o = recCv(x, imgs);
-    o.bg(S2, S2);
-    if (r.sh) {
-      x.save(); o.stripes(0, 0, S2, S2, .04); x.restore();
-      x.save(); x.setLineDash([14, 10]); x.lineWidth = 3; x.strokeStyle = '#4a545e'; o.rr(28, 28, S2 - 56, S2 - 56, 22); x.stroke(); x.restore();
-    } else {
-      var rg = x.createRadialGradient(S2 * .8, 0, 40, S2 * .8, 0, S2 * .9); rg.addColorStop(0, 'rgba(240,168,48,0.20)'); rg.addColorStop(1, 'rgba(240,168,48,0)'); x.fillStyle = rg; x.fillRect(0, 0, S2, S2);
-      x.save(); x.lineWidth = 3; x.strokeStyle = 'rgba(240,168,48,0.55)'; o.rr(28, 28, S2 - 56, S2 - 56, 22); x.stroke(); x.restore();
-    }
-    x.textAlign = 'left'; o.ls('5px'); x.fillStyle = r.sh ? '#b3bac1' : '#f0a830'; x.font = '800 26px ' + o.BODY; x.fillText(r.sh ? 'ALBO DELLA VERGOGNA' : 'ALBO DEI RECORD', P, 104);
-    x.fillStyle = '#838c95'; x.font = '700 20px ' + o.BODY; x.fillText((F.clan || 'Clan Lonewolf').trim().toUpperCase(), P, 138); o.ls('0px');
-    o.emo(r.id, S2 - 190, 200, 190);
-    /* titolo su al massimo 2 righe, lontano dall'emoji */
-    x.fillStyle = '#eceef0'; x.font = '900 78px ' + o.DISP;
-    var words = r.t.toUpperCase().split(' '), lines = [], line = '', TWm = 680;
-    words.forEach(function (wd) { var t2 = line ? line + ' ' + wd : wd; if (x.measureText(t2).width > TWm && line) { lines.push(line); line = wd; } else line = t2; });
-    lines.push(line); if (lines.length > 2) lines = [lines[0], lines.slice(1).join(' ')];
-    lines.forEach(function (l, k) { x.fillText(o.fit(l, TWm), P, 240 + k * 78); });
-    var ty = 240 + (lines.length - 1) * 78, cx = P + 110;
-    o.pic(a, cx, ty + 200, 110);
-    var tx = P + 250, mw = S2 - P - tx;
-    o.val(r, a, tx, ty + 190, 150, 42, mw);
-    x.textAlign = 'left'; x.fillStyle = '#eceef0'; x.font = '700 50px ' + o.BODY; x.fillText(o.fit(a.n, mw), tx, ty + 256);
-    var wtxt = recWhen(r, a, 1) + (a.live ? '  ·  IN CORSO' : '');
-    x.fillStyle = '#9aa3ab'; x.font = '500 32px ' + o.BODY; x.fillText(o.fit(wtxt, mw), tx, ty + 306);
-    var dy = ty + 368;
-    x.save(); x.setLineDash([10, 8]); x.strokeStyle = '#3a434c'; x.lineWidth = 2; x.beginPath(); x.moveTo(P, dy); x.lineTo(S2 - P, dy); x.stroke(); x.restore();
-    if (R.length < 2) { x.fillStyle = '#9aa3ab'; x.font = '500 32px ' + o.BODY; x.fillText('Nessun altro in classifica.', P, dy + 70); }
-    R.slice(1).forEach(function (e, i) {
-      var y = dy + 76 + i * 92, u = recU(r, e), right = recDisp(r, e) + (u ? ' ' + u : '') + '  ·  ' + dmy(e.d) + (e.live ? '  ·  in corso' : '');
-      o.pic(e, P + 32, y - 12, 32);
-      x.textAlign = 'right'; x.fillStyle = '#b3bac1'; x.font = '600 30px ' + o.BODY; right = o.fit(right, 520); x.fillText(right, S2 - P, y);
-      var rw = x.measureText(right).width;
-      x.textAlign = 'left'; x.fillStyle = '#eceef0'; x.font = '700 36px ' + o.BODY; x.fillText(o.fit((i + 2) + '. ' + e.n, S2 - P - rw - 30 - (P + 82)), P + 82, y);
+  /* ---------- emoji animate ---------- */
+/* emoji animate: per ognuna simbolo, quanti fotogrammi 120x120 nella striscia emo/<id>.webp, durata in ms */
+var EMO = {mk: ['💀', 39, 3066],ek: ['☠', 39, 3066],co: ['🏅', 28, 2100],ms: ['🔥', 26, 2016],mh: ['🎯', 28, 2100],md: ['💥', 28, 2100],mv: ['⚡', 39, 3024],mc: ['⚔', 28, 2100],vo: ['📝', 28, 2100],ne: ['🧹', 28, 2100],ts: ['🏆', 28, 2100],pv: ['✅', 28, 2100],xd: ['🪦', 28, 2100],xc: ['⛺', 28, 2100],xk: ['📉', 28, 2100],xp: ['🙈', 38, 2940],xv: ['😵', 39, 3066],xs: ['🤦', 39, 3066],xa: ['👻', 39, 3066],xr: ['🐢', 39, 3024],ta: ['🛋', 28, 2100],tr: ['⏰', 20, 1554]};
+var EMOK = {}; Object.keys(EMO).forEach(function (k) { EMOK[EMO[k][0]] = k; });
+var EMORE = new RegExp('(' + Object.keys(EMOK).join('|') + ')\\uFE0F?', 'gu');
+/* sostituisce ogni emoji del testo con la versione animata; se l'immagine non arriva resta l'emoji normale */
+function animaEmoji(root) {
+  if (!root) return function () {};
+  var fermo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, doc = root.ownerDocument;
+  if (!doc.getElementById('emo-css')) { var st = doc.createElement('style'); st.id = 'emo-css'; st.textContent = '@keyframes emo-gira{from{background-position-x:0%}to{background-position-x:100%}}'; doc.head.appendChild(st); }
+  function una(s, k) {
+    var e = EMO[k], im = new Image();
+    im.onload = function () { if (!s.isConnected && !s.parentNode) return; s.textContent = ''; s.setAttribute('data-emo', k); s.style.cssText = 'display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.24em; background: url(emo/' + k + '.webp) 0 0 / ' + e[1] * 100 + '% 100% no-repeat' + (fermo ? '' : '; animation: emo-gira ' + e[2] + 'ms steps(' + e[1] + ', jump-none) infinite'); };
+    im.src = 'emo/' + k + '.webp';
+  }
+  function cerca(n) {
+    var w = doc.createTreeWalker(n, 4), L = [], t; if (n.nodeType === 3) L.push(n); while ((t = w.nextNode())) L.push(t);
+    L.forEach(function (t) {
+      var p = t.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(p.nodeName) || p.hasAttribute('data-e') || t.nodeValue.search(EMORE) < 0) return;
+      var f = doc.createDocumentFragment(), i = 0;
+      t.nodeValue.replace(EMORE, function (m, c, o) { if (o > i) f.appendChild(doc.createTextNode(t.nodeValue.slice(i, o))); var s = doc.createElement('span'); s.setAttribute('data-e', ''); s.setAttribute('aria-hidden', 'true'); s.textContent = m; f.appendChild(s); una(s, EMOK[c]); i = o + m.length; return m; });
+      if (i < t.nodeValue.length) f.appendChild(doc.createTextNode(t.nodeValue.slice(i)));
+      p.replaceChild(f, t);
     });
-    x.textAlign = 'center'; x.fillStyle = '#838c95'; x.font = '600 22px ' + o.BODY; x.fillText('LONEBURDEGAZZ 2.0  ·  ' + recToday('/'), S2 / 2, S2 - 56);
-    return recBlob(cv);
+  }
+  cerca(root);
+  var ob = new MutationObserver(function (L) { L.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if ((n.nodeType === 1 || n.nodeType === 3) && n.isConnected) cerca(n); }); }); });
+  ob.observe(root, { childList: true, subtree: true });
+  return function () { ob.disconnect(); };
+}
+  ['#rec', '#salbo', '#awards', '#pstbody'].forEach(function (s) { animaEmoji($(s)); }); /* la cerimonia parte da openCer */
+/* GIF animata di un record: sfondo fermo, si muove solo l'emoji */
+function gifTavolozza(px, max) {
+  var conta = {}, i, c; for (i = 0; i < px.length; i += 4) { c = (px[i] >> 3) << 10 | (px[i + 1] >> 3) << 5 | px[i + 2] >> 3; conta[c] = (conta[c] || 0) + 1; }
+  var P = Object.keys(conta).map(function (k) { k = +k; return [(k >> 10) * 8 + 4, (k >> 5 & 31) * 8 + 4, (k & 31) * 8 + 4, Math.sqrt(conta[k])]; }), S = [P];
+  function lato(s) { var b = [0, -1]; [0, 1, 2].forEach(function (q) { var a = 256, z = 0; s.forEach(function (p) { a = Math.min(a, p[q]); z = Math.max(z, p[q]); }); if (z - a > b[1]) b = [q, z - a]; }); return b; }
+  while (S.length < max) {
+    var m = -1, mv = 0; S.forEach(function (s, j) { if (s.length < 2) return; if (!s.l) { s.l = lato(s); s.w = s.reduce(function (a, p) { return a + p[3]; }, 0); } var v = s.l[1] * Math.sqrt(s.w); if (v > mv) { mv = v; m = j; } });
+    if (m < 0) break; var s = S[m], q = s.l[0], h = 0, t = 0; s.sort(function (a, b) { return a[q] - b[q]; });
+    while (t < s.length - 1 && h + s[t][3] < s.w / 2) h += s[t++][3]; t = Math.max(1, t); S.splice(m, 1, s.slice(0, t), s.slice(t));
+  }
+  return S.map(function (s) { var w = 0, r = [0, 0, 0]; s.forEach(function (p) { w += p[3]; for (var j = 0; j < 3; j++) r[j] += p[j] * p[3]; }); return r.map(function (v) { return Math.min(255, Math.round(v / w)); }); });
+}
+function gifLzw(ix, out) {
+  var clear = 256, fine = 257, size = 9, next = 258, D = new Map(), acc = 0, nb = 0, bl = [], cur = ix[0];
+  function byte(b) { bl.push(b); if (bl.length === 255) { out.push(255); for (var j = 0; j < 255; j++) out.push(bl[j]); bl = []; } }
+  function put(c) { acc |= c << nb; nb += size; while (nb >= 8) { byte(acc & 255); acc >>>= 8; nb -= 8; } }
+  out.push(8); put(clear);
+  for (var i = 1; i < ix.length; i++) {
+    var k = cur << 8 | ix[i], v = D.get(k);
+    if (v !== undefined) { cur = v; continue; }
+    put(cur); if (next < 4096) { D.set(k, next); if (next === 1 << size && size < 12) size++; next++; } else { put(clear); D.clear(); next = 258; size = 9; }
+    cur = ix[i];
+  }
+  put(cur); put(fine); if (nb > 0) byte(acc & 255); if (bl.length) { out.push(bl.length); bl.forEach(function (b) { out.push(b); }); } out.push(0);
+}
+function gifCrea(W, H, base, R, quadri, ms) {
+  var tot = [], j; for (j = 0; j < base.length; j += 12) tot.push(base[j], base[j + 1], base[j + 2], 255);
+  quadri.forEach(function (q, n) { if (n % 4 === 0) for (var j = 0; j < q.length; j += 8) tot.push(q[j], q[j + 1], q[j + 2], 255); });
+  var T = gifTavolozza(tot, 256), cache = new Map(), out = [];
+  function ind(px) { var o = new Uint8Array(px.length / 4); for (var i = 0, n = 0; i < px.length; i += 4, n++) { var r = px[i], g = px[i + 1], b = px[i + 2], k = r >> 2 << 12 | g >> 2 << 6 | b >> 2, v = cache.get(k); if (v === undefined) { var m = 1e9; for (var t = 0; t < T.length; t++) { var a = T[t][0] - r, c = T[t][1] - g, d = T[t][2] - b, e = 3 * a * a + 6 * c * c + d * d; if (e < m) { m = e; v = t; } } cache.set(k, v); } o[n] = v; } return o; }
+  function w16(v) { out.push(v & 255, v >> 8 & 255); } function str(s) { for (var i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); }
+  str('GIF89a'); w16(W); w16(H); out.push(0xF7, 0, 0); for (j = 0; j < 256; j++) { var c = T[j] || [0, 0, 0]; out.push(c[0], c[1], c[2]); }
+  out.push(0x21, 0xFF, 11); str('NETSCAPE2.0'); out.push(3, 1, 0, 0, 0);
+  var fatto = 0; quadri.forEach(function (q, n) {
+    var fin = Math.round(ms * (n + 1) / quadri.length / 10), d = fin - fatto; fatto = fin;
+    out.push(0x21, 0xF9, 4, 4); w16(d); out.push(0, 0, 0x2C);
+    if (!n) { w16(0); w16(0); w16(W); w16(H); out.push(0); gifLzw(ind(base), out); } else { w16(R[0]); w16(R[1]); w16(R[2]); w16(R[2]); out.push(0); gifLzw(ind(q), out); }
+  });
+  out.push(0x3B); return new Blob([new Uint8Array(out)], { type: 'image/gif' });
+}
+async function gifRecord(r) {
+  var W = 540, H = 540, P = 34, D = '"Barlow Condensed", Impact, sans-serif', B = '"Barlow", Arial, sans-serif', cv = document.createElement('canvas'), x, im = {}, e = EMO[r.id];
+  cv.width = W; cv.height = H; x = cv.getContext('2d', { willReadFrequently: true });
+  try { await Promise.all(['900 80px ' + D, '800 30px ' + D, '700 20px ' + D, '600 20px ' + B, '500 20px ' + B].map(function (f) { return document.fonts.load(f); })); } catch (er) {}
+  im = await recCvPrep([r.e].concat(r.p.map(function (p) { return p[0]; })));
+  await new Promise(function (ok) { var i = new Image(); i.onload = function () { im['#'] = i; ok(); }; i.onerror = ok; i.src = 'emo/' + r.id + '.webp'; });
+  if (!im['#']) throw new Error('emoji');
+  function sta(t, f, z, w) { do { x.font = f.replace('#', z); z--; } while (x.measureText(t).width > w && z > 10); }
+  function volto(a, X, Y, w) { /* foto (o iniziale) col colore della squadra di oggi; per un record di squadra, una striscia */
+    var B1 = { c: '#3987e5', d: '#173f73' }, R1 = { c: '#e5484d', d: '#7a1f22' }, t = a.k ? teamCls(a.k) : '';
+    if (!a.k) { x.fillStyle = (a.team === 'Rossa' ? R1 : B1).c; x.fillRect(X + w / 2 - w / 10, Y, w / 5, w); return; }
+    cvAvatar(x, im[a.k], a.n, X + w / 2, Y + w / 2, w / 2 - 1, t === 'fzb' ? B1 : t === 'fzr' ? R1 : { c: '#6d7781', d: '#2a3138' }, D); x.textAlign = 'left';
+  }
+  x.fillStyle = '#0f1215'; x.fillRect(0, 0, W, H); x.fillStyle = r.sh ? '#56616b' : '#f5a83a'; x.fillRect(0, 0, 12, H);
+  x.textBaseline = 'alphabetic'; x.fillStyle = '#b6bec5'; x.font = '600 17px ' + B; x.fillText(r.sh ? 'Albo della vergogna' : 'Albo dei record', P, 46);
+  x.fillStyle = '#f5a83a'; sta(r.t, '800 #px ' + D, 40, W - 2 * P); x.fillText(r.t, P, 90);
+  x.fillStyle = '#eceef0'; sta(r.v, '900 #px ' + D, 132, r.u ? 235 : 300); x.fillText(r.v, P, 222); var vw = x.measureText(r.v).width; if (r.u) { x.font = '700 28px ' + D; x.fillText(r.u, P + vw + 10, 222); }
+  volto(r.e, P, 252, 74); x.fillStyle = '#eceef0'; sta(r.e.n, '800 #px ' + D, 34, 370); x.fillText(r.e.n, P + 90, 286); x.fillStyle = '#b6bec5'; sta(r.w, '500 #px ' + B, 19, 380); x.fillText(r.w, P + 90, 314);
+  x.fillStyle = '#2a3138'; x.fillRect(P, 346, W - 2 * P, 1);
+  r.p.forEach(function (p, i) { var y = 362 + i * 56; x.fillStyle = '#b6bec5'; x.font = '700 24px ' + D; x.fillText(i + 2, P, y + 31); volto(p[0], P + 28, y + 2, 40); x.fillStyle = '#eceef0'; sta(p[0].n, '600 #px ' + B, 20, 235); x.fillText(p[0].n, P + 82, y + 30); x.textAlign = 'right'; x.font = '800 28px ' + D; x.fillText(p[1], W - P, y + 32); var pv = Math.max(76, x.measureText(p[1]).width); x.fillStyle = '#b6bec5'; x.font = '500 17px ' + B; x.fillText(p[2], W - P - pv - 16, y + 29); x.textAlign = 'left'; });
+  x.fillStyle = '#b6bec5'; x.font = '700 20px ' + D; x.fillText('LONEBURDEGAZZ 2.0', P, H - 26);
+  var Z = 140, R = [W - P - Z, 108, Z], sotto = x.getImageData(R[0], R[1], Z, Z), Q = [];
+  for (var i = 0; i < e[1]; i++) { x.putImageData(sotto, R[0], R[1]); x.drawImage(im['#'], i * 120, 0, 120, 120, R[0], R[1], Z, Z); Q.push(x.getImageData(R[0], R[1], Z, Z).data); if (!i) var base = x.getImageData(0, 0, W, H).data; }
+  return gifCrea(W, H, base, R, Q, e[2]);
+}
+  /* scheda quadrata di un record, GIF con l'emoji che si muove */
+  function recGif(id) {
+    var r = recLists().byId[id]; if (!r || !REC.E) return null;
+    var R = recRank(REC.E[id], true).slice(0, 3), a = R[0]; if (!a) return null;
+    return gifRecord({ id: id, t: r.t, v: recDisp(r, a), u: recUv(r, a), e: a, w: recWhenV(r, a) + (a.live ? ', in corso' : ''), p: R.slice(1).map(function (e) { return [e, recDisp(r, e), recShort(dmy(e.d))]; }), sh: r.sh });
   }
   document.addEventListener('click', async function (e) {
     var b = e.target.closest && e.target.closest('[data-recpng]'); if (!b || b.disabled) return;
@@ -5637,7 +5655,10 @@ function festaVia(cv) {
     b.disabled = true;
     try {
       if (k === 'albo') { bl = await recAlboBlob(); if (bl) await pngOut(bl, 'Albo record LoneWolf ' + d + '.png', 'Albo dei record LoneWolf', share); }
-      else { var r = recLists().byId[k]; bl = await recCardBlob(k); if (bl) await pngOut(bl, ('Record LoneWolf ' + r.t + ' ' + d).replace(/[\\/:*?"<>|]/g, '-') + '.png', r.t + ' · Albo dei record LoneWolf', share); }
+      else {
+        var r = recLists().byId[k]; bl = await recGif(k);
+        if (bl) await pngOut(bl, 'record-' + r.t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') + '.gif', r.t + ', Albo dei record LoneWolf', recTel() && canShareFiles());
+      }
     } catch (er) { console.warn(er); }
     b.disabled = false;
   });
@@ -5843,10 +5864,10 @@ function festaVia(cv) {
     else { x.fillStyle = '#eceef0'; x.font = '800 ' + Math.round(r) + 'px ' + DISP; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText(initial(n), cx, cy + 3); x.textBaseline = 'alphabetic'; }
     x.restore(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.strokeStyle = col.c; x.lineWidth = Math.max(3, r / 12); x.stroke();
   }
-  /* PNG: scarica oppure condividi (Web Share API) */
+  /* immagine PNG o GIF: scarica oppure condividi (Web Share API) */
   async function pngOut(bl, fname, title, share) {
     if (share) {
-      try { await navigator.share({ files: [new File([bl], fname, { type: 'image/png' })], title: title }); return; }
+      try { await navigator.share({ files: [new File([bl], fname, { type: bl.type || 'image/png' })], title: title }); return; }
       catch (er) { if (er && er.name === 'AbortError') return; } /* annullata da chi condivide: niente; altri errori: si scarica l'immagine */
     }
     var url = URL.createObjectURL(bl), an = document.createElement('a');
@@ -5869,6 +5890,9 @@ function festaVia(cv) {
     renderArchive(); /* anche la classifica */
     if (S.view === 'fazioni') renderFaz();
     if (S.view === 'presenze') renderPres();
+    if (S.view === 'stagione') renderStag();
+    if (S.view === 'record') renderRec();
+    if (S.view === 'plotone') renderPlotone();
   }
   function faceMsg(m) { ['#facemsg', '#fzmsg'].forEach(function (s) { var el = $(s); if (el) el.textContent = m || ''; }); }
   function canFace(fromFaz) {
@@ -6020,7 +6044,7 @@ function festaVia(cv) {
     }));
     try {
       db.doc('impostazioni/stagioni').get().then(function (s) { if (s.exists) SEAS.cfg = s.data(); renderAll2(); }, function () {});
-      db.doc('impostazioni/fazioni').get().then(function (s) { if (s.exists) { F.saved = s.data(); F.init = false; } renderArchive(); heroLater(); if (S.view === 'fazioni') renderFaz(); if (S.view === 'stagione') renderStag(); }, function () {});
+      db.doc('impostazioni/fazioni').get().then(function (s) { if (s.exists) { F.saved = s.data(); F.init = false; } renderArchive(); heroLater(); if (S.view === 'fazioni') renderFaz(); if (S.view === 'presenze') renderPres(); if (S.view === 'stagione') renderStag(); if (S.view === 'record') renderRec(); }, function () {});
     } catch (e) {}
     try {
       A.unsub.push(db.collection('volti').limit(300).onSnapshot(function (snap) {
