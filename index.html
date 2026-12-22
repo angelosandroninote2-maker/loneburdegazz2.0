@@ -899,6 +899,7 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 #v-stagione .btn { min-height: 44px; padding: 0 16px; font-size: 17px; font-weight: 600; }
 .stctl .strn, .stctl #smsg { flex: 1 0 100%; } .stctl #smsg { font-size: 16px; text-align: right; max-width: none; color: var(--ink2); } .stctl #smsg:empty { display: none; }
 #sboard { margin-top: 12px; }
+#sboard .fp .dk { display: block; }
 .slead { margin: 10px 0 0; font-size: 17px; color: var(--ink2); }
 /* i lunedì in riga */
 .mons { display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); gap: 12px 6px; margin: 14px 0 0; padding: 0; list-style: none; }
@@ -907,7 +908,7 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 .mons button { cursor: pointer; } .mons button:hover { background: var(--surface); }
 .mons i { display: block; height: 6px; margin-bottom: 6px; background: var(--muted); } .mons .b i { background: var(--blu); } .mons .r i { background: var(--ros); }
 .mons div i { background: none; border: 1px solid var(--line); }
-.mons span, .mons em { display: block; } .mons em { font-style: normal; font-family: var(--f-display); font-weight: 700; font-size: 20px; line-height: 1.35; color: var(--muted); } .mons em b { font-weight: 800; color: var(--ink); }
+.mons span, .mons em { display: block; white-space: nowrap; } .mons em { font-style: normal; font-family: var(--f-display); font-weight: 700; font-size: 20px; line-height: 1.35; color: var(--muted); } .mons em b { font-weight: 800; color: var(--ink); }
 .skl { display: none; }
 .shrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 36px 0 4px; }
 #v-stagione .sh3 { margin: 40px 0 4px; } #v-stagione .shrow .sh3 { margin: 0; }
@@ -972,6 +973,7 @@ table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: le
 #rsel button:focus-visible, .rsb button:focus-visible { outline-offset: -4px; } #rsel button[aria-pressed="true"]:focus-visible, .rsb button[aria-pressed="true"]:focus-visible { outline-color: var(--acc); }
 #rank .note, #v-stagione p.note { font-size: 17px; color: var(--ink2); max-width: none; } #rank .note + .tablewrap { margin-top: 10px; } #rank > .note:last-child { margin-top: 14px; }
 #v-stagione .empty, #v-classifica .empty { font-size: 17px; }
+@media (max-width: 359px) { #v-stagione .mons button span:last-child { font-size: 15px; } #v-stagione .mons em { font-size: 15px; } }
 /* finestra "Come si legge" */
 dialog.infodlg { border: 0; padding: 0; background: var(--surface); color: var(--ink); width: min(960px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); overflow: hidden; }
 body dialog.infodlg { max-height: calc(100dvh - 32px); }
@@ -1010,7 +1012,7 @@ dialog.infodlg[open]::backdrop { animation: infobg .18s ease-out; }
   #v-stagione > .sec > .sthd { justify-content: space-between; } .sthd p { font-size: 16px; }
   #sboard { margin-top: 6px; } .slead { font-size: 16px; }
   .mons { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 12px; } .mons em { font-size: 19px; }
-  .mons button { min-height: 80px; }
+  .mons button { min-height: 80px; } .mons { column-gap: 4px; } .mons button span:last-child { font-family: var(--f-display); font-weight: 500; font-size: 16px; } #sboard .fp .dk { display: none; }
   .skl { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 12px; margin: 16px 0 0; font-size: 16px; color: var(--ink2); } .skl span { grid-column: 1 / -1; }
   .skl b { font-family: var(--f-display); font-weight: 800; font-size: 28px; line-height: 1.2; color: var(--blu-ink); } .skl b + .dbar + b { color: var(--ros-ink); } .skl .dbar { height: 10px; }
   .shrow { flex-wrap: nowrap; margin-top: 24px; } #v-stagione .sh3 { margin-top: 32px; } #v-stagione .btn { font-size: 16px; }
@@ -3987,11 +3989,11 @@ try {
     /* fascia: punti della stagione, serate vinte e rosa, ordinata per punti */
     function rosa(c) { return Object.keys(TM).filter(function (k) { return TM[k].c === c; }).map(function (k) { var a = pts[k]; return { k: k, n: TM[k].n, p: a ? a.mw : 0, K: a ? a.K : 0 }; }).sort(function (a, b) { return b.p - a.p || b.K - a.K; }); }
     function sq(n) { return '<span class="lg">Squadra ' + n + '</span><span class="sh">' + n + '</span>'; }
-    function sub(e, k) { return plural(e, 'serata vinta', 'serate vinte') + '<span class="dk">, ' + nf.format(k) + ' kill</span>'; }
+    function sub(e, k) { return plural(e, 'serata vinta', 'serate vinte') + '<span class="dk">' + nf.format(k) + ' kill, bot compresi</span>'; } /* è il punteggio del server: conta anche i bot, la somma dei giocatori no */
     var ld = T.lead === 'r' ? 'Rossa' : 'Blu', txt = !played ? 'Nessuna serata ancora in questa stagione.' : T.lead == null ? 'Squadre in parità.' :
       !isCur || T.byPts ? (isCur ? 'In testa: ' : 'Vince la stagione: ') + 'Squadra ' + ld + (T.byPts ? ' (punti pari, decidono le kill di squadra)' : '') + '.' : '';
     $('#sboard').innerHTML = fasciaHtml({ nb: sq('Blu'), nr: sq('Rossa'), pb: sub(T.eb, T.kb), pr: sub(T.er, T.kr), fb: rosa('fzb'), fr: rosa('fzr'), sb: T.b, sr: T.r, w: T.lead }) + monsHtml(s, T) + (txt ? '<p class="slead">' + txt + '</p>' : '') +
-      (played ? '<div class="skl"><span>Kill di squadra</span><b class="num">' + nf.format(T.kb) + '</b>' + dbar(T.kb, T.kr) + '<b class="num">' + nf.format(T.kr) + '</b></div>' : '');
+      (played ? '<div class="skl"><span>Kill di squadra, bot compresi</span><b class="num">' + nf.format(T.kb) + '</b>' + dbar(T.kb, T.kr) + '<b class="num">' + nf.format(T.kr) + '</b></div>' : '');
     renderTrend(s, tc);
     var max = pl.reduce(function (m, a) { return Math.max(m, a.K); }, 1);
     function hs(a) { return (a.K ? Math.round(a.H / a.K * 100) : 0) + '%'; }
