@@ -77,6 +77,7 @@
   --blu-ink: #1d5aa3;
   --ros-ink: #c40d1e;
   --acc: #f5a83a; --acc-ink: #8a5208; --ok-ink: #14703a; --pres-ok: #c4e6cf; --pres-ok-tx: #14532d;
+  --md1: #c97a00; --md2: #8593a0; --md3: #74401b; --mv1: #1f262d; --mv2: #5d6974; --mv3: #98a4af; --rec-bd: var(--line); --rec-ln: var(--row-bd); /* medagliere dei record e della vergogna: primo, secondo, terzo */
   --gut: clamp(16px, 2.8vw, 40px);
   --band: #66727c; --pres-v: #2fb96a; --pres-g: #f2c94c; --pres-a: #f2994a; --pres-r: #cf3030; /* uguali nei due temi */
   --sq0: var(--blu); --sq1: var(--ros);
@@ -90,6 +91,7 @@
     --bg: #0f1215; --surface: #171b1f; --ink: #eceef0; --ink2: #d0d6db; --muted: #b6bec5; --line: #2a3138;
     --blu: #3987e5; --ros: #ff2d37; --blu-ink: #7db0f0; --ros-ink: #ff5057; --focus: #eceef0;
     --acc: #f5a83a; --acc-ink: #f5a83a; --ok-ink: #5fd38a; --pres-ok: #173a26; --pres-ok-tx: #a9dfbd;
+    --md1: #f5a83a; --md2: #c3ccd4; --md3: #a8683a; --mv1: #dfe5ea; --mv2: #8d99a4; --mv3: #515d68; --rec-bd: #59606a; --rec-ln: #3c4147;
     --frame: initial; --th-bg: initial; --th-bd: initial; --th-tx: initial; --row-bd: initial; --row-alt: initial;
     color-scheme: dark;
   }
@@ -98,6 +100,7 @@
   --bg: #0f1215; --surface: #171b1f; --ink: #eceef0; --ink2: #d0d6db; --muted: #b6bec5; --line: #2a3138;
   --blu: #3987e5; --ros: #ff2d37; --blu-ink: #7db0f0; --ros-ink: #ff5057; --focus: #eceef0;
   --acc: #f5a83a; --acc-ink: #f5a83a; --ok-ink: #5fd38a; --pres-ok: #173a26; --pres-ok-tx: #a9dfbd;
+  --md1: #f5a83a; --md2: #c3ccd4; --md3: #a8683a; --mv1: #dfe5ea; --mv2: #8d99a4; --mv3: #515d68; --rec-bd: #59606a; --rec-ln: #3c4147;
   --frame: initial; --th-bg: initial; --th-bd: initial; --th-tx: initial; --row-bd: initial; --row-alt: initial;
   color-scheme: dark;
 }
@@ -1106,61 +1109,78 @@ body dialog.prd { width: min(480px, calc(100vw - 24px)); margin: auto; }
   .ptl li { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 6px 12px; padding: 10px 0; } .ptl .bw { grid-column: 1 / -1; grid-row: 2; } .ptl .tx { grid-column: 1 / -1; grid-row: 3; font-size: 16px; } .ptl .pt { grid-row: 1; grid-column: 3; font-size: 26px; } .pb4 { height: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { [data-emo] { animation: none !important; } }
-/* pagina Record: il trono, le righe che si aprono, l'albo della vergogna */
-#v-record h2, .rech { font-family: var(--f-display); font-weight: 800; font-size: 28px; line-height: 1.15; text-transform: none; letter-spacing: 0; }
-.rech { margin: 26px 0 4px; }
+/* pagina Record: interruttore, medagliere, carte con le foto; sul telefono dalla quarta in poi righe che si aprono */
+#v-record h2, .recmed h3 { font-family: var(--f-display); font-weight: 900; font-size: 52px; line-height: 1; text-transform: none; letter-spacing: 0; } .recmed h3 { font-weight: 800; font-size: 36px; }
+#v-record .prhd { gap: 10px 28px; } #v-record .prhd p { flex: 1 1 auto; font-size: 16px; } .recout .btn { min-height: 48px; padding: 0 19px; font-size: 16px; border-color: var(--rec-bd); }
 #v-record .note { font-size: 17px; color: var(--ink2); max-width: none; }
-.recemo { display: inline-block; flex: none; transform: rotate(-12deg); line-height: 1.2; pointer-events: none; user-select: none; }
-.rectr { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-.rectc { flex: 1 1 320px; min-width: 0; padding: 20px 22px 14px; background: var(--surface); }
-.rectc h3 { font-family: var(--f-display); font-weight: 700; font-size: 25px; line-height: 1.15; color: var(--acc-ink); }
-.rectop { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 96px; }
-.recbig { min-width: 0; font-family: var(--f-display); font-weight: 900; font-size: 84px; line-height: 1; }
+.rectab { display: flex; }
+.rectab button { min-height: 52px; padding: 0 24px; border: 0; background: var(--surface); color: var(--ink2); font-family: var(--f-display); font-weight: 700; font-size: 24px; line-height: 1.1; cursor: pointer; }
+.rectab button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.rectab button:focus-visible { outline-offset: -4px; } .rectab button[aria-pressed="true"]:focus-visible { outline-color: var(--acc); }
+.recout { display: flex; gap: 8px; }
+/* medagliere: una colonna per soldato; le quattro righe (blocchetti, foto, nome, numeri) sono in comune, così restano allineate */
+.recmed { --m1: var(--md1); --m2: var(--md2); --m3: var(--md3); margin-top: 20px; padding: 18px 20px 16px; background: var(--surface); } .recmed.v { --m1: var(--mv1); --m2: var(--mv2); --m3: var(--mv3); }
+.recmed i { flex: none; width: 11px; height: 11px; } .recmed .m1 { background: var(--m1); } .recmed .m2 { background: var(--m2); } .recmed .m3 { background: var(--m3); }
+.rmhd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; } .rmhd p { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; font-size: 16px; color: var(--ink2); } .rmhd p span { display: inline-flex; align-items: center; gap: 7px; } .recmed .rmhd i { width: 14px; height: 14px; }
+.rmls { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); margin: 0; padding: 0; list-style: none; }
+.rmls li { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; justify-items: center; min-width: 0; padding: 8px 4px 0; text-align: center; }
+.rmpl { display: flex; flex-direction: column-reverse; align-self: end; gap: 3px; width: 100%; max-width: 92px; } .recmed .rmpl i { width: 100%; height: 13px; }
+.recmed .av { width: 58px; height: 58px; margin-top: 8px; font-size: 24px; } .rmnm { max-width: 100%; margin-top: 8px; font-size: 16px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.rmnu { display: flex; gap: 10px; margin-top: 11px; font-family: var(--f-display); font-weight: 800; font-size: 20px; line-height: 1.2; } .rmnu span { display: inline-flex; align-items: center; gap: 5px; }
+/* carte: flex, così l'ultima riga si allarga da sola e non lascia buchi */
+.recemo { display: inline-block; flex: none; transform: rotate(-8deg); line-height: 1.2; pointer-events: none; user-select: none; }
+.rectr { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.rectc { flex: 1 1 calc((100% - 12px) / 3 - .1px); min-width: 0; padding: 16px 20px 8px; background: var(--surface); } .rectc.w2 { flex-basis: calc((100% - 6px) / 2 - .1px); }
+.rectc h3 { font-family: var(--f-display); font-weight: 700; font-size: 25px; line-height: 1.15; color: var(--acc-ink); } .recsh .rectc h3, .recsh h4 { color: var(--muted); }
+.rectop { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 80px; }
+.recbig { min-width: 0; font-family: var(--f-display); font-weight: 900; font-size: 76px; line-height: 1; white-space: nowrap; } .recbig.l { font-size: 64px; }
 .recbig small { margin-left: 8px; font-weight: 700; font-size: 26px; }
-.rectc .recemo { font-size: 62px; }
-.recwho { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-bottom: 13px; font-size: 17px; line-height: 1.4; border-bottom: 1px solid var(--row-bd, var(--line)); }
+.rectc .recemo { font-size: 62px; line-height: 1; }
+.recwho { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; font-size: 17px; line-height: 1.4; border-bottom: 1px solid var(--rec-ln); }
 .recwho > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .recwho b { font-weight: 600; } .recwho span.w { display: block; color: var(--ink2); }
-.recwho .av { width: 44px; height: 44px; font-size: 18px; } .recwho .recsw { width: 44px; height: 44px; }
-.recgif { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; }
+.recwho .av { width: 52px; height: 52px; font-size: 22px; } .recwho .recsw { width: 52px; height: 52px; }
+.recgif { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--rec-bd); background: none; color: var(--ink); cursor: pointer; }
 .recgif:hover { border-color: var(--ink); } .recgif:disabled, #v-record .btn:disabled { opacity: .5; cursor: wait; }
 .recgif svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* record di una squadra: striscia del suo colore al posto della foto */
-.recsw { flex: none; display: inline-flex; justify-content: center; width: 34px; height: 34px; } .recsw::before { content: ""; width: 8px; height: 100%; background: var(--blu); } .recsw.r::before { background: var(--ros); }
-.recpod { list-style: none; margin: 0; padding: 0; font-size: 17px; }
-.recpod li { display: grid; grid-template-columns: 20px 28px minmax(0, 1fr) auto minmax(66px, auto); align-items: center; gap: 0 12px; min-height: 42px; }
-.recpod .rk { font-family: var(--f-display); font-weight: 700; font-size: 20px; color: var(--muted); } .recpod .av { width: 28px; height: 28px; font-size: 13px; } .recpod .recsw { width: 28px; height: 28px; }
+.recsw { flex: none; display: inline-flex; justify-content: center; width: 36px; height: 36px; } .recsw::before { content: ""; width: 8px; height: 100%; background: var(--blu); } .recsw.r::before { background: var(--ros); }
+.recpod { list-style: none; margin: 0; padding: 4px 0 0; font-size: 17px; }
+.recpod li { display: grid; grid-template-columns: 12px 32px minmax(0, 1fr) auto minmax(58px, auto); align-items: center; gap: 0 12px; min-height: 40px; }
+.recpod .rk { font-family: var(--f-display); font-weight: 700; font-size: 20px; color: var(--muted); } .recpod .av { width: 32px; height: 32px; font-size: 14px; } .recpod .recsw { width: 32px; height: 32px; }
 .recpod .nm { overflow-wrap: anywhere; line-height: 1.2; } .recpod .dt { color: var(--ink2); } .recpod .vl { font-family: var(--f-display); font-weight: 800; font-size: 23px; text-align: right; white-space: nowrap; }
-.rectc .recpod { padding-top: 7px; }
 .reclive { font-size: 16px; font-weight: 600; color: var(--acc-ink); white-space: nowrap; }
-.rcr { border-bottom: 1px solid var(--row-bd, var(--line)); }
-.rcr > summary, .rcr0 { display: grid; grid-template-columns: minmax(0, 440fr) 34px minmax(0, 236fr) minmax(0, 330fr) minmax(130px, auto) 44px 16px; align-items: center; gap: 0 12px; min-height: 60px; padding: 4px 4px 4px 0; font-size: 17px; line-height: 1.25; }
-.rcr > summary { cursor: pointer; list-style: none; } .rcr > summary::-webkit-details-marker { display: none; }
-.rcr > summary::after { content: "▼"; font-size: 15px; text-align: right; } .rcr[open] > summary::after { content: "▲"; }
-.rcr > summary:hover h4 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.rcr > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.rcr h4, .rcr0 h4 { margin: 0; font-size: 17px; font-weight: 600; } .rcr .av { width: 34px; height: 34px; font-size: 15px; }
-.rcr .nm { overflow-wrap: anywhere; } .rcr summary .nm { font-weight: 600; } .rcr .wh { color: var(--ink2); overflow-wrap: anywhere; }
-.rcr .vl0 { text-align: right; white-space: nowrap; } .rcr .vl0 b { font-family: var(--f-display); font-weight: 800; font-size: 34px; line-height: 1; } .rcr .vl0 small { margin-left: 6px; font-size: 17px; color: var(--ink2); }
-.rcr summary .recemo { font-size: 34px; text-align: center; } .rcr0 { border-bottom: 1px solid var(--row-bd, var(--line)); grid-template-columns: minmax(0, 440fr) minmax(0, 860fr); } .rcr0 p { margin: 0; }
-.rcb { display: flex; align-items: center; justify-content: space-between; gap: 12px 34px; padding: 4px 34px 16px 0; }
-.rcb .recpod { flex: 0 1 560px; min-width: 0; } .rcb .recpod .av { width: 28px; height: 28px; font-size: 13px; } .rcb > .recwhen { display: none; } .rcb > .note { flex: 1; }
-.rcb .rcg { display: flex; align-items: center; gap: 34px; flex: none; } .rcb .recemo { font-size: 76px; } .rcb .btn { min-height: 44px; padding: 0 16px; font-size: 17px; font-weight: 600; }
-#recmn { margin-top: 24px; } #recmn .inner { padding: 8px 0 14px; }
+#recmn .mnu { margin-top: 6px; } #recmn .inner { padding: 8px 0 14px; } #recmn summary { min-height: 60px; } #recmn summary b { font-size: 26px; } #recmn summary span { font-size: 16px; } #recmn summary::after { font-size: 12px; }
 .recrul { margin: 0; font-size: 17px; line-height: 1.45; } .recrul div { display: grid; grid-template-columns: 300px minmax(0, 800px); gap: 2px 20px; padding: 11px 0; border-bottom: 1px solid var(--row-bd, var(--line)); } .recrul dt { font-weight: 600; } .recrul dd { margin: 0; color: var(--ink2); }
-@media (max-width: 1099px) { .rcr > summary { grid-template-columns: minmax(0, 300fr) 34px minmax(0, 190fr) minmax(0, 240fr) minmax(110px, auto) 44px 16px; gap: 0 10px; } .recrul div { grid-template-columns: 220px minmax(0, 1fr); } }
+@media (max-width: 1239px) { .recbig small { font-size: 23px; } }
+@media (max-width: 1099px) { .rmls { grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); } .rmls li { padding: 8px 2px 0; } .rmnm { font-size: 15px; } .rmnu { gap: 6px; font-size: 17px; } .rmnu span { gap: 3px; } .recmed .rmnu i { width: 9px; height: 9px; } .rectc { flex-basis: calc((100% - 6px) / 2 - .1px); } .recrul div { grid-template-columns: 220px minmax(0, 1fr); } }
+@media (max-width: 899px) { .rmnm { font-size: 13.5px; } .rmpl { max-width: calc(100% - 8px); } .rmnu { gap: 5px; font-size: 15px; } .recmed .rmnu i { width: 7px; height: 7px; } }
 @media (max-width: 759px) {
-  #v-record h2, .rech { font-size: 24px; } #v-record .note { font-size: 16px; }
-  .rectr { gap: 6px; } .rectc { padding: 14px 16px 10px; } .rectc h3 { font-size: 23px; } .rectop { min-height: 74px; } .recbig { font-size: 64px; } .recbig small { font-size: 21px; } .rectc .recemo { font-size: 46px; }
-  .recwho, .recpod, .reclive { font-size: 16px; } .recwho { padding-bottom: 10px; } .recwho b { font-size: 17px; } .recpod li { grid-template-columns: 20px 28px minmax(0, 1fr) auto minmax(50px, auto); }
-  .rcr > summary { grid-template-columns: 22px minmax(0, 1fr) auto 32px 14px; gap: 2px 8px; min-height: 68px; padding: 8px 2px 8px 0; font-size: 16px; }
-  .rcr h4 { grid-column: 1 / 3; grid-row: 1; } .rcr summary .av, .rcr summary .recsw { grid-column: 1; grid-row: 2; width: 22px; height: 22px; font-size: 11px; } .rcr summary .recsw::before { width: 6px; } .rcr summary .nm { grid-column: 2; grid-row: 2; font-weight: 400; color: var(--ink2); }
-  .rcr summary .wh, .rcr .vl0 small { display: none; } .rcr .vl0 { grid-column: 3; grid-row: 1 / 3; } .rcr .vl0 b { font-size: 29px; } .rcr summary .recemo { grid-column: 4; grid-row: 1 / 3; font-size: 27px; } .rcr > summary::after { grid-column: 5; grid-row: 1 / 3; }
-  .rcr0 { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 68px; font-size: 16px; }
-  .rcb { display: block; padding: 0 0 14px; } .rcb > .recwhen { display: block; margin: 0 0 4px; font-size: 16px; color: var(--ink2); } .rcb .rcg { flex-direction: row-reverse; justify-content: space-between; margin-top: 10px; } .rcb .recemo { font-size: 64px; margin-right: 6px; }
+  #v-record h2 { font-size: 40px; } .recmed h3 { font-size: 26px; } #v-record .note { font-size: 16px; }
+  #v-record .prhd { align-items: baseline; gap: 12px; } #v-record .prhd p { text-align: right; }
+  .rectab { order: 1; flex: 1 0 100%; } .rectab button { flex: 1 1 0; min-height: 48px; padding: 0 8px; font-size: 21px; }
+  .recout { order: 2; flex: 1 0 100%; } .recout .btn { flex: 1; min-height: 48px; padding: 0 8px; white-space: nowrap; }
+  .recmed { margin-top: 14px; padding: 16px 14px 15px; } .rmhd { gap: 2px 20px; } .rmhd p { gap: 0 18px; line-height: 1.4; }
+  .rmls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin-top: 15px; }
+  .rmls li { grid-row: auto; grid-template: auto auto / 38px minmax(0, 1fr); align-content: center; justify-items: start; gap: 4px 9px; padding: 0; text-align: left; }
+  .recmed .av { grid-area: 1 / 1 / 3 / 2; align-self: center; width: 38px; height: 38px; margin: 0; font-size: 16px; } .rmnm { grid-area: 1 / 2; margin: 0; font-size: 16px; } .rmnu { display: none; }
+  .rmpl { grid-area: 2 / 2; flex-flow: row wrap; gap: 2px; align-self: start; max-width: none; } .recmed .rmpl i { width: 11px; }
+  .rectc, .rectc.w2 { flex-basis: 100%; padding: 14px 16px 10px; } .rectc h3 { font-size: 23px; } .rectop { min-height: 66px; } .recbig { font-size: 60px; } .recbig.l { font-size: 54px; } .recbig small { font-size: 21px; } .rectc .recemo { font-size: 46px; }
+  .rectc .recpod { padding-top: 5px; }
+  .rcr, .rcr0 { margin-top: 6px; background: var(--surface); }
+  .rcr > summary, .rcr0 { display: grid; grid-template-columns: 34px 36px minmax(0, 1fr) auto 12px; align-items: center; gap: 0 11px; min-height: 62px; padding: 2px 14px 2px 12px; line-height: 1.18; }
+  .rcr > summary { cursor: pointer; list-style: none; } .rcr > summary::-webkit-details-marker { display: none; }
+  .rcr > summary::after { content: "▼"; font-size: 10px; text-align: right; } .rcr[open] > summary::after { content: "▲"; }
+  .rcr > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .rcr h4, .rcr0 h4 { margin: 0; font-size: 16px; font-weight: 600; color: var(--acc-ink); overflow-wrap: anywhere; } .recsh .rcr h4, .recsh .rcr0 h4 { color: var(--muted); }
+  .rcr summary .av { width: 36px; height: 36px; font-size: 15px; } .rcr summary .nm { display: block; font-size: 16px; color: var(--ink2); overflow-wrap: anywhere; }
+  .rcr .vl0 { font-family: var(--f-display); font-weight: 800; font-size: 29px; line-height: 1; white-space: nowrap; }
+  .rcr .recemo, .rcr0 .recemo { width: 34px; font-size: 28.8px; line-height: 1; text-align: center; transform: none; } .rcr0 > div { grid-column: 2 / -1; } .rcr0 p { margin: 0; }
+  .rcb { margin: 0 12px; padding: 8px 0 7px; border-top: 1px solid var(--rec-ln); } .rcbh { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .rcbh p { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.35; color: var(--ink2); overflow-wrap: anywhere; }
+  .rcb .recpod { padding: 0; font-size: 16px; } .rcb .recpod li { grid-template-columns: 12px 32px minmax(0, 1fr) auto minmax(50px, auto); }
+  #recmn summary { display: flex; min-height: 60px; padding-top: 4px; padding-bottom: 4px; } #recmn summary span { line-height: 1.3; } #recmn summary b { flex: none; }
   .recrul { font-size: 16px; } .recrul div { grid-template-columns: minmax(0, 1fr); }
-  .recout { display: flex; gap: 8px; margin-top: 14px; } .recout .btn { flex: 1; min-height: 48px; justify-content: center; font-size: 17px; font-weight: 600; }
 }
-/* ---- cerimonia di chiusura stagione (sempre scura: i colori non seguono il tema della pagina) ---- */
+@media (max-width: 389px) { .recpod li, .rcb .recpod li { grid-template-columns: 12px 32px minmax(0, 1fr) auto minmax(46px, auto); gap: 0 9px; } }
 dialog.cer { --bg: #0f1215; --surface: #171b1f; --ink: #eceef0; --ink2: #d0d6db; --muted: #b6bec5; --line: #4a535b; --row-bd: #2f363c; --blu: #3987e5; --ros: #ff2d37; --blu-ink: #7db0f0; --ros-ink: #ff5057; --focus: #eceef0; --acc: #f5a83a; --tile: #20252a;
   --gold: #f5a83a; --gold2: #ffd77a; --silv: #aeb7bf; --silv2: #dfe4e8; --bron: #c7834a; --bron2: #e8ab7c;
   color-scheme: dark; border: 0; background: var(--surface); color: var(--ink); padding: 0; width: min(960px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 32px); overflow: auto; font-size: 17px; }
@@ -1371,10 +1391,11 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
 
   <div class="view" id="v-record" hidden>
     <section class="sec">
-      <div class="prhd"><h2>Record</h2><p id="recnote"></p>
-        <button type="button" class="btn od" data-recpng="albo">Scarica immagine</button><button type="button" class="btn ghost od" data-recpng="albo" data-share="1" hidden>Condividi</button></div>
+      <div class="prhd"><h2>Record</h2>
+        <div class="rectab" role="group" aria-label="Quale albo"><button type="button" data-albo="rec" aria-pressed="true"><span class="od">Albo dei record</span><span class="om">Record</span></button><button type="button" data-albo="ver" aria-pressed="false"><span class="od">Albo della vergogna</span><span class="om">Vergogna</span></button></div>
+        <p id="recnote"></p>
+        <div class="recout"><button type="button" class="btn ghost" data-recpng="albo">Scarica immagine</button><button type="button" class="btn ghost" data-recpng="albo" data-share="1" hidden>Condividi</button></div></div>
       <div id="rec"></div>
-      <div class="om"><div class="recout"><button type="button" class="btn" data-recpng="albo">Scarica immagine</button><button type="button" class="btn ghost" data-recpng="albo" data-share="1" hidden>Condividi</button></div></div>
     </section>
   </div>
 
@@ -5484,6 +5505,7 @@ function festaVia(cv) {
     xd: '🪦', xc: '⛺', xk: '📉', xp: '🙈', xv: '😵', xs: '🤦', xa: '👻', xr: '🐢', ta: '🛋️', tr: '⏰' };
   var REC_TRONO = ['mk', 'ek', 'co'];
   var REC_ORD = ['ms', 'mh', 'md', 'mv', 'mc', 'vo', 'ne', 'ts', 'pv'];
+  var REC_SHAME_ORD = ['xv', 'xd', 'xk', 'xp', 'tr', 'xc', 'xs', 'xr', 'xa', 'ta']; /* ordine in pagina; l'immagine dell'albo segue REC_DEF */
   var REC_SHORTU = { xk: 'K/D' };
   function recU(r, e) { return REC_SHORTU[r.id] || recUnit(r, e); }
   function mmss(sec) { return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
@@ -5609,21 +5631,35 @@ function festaVia(cv) {
   }
   function recDisp(r, e) { return e.disp || String(e.v); }
   function recUnit(r, e) { return r.id === 'ne' || r.id === 'vo' || r.id === 'mv' || r.id === 'mc' || r.id === 'xp' ? '' : e.v === 1 && r.id === 'xv' ? 'volta' : e.v === 1 && r.id === 'ta' ? 'assenza' : e.v === 1 && r.id === 'tr' ? 'ritardo' : e.v === 1 && r.id === 'xs' ? 'suicidio' : e.v === 1 && r.id === 'xc' ? 'avviso' : (e.v === 1 && r.id === 'ts' ? 'serata' : e.v === 1 && r.id === 'pv' ? 'lunedì' : e.v === 1 && r.id === 'co' ? 'medaglia' : r.u); }
-  var REC = { det: null, seq: 0 };
+  var REC = { det: null, seq: 0, albo: 'rec' }; /* albo: 'rec' = record, 'ver' = vergogna */
   /* unità scritte in pagina e nella GIF: qui si legge anche "minuti"; le immagini PNG restano com'erano */
   function recUv(r, e) { return r.id === 'mv' ? 'minuti' : r.id === 'ms' ? 'kill' : recU(r, e); }
   function recTel() { return !!(window.matchMedia && matchMedia('(max-width: 759px)').matches); }
   async function renderRec() {
     var box = $('#rec'); if (!box) return;
     var seq = ++REC.seq, docs = (A.docs || []).filter(function (d) { return d.date >= RULES_SINCE; }).sort(function (a, b) { return a.ts - b.ts; });
-    $('#recnote').textContent = plural(docs.length, 'serata', 'serate') + ', dal ' + dmy(RULES_SINCE);
+    $('#recnote').innerHTML = plural(docs.length, 'serata', 'serate') + ', dal ' + dmy(RULES_SINCE).replace(/(\/\d{4})$/, '<span class="od">$1</span>');
     Array.prototype.forEach.call(document.querySelectorAll('#v-record [data-share]'), function (b) { b.hidden = !canShareFiles(); });
     if (netOff()) { $('#recnote').textContent = ''; box.innerHTML = netHtml(); return; }
     if (!docs.length) { box.innerHTML = '<div class="empty">I record compaiono dopo la prima battaglia salvata dal ' + dmy(RULES_SINCE) + '.</div>'; return; }
     var need = docs.some(function (d) { return !PL.det || PL.det[d.id] === undefined; });
     if (need) { if (!box.innerHTML) box.innerHTML = '<p class="note">Carico i record…</p>'; await plotDetails(docs); if (S.view !== 'record' || seq !== REC.seq) return; }
-    var E = recEntries(docs, PL.det), LS = recLists();
-    REC.E = E;
+    REC.E = recEntries(docs, PL.det); REC.n = docs.length;
+    recPaint(box);
+  }
+  /* medaglie dei soldati nei record dati: [{k, n, m: [primi, secondi, terzi]}], dal più premiato. Le squadre non contano */
+  function recMedals(E, list) {
+    var by = {};
+    list.forEach(function (r) { recRank(E[r.id], true).slice(0, 3).forEach(function (e, i) {
+      if (!e.k) return;
+      var o = by[e.k] || (by[e.k] = { k: e.k, n: e.n, d: e.d, m: [0, 0, 0] });
+      o.m[i]++; if (e.d > o.d) { o.d = e.d; o.n = e.n; } /* il nome più recente */
+    }); });
+    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.m[0] - a.m[0] || b.m[1] - a.m[1] || b.m[2] - a.m[2] || a.n.localeCompare(b.n, 'it'); });
+  }
+  /* disegna l'albo scelto con i dati già raccolti in REC.E */
+  function recPaint(box) {
+    var E = REC.E, LS = recLists(), ver = REC.albo === 'ver', list = ver ? LS.pver : LS.thr.concat(LS.norm);
     function pic(a) { return a.k ? avHtml(a.k, a.n, teamCls(a.k)) : '<span class="recsw' + (a.team === 'Rossa' ? ' r' : '') + '" aria-hidden="true"></span>'; }
     function unit(r, a) { return recUv(r, a) ? '<small>' + recUv(r, a) + '</small>' : ''; }
     function emo(r) { return REC_EMO[r.id] ? '<span class="recemo" aria-hidden="true">' + REC_EMO[r.id] + '</span>' : ''; }
@@ -5632,21 +5668,30 @@ function festaVia(cv) {
     var ICD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>', ICS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8 12 3.5 16.5 8M5 12v8h14v-8"/></svg>', shr = canShareFiles();
     function podium(r, R) {
       return R.length > 1 ? '<ol class="recpod" start="2">' + R.slice(1, 3).map(function (e, i) {
-        return '<li><span class="rk">' + (i + 2) + '</span>' + pic(e) + '<span class="nm">' + esc(e.n) + live(e) + '</span><span class="dt" title="' + dmy(e.d) + '">' + recShort(dmy(e.d)) + '</span><span class="vl">' + esc(recDisp(r, e)) + '</span></li>'; }).join('') + '</ol>' : '<p class="note">Nessun altro in classifica.</p>';
+        return '<li><span class="rk">' + (i + 2) + '</span>' + pic(e) + '<span class="nm">' + presName(e.n) + '</span><span class="dt" title="' + dmy(e.d) + '">' + (e.live ? 'in corso' : recShort(dmy(e.d))) + '</span><span class="vl">' + esc(recDisp(r, e)) + '</span></li>'; }).join('') + '</ol>' : '<p class="note">Nessun altro in classifica.</p>';
     }
-    function throne(r) {
-      var R = recRank(E[r.id], true), a = R[0];
-      if (!a) return '<section class="rectc"><h3>' + r.t + '</h3><div class="rectop"><p class="note">Ancora nessun dato.</p>' + emo(r) + '</div></section>';
-      return '<section class="rectc"><h3>' + r.t + '</h3><div class="rectop"><div class="recbig">' + esc(recDisp(r, a)) + unit(r, a) + '</div>' + emo(r) + '</div>' +
+    function gif(r) { return '<button type="button" class="recgif" data-recpng="' + r.id + '" aria-label="Scarica o condividi la GIF: ' + r.t + '" title="GIF del record"><span class="od">' + ICD + '</span><span class="om">' + (shr ? ICS : ICD) + '</span></button>'; }
+    function throne(r, i) {
+      var R = recRank(E[r.id], true), a = R[0], cl = '<section class="rectc' + (ver && i < 4 ? ' w2' : '') + (i > 2 ? ' od' : '') + '"><h3>' + r.t + '</h3><div class="rectop">';
+      if (!a) return cl + '<p class="note">Ancora nessun dato.</p>' + emo(r) + '</div></section>';
+      return cl + '<div class="recbig' + (recDisp(r, a).length > 6 ? ' l' : '') + '">' + esc(recDisp(r, a)) + unit(r, a) + '</div>' + emo(r) + '</div>' +
         '<div class="recwho">' + pic(a) + '<div><b>' + esc(a.n) + '</b><span class="w" title="' + recWhen(r, a) + '">' + when(r, a) + '</span></div>' +
-        '<button type="button" class="recgif" data-recpng="' + r.id + '" aria-label="Scarica o condividi la GIF: ' + r.t + '" title="GIF del record"><span class="od">' + ICD + '</span><span class="om">' + (shr ? ICS : ICD) + '</span></button></div>' + podium(r, R) + '</section>';
+        gif(r) + '</div>' + podium(r, R) + '</section>';
     }
+    /* solo telefono: dalla quarta in poi */
     function row(r) {
       var R = recRank(E[r.id], true), a = R[0];
-      if (!a) return '<div class="rcr0"><h4>' + r.t + '</h4><p class="note">Ancora nessun dato</p></div>';
-      return '<details class="rcr" name="rec" data-rk="' + r.id + '"><summary><h4>' + r.t + '</h4>' + pic(a) + '<span class="nm">' + esc(a.n) + '</span><span class="wh" title="' + recWhen(r, a) + '">' + when(r, a) + '</span><span class="vl0"><b>' + esc(recDisp(r, a)) + '</b>' + unit(r, a) + '</span>' + emo(r) + '</summary>' +
-        '<div class="rcb"><p class="recwhen">' + (recUv(r, a) ? esc(recDisp(r, a)) + ' ' + recUv(r, a) + ', ' : '') + when(r, a) + '</p>' + podium(r, R) +
-        '<div class="rcg">' + emo(r) + '<button type="button" class="btn ghost" data-recpng="' + r.id + '"><span class="od">Scarica GIF</span><span class="om">' + (shr ? 'Condividi GIF' : 'Scarica GIF') + '</span></button></div></div></details>';
+      if (!a) return '<div class="rcr0">' + emo(r) + '<div><h4>' + r.t + '</h4><p class="note">Ancora nessun dato.</p></div></div>';
+      return '<details class="rcr" name="rec" data-rk="' + r.id + '"><summary>' + emo(r) + pic(a) + '<div><h4>' + r.t + '</h4><span class="nm">' + presName(a.n) + '</span></div><b class="vl0">' + esc(recDisp(r, a)) + '</b></summary>' +
+        '<div class="rcb"><div class="rcbh"><p>' + when(r, a) + '</p>' + gif(r) + '</div>' + podium(r, R) + '</div></details>';
+    }
+    function medals() {
+      var M = recMedals(E, list), P = [['primo', 'primi'], ['secondo', 'secondi'], ['terzo', 'terzi']];
+      if (!M.length) return '';
+      return '<section class="recmed' + (ver ? ' v' : '') + '"><div class="rmhd"><h3>' + (ver ? 'Medagliere al contrario' : 'Medagliere') + '</h3><p aria-hidden="true"><span><i class="m1"></i>primo posto</span><span><i class="m2"></i>secondo</span><span><i class="m3"></i>terzo</span></p></div><ul class="rmls">' + M.map(function (a) {
+        return '<li><span class="rmpl" aria-hidden="true">' + a.m.map(function (n, i) { return new Array(n + 1).join('<i class="m' + (i + 1) + '"></i>'); }).join('') + '</span>' + avHtml(a.k, a.n, teamCls(a.k)) + '<span class="rmnm" aria-hidden="true">' + presName(a.n) + '</span>' +
+          '<span class="rmnu" aria-hidden="true">' + a.m.map(function (n, i) { return '<span><i class="m' + (i + 1) + '"></i>' + n + '</span>'; }).join('') + '</span>' +
+          '<span class="vh">' + esc(a.n) + ': ' + a.m.map(function (n, i) { return plural(n, P[i][0], P[i][1]); }).join(', ') + '</span></li>'; }).join('') + '</ul></section>';
     }
     var RUL = [
       ['Quali serate', 'Quelle dal ' + dmy(RULES_SINCE) + ', da quando sono vietati AWP, SCAR-20 e G3SG1.'],
@@ -5658,12 +5703,17 @@ function festaVia(cv) {
       ['Vittima preferita', 'Chi è stato ucciso più volte dallo stesso avversario in una serata.'],
       ['Assenze e ritardi', 'Vengono da Presenze: assenza è il rosso (non ha giocato e non era in panchina), ritardo è il giallo o l’arancione. Una serata in verde o in panchina interrompe le serie; un’assenza interrompe quella dei ritardi.']];
     var op = {}; Array.prototype.forEach.call(box.querySelectorAll('details[open]'), function (d) { op[d.dataset.rk] = 1; }); /* i dati si aggiornano: resta aperto quello che era aperto */
-    REC.n = docs.length;
-    box.innerHTML = '<div class="rectr">' + LS.thr.map(throne).join('') + '</div><h3 class="rech">Gli altri record</h3>' + LS.norm.map(row).join('') +
-      '<div id="recmn"><details class="mnu" name="recmenu" data-rk="sham"><summary><b>Albo della vergogna</b><span>' + LS.sham.length + ' primati che nessuno vuole</span></summary><div class="inner">' + LS.sham.map(row).join('') + '</div></details>' +
+    box.innerHTML = medals() + '<div class="recalb' + (ver ? ' recsh' : '') + '"><div class="rectr">' + list.map(throne).join('') + '</div><div class="om">' + list.slice(3).map(row).join('') + '</div></div><div id="recmn">' +
       '<details class="mnu" name="recmenu" data-rk="rul"><summary><b>Come si contano</b><span>Le regole dei record</span></summary><div class="inner"><dl class="recrul">' + RUL.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl></div></details></div>';
     Array.prototype.forEach.call(box.querySelectorAll('details'), function (d) { if (op[d.dataset.rk]) d.open = true; });
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-albo]'); if (!b || b.dataset.albo === REC.albo) return;
+    REC.albo = b.dataset.albo;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-albo]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    var box = $('#rec'), y = window.scrollY;
+    if (REC.E && box.querySelector('.recalb')) { recPaint(box); if (window.scrollY !== y) window.scrollTo(0, y); } /* altrimenti la pagina sta ancora caricando: disegnerà l'albo scelto */
+  });
   /* data corta gg/mm */
   function recShort(t) { return String(t).replace(/(\d\d\/\d\d)\/\d{4}/g, '$1'); }
   function recWhenV(r, a) { return recShort(recWhen(r, a, 1)).replace(' · ', ', '); }
@@ -5672,7 +5722,8 @@ function festaVia(cv) {
     var byId = {}; REC_DEF.forEach(function (r) { byId[r.id] = r; });
     return { byId: byId, thr: REC_TRONO.map(function (id) { return byId[id]; }),
       norm: REC_ORD.map(function (id) { return byId[id]; }).concat(REC_DEF.filter(function (r) { return !r.sh && REC_TRONO.indexOf(r.id) < 0 && REC_ORD.indexOf(r.id) < 0; })),
-      sham: REC_DEF.filter(function (r) { return r.sh; }) };
+      sham: REC_DEF.filter(function (r) { return r.sh; }),
+      pver: REC_SHAME_ORD.map(function (id) { return byId[id]; }).filter(Boolean).concat(REC_DEF.filter(function (r) { return r.sh && REC_SHAME_ORD.indexOf(r.id) < 0; })) };
   }
   /* ---------- immagini PNG dell'albo: Scarica / Condividi ---------- */
   var REC_EF = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
