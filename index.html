@@ -32,6 +32,7 @@
   --ros-ink: #b32626;
   --acc: #f5a83a; --acc-ink: #8a5208; --ok-ink: #14703a; --blk-blu: #1f66bd; --blk-ros: #f3cfd0; --blk-ros-tx: #5c1518; --blk-ros-n: #b32626; --tile-blu: #c9dcf3; --tile-ros: #f3cfd0; --pres-ok: #c4e6cf; --pres-ok-tx: #14532d; --node: #12171c; --node-tx: #ffffff;
   --gut: clamp(16px, 2.8vw, 40px);
+  --band: #66727c; --pres-v: #2fb96a; --pres-g: #f2c94c; --pres-a: #f2994a; --pres-r: #cf3030; /* uguali nei due temi */
   --sq0: var(--blu); --sq1: var(--ros); --sq0-ink: var(--blu-ink); --sq1-ink: var(--ros-ink);
   --focus: #12171c;
   --f-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
@@ -337,12 +338,9 @@ table.archt { min-width: 0; font-size: 17px; }
 body:not(.v-archivio):not(.v-serata) #msg { display: none !important; }
 html body #msg.glob:not(:empty) { display: block !important; } /* accesso e installazione: si vedono su tutte le pagine */
 @media (max-width: 759px) {
-  [data-fzmove] { min-height: 36px; padding: 6px 10px !important; }
   select { min-height: 40px; font-size: 16px; }
-  body .fzctl input { min-height: 40px; font-size: 16px; } /* sotto i 16 px Chrome ingrandisce la pagina quando si tocca il campo */
   .ptch button.ptn.x { min-height: 36px; padding: 6px 8px; }
   .ptmain { -webkit-overflow-scrolling: touch; }
-  table.ptab tr.ptot td.dt { white-space: normal; min-width: 96px; } /* Presenze: la scritta dei totali allargava la colonna Data */
 }
 /* ---------- PLOTONE ---------- */
 .ptctl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -688,25 +686,6 @@ dialog.pst::backdrop { background: rgba(5, 7, 9, .75); }
   .pst .sg { grid-template-columns: repeat(2, minmax(0, 1fr)); } .riv { grid-template-columns: minmax(0, 1fr); }
 }
 .view > .sec > header { margin-bottom: 14px; }
-.acc { border: 1px solid var(--line); background: var(--surface); }
-.acc > summary { padding: 12px 16px; cursor: pointer; font-family: var(--f-display); font-weight: 800; font-size: 20px; text-transform: uppercase; letter-spacing: .02em; }
-.acc > .inner { padding: 4px 16px 18px; }
-.fzctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 16px; }
-.fzctl label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink2); }
-.fzctl input { padding: 6px 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; }
-.fzgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.fzcol { border: 1px solid var(--line); background: var(--surface); padding: 12px 14px; min-width: 0; }
-.fzcol h3 { font-family: var(--f-display); font-weight: 800; font-size: 22px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.fzcol h3 small { font-family: var(--f-body); font-weight: 500; font-size: 13px; color: var(--muted); text-transform: none; }
-.fzlist { display: flex; flex-wrap: wrap; gap: 8px; }
-.fzchip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--bg); padding: 4px 6px 4px 4px; font-weight: 600; font-size: 14px; }
-.fzchip button { border: 1px solid var(--line); background: var(--surface); color: var(--ink2); font-size: 12px; padding: 2px 6px; cursor: pointer; }
-.fzchip button:hover { border-color: var(--ink); color: var(--ink); }
-.fzbench { max-width: 760px; margin: 14px auto 0; background: var(--bg); border-style: dashed; }
-.fzbench .fzlist { justify-content: center; }
-.fzbench h3 { justify-content: center; }
-.fzrest { margin-top: 12px; }
-.acc.plot { margin-top: 18px; border-color: var(--ink); }
 #plotprint { display: none; }
 @media print {
   @page { size: A4; margin: 12mm; }
@@ -733,17 +712,6 @@ dialog.pst::backdrop { background: rgba(5, 7, 9, .75); }
 #plotprint th, #plotprint td { border-bottom: 1px solid #d6dbe0; padding: 3px 5px; text-align: right; }
 #plotprint th:first-child, #plotprint td:first-child, #plotprint td.l, #plotprint th.l { text-align: left; }
 #plotprint .pp-foot { margin-top: 10px; font-size: 8.5pt; color: #6c7680; }
-.acc.plot > summary small { font-family: var(--f-body); font-size: 13px; font-weight: 500; text-transform: none; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
-.plotgrid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; margin: 10px 0 14px; }
-.plh { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 8px; }
-.plsl { display: grid; gap: 6px; margin-bottom: 12px; }
-.plsl label { display: grid; grid-template-columns: 110px 1fr 34px; align-items: center; gap: 8px; font-size: 14px; }
-.plsl b { font-family: var(--f-mono); font-size: 12px; text-align: right; }
-.plchk { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--bg); padding: 4px 8px 4px 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
-.plchk.off { opacity: .45; }
-.pnbtn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
-.pnbtn:hover .pnn, .pnbtn:focus-visible .pnn { text-decoration: underline; }
-.pnbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* pagina Record: il trono e le mattonelle */
 .rech { font-family: var(--f-body); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); margin: 22px 0 10px; }
@@ -828,53 +796,6 @@ dialog.recdlg::backdrop { background: rgba(10, 12, 15, .55); }
 @keyframes recup { from { transform: translateY(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { dialog.recdlg[open] { animation: none; } }
 .reclive { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; border: 1px solid currentColor; color: var(--logo-acc, #f0a830); margin-left: 6px; }
-.plmode { display: inline-flex; border: 1px solid var(--line); margin-bottom: 14px; }
-.plmode button { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 12px; border: 0; background: var(--bg); color: var(--muted); cursor: pointer; }
-.plmode button + button { border-left: 1px solid var(--line); }
-.plmode button.on { background: var(--ink, #111); color: var(--bg); }
-.plcard .alt { display: block; width: 100%; font-size: 13px; color: var(--muted); }
-.plres { display: grid; gap: 12px; }
-.plcard { border: 1px solid var(--line); background: var(--bg); padding: 12px 14px; }
-.plcard.cur { border-style: dashed; }
-.plcard h5 { font-size: 15px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 8px; }
-.plcard h5 .pct { font-family: var(--f-display); font-weight: 900; font-size: 26px; }
-.plteams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.plteam { border-left: 5px solid var(--ros); padding: 4px 10px; }
-.plteam.b { border-left-color: var(--blu); }
-.plteam .who2 { font-weight: 600; font-size: 14px; line-height: 1.6; }
-.plteam .meta { font-size: 12px; color: var(--ink2); }
-.plbar { height: 8px; display: flex; margin: 6px 0 2px; }
-.plbar i { display: block; } .plbar .r { background: var(--ros); } .plbar .b { background: var(--blu); }
-.pldet { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12px; color: var(--ink2); }
-.pldet span { display: inline-flex; align-items: center; gap: 5px; }
-.pldet span.z { opacity: .45; }
-.pldet i { display: inline-block; width: 36px; height: 5px; background: var(--line); position: relative; }
-.pldet i b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink2); }
-.plcard.out h5 .pct { color: var(--ros); }
-.plwarn { border-left: 4px solid var(--ros); padding: 6px 10px; margin-bottom: 10px; font-size: 14px; }
-@media (max-width: 760px) { .plotgrid, .plteams { grid-template-columns: 1fr; } }
-.fzrest h4 { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
-.fzprev { margin-top: 18px; border: 1px solid var(--line); background: #0f1215; }
-.fzprev canvas { display: block; width: 100%; height: auto; }
-.av.fzr { border-color: var(--ros); } .av.fzb { border-color: var(--blu); }
-@media (max-width: 760px) { .fzgrid { grid-template-columns: 1fr; } }
-.plegend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 13px; color: var(--ink2); margin-bottom: 14px; }
-.plegend span { display: inline-flex; align-items: center; gap: 7px; }
-.plegend .btn { margin-left: auto; }
-.pc { display: inline-block; width: 16px; height: 16px; border: 1px solid rgba(0,0,0,.25); }
-.pc.v, td.pv { background: #2fa84f; } .pc.g, td.pg { background: #f2c94c; } .pc.a, td.pa { background: #f2994a; } .pc.r, td.pr { background: #e04848; } .pc.n, td.pn { background: #16191c; }
-table.ptab { border-collapse: collapse; font-size: 13px; min-width: 100%; }
-table.ptab th, table.ptab td { border: 1px solid var(--row-bd, var(--line)); padding: 5px 7px; text-align: center; white-space: nowrap; }
-table.ptab thead th { background: var(--th-bg, var(--surface)); color: var(--th-tx, inherit); border-bottom: var(--th-bd, 1px solid var(--line)); font-weight: 700; position: sticky; top: 0; }
-table.ptab th.pn2 { writing-mode: vertical-rl; transform: rotate(180deg); padding: 8px 4px; font-size: 12px; min-width: 32px; }
-table.ptab td.pcell { color: #000; font-family: var(--f-body); font-weight: 800; font-size: 13px; min-width: 48px; cursor: default; }
-table.ptab td.pcell.edit { cursor: pointer; }
-table.ptab td.pcell.ov { box-shadow: inset 0 0 0 2px #12171c; }
-table.ptab td.pn { color: #eceef0; }
-table.ptab td.dt { text-align: left; font-weight: 600; }
-table.ptab td.pts { font-weight: 700; }
-table.ptab tr.ptot td { font-weight: 700; background: var(--surface); }
-table.ptab tr.psep td { background: var(--ink); color: var(--bg); text-align: left; font-weight: 800; font-family: var(--f-display); text-transform: uppercase; font-size: 15px; letter-spacing: .03em; }
 
 @media (max-width: 760px) {
   .wrap { gap: 36px; }
@@ -1047,6 +968,174 @@ dialog.infodlg[open]::backdrop { animation: infobg .18s ease-out; }
   .infox { top: 14px; right: 16px; }
   .stleg { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 0 16px 24px; font-size: 16.5px; } .stleg .lt { min-height: 74px; margin: 0 -16px; padding: 0 70px 0 16px; font-size: 24px; } .stleg .spk { height: 70px; }
 }
+/* ---------- righe-menu che si aprono (Fazioni, Presenze) ---------- */
+.mnu { margin-top: 10px; }
+.mnu > summary { position: relative; display: flex; align-items: center; gap: 4px 18px; min-height: 72px; padding: 8px 56px 8px 20px; background: var(--surface); border-left: 12px solid var(--band); cursor: pointer; list-style: none; }
+.mnu > summary::-webkit-details-marker { display: none; }
+.mnu > summary::after { content: "▼"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 16px; line-height: 1; }
+.mnu[open] > summary { border-left-color: var(--acc); }
+.mnu[open] > summary::after { content: "▲"; }
+.mnu > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mnu > summary b { font-family: var(--f-display); font-weight: 800; font-size: 28px; line-height: 1.15; }
+.mnu > summary span { font-size: 17px; color: var(--ink2); }
+.mnu > summary em { font-style: normal; font-size: 17px; font-weight: 600; color: var(--acc-ink); }
+.mnu > .inner { padding: 22px 0 14px; }
+
+/* ---------- Fazioni ---------- */
+.fzimg { max-width: 1080px; margin: 0 auto 26px; }
+.fzprev { background: #0f1215; }
+.fzprev canvas { display: block; width: 100%; height: auto; }
+.fzout { display: flex; gap: 10px; margin-top: 12px; }
+.fzout .btn { flex: 1 1 0; justify-content: center; min-height: 52px; font-size: 17px; font-weight: 600; }
+#v-fazioni .note { font-size: 17px; line-height: 1.5; color: var(--ink2); max-width: 90ch; }
+#fzgest .btn, #plotbox .btn { min-height: 44px; padding: 0 15px; font-size: 16px; font-weight: 600; justify-content: center; }
+.fzctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 20px; }
+.fzctl label { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; color: var(--ink2); }
+.fzctl input { height: 44px; padding: 0 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; }
+.fzctl input[type=date] { width: 160px; } .fzctl input[type=text] { width: 190px; }
+.fzctl [data-fz="flip"] { margin-left: auto; }
+#fzmsg { flex: 1 0 100%; } #v-fazioni #fzmsg, #v-fazioni #plotmsg { color: var(--acc-ink); } #fzmsg:empty { display: none; }
+.fzgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 28px; align-items: start; }
+.fzcol { min-width: 0; }
+.fzcol h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 76px; padding: 6px 16px; background: var(--surface); border-left: 12px solid var(--band); font-family: var(--f-display); font-weight: 800; font-size: 36px; line-height: 1.1; }
+.fzcol.b h3 { border-left-color: var(--blu); } .fzcol.r h3 { border-left-color: var(--ros); }
+.fzcol h3 small { font-family: var(--f-body); font-weight: 400; font-size: 17px; line-height: 1.4; text-align: right; color: var(--ink2); }
+.fzcol h3 small b { display: block; font-weight: 600; color: var(--ink); }
+.fzlist { margin: 0; padding: 0; list-style: none; }
+.fzlist li { display: flex; align-items: center; gap: 10px; min-height: 57px; padding: 6px 0; border-bottom: 1px solid var(--row-bd, var(--line)); }
+.fzlist .av { width: 38px; height: 38px; margin-left: 3px; font-size: 16px; }
+.fzlist .nm { flex: 1 1 0; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.fzlist .mv { flex: none; display: flex; gap: 10px; } .fzlist .mv .btn { gap: .25em; }
+.av.fzr { border-color: var(--ros); } .av.fzb { border-color: var(--blu); }
+.fznote { margin-top: 14px; }
+.fzrest h4 { margin: 26px 0 4px; font-family: var(--f-display); font-weight: 800; font-size: 24px; }
+.fzrest .fzlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 0 28px; }
+/* Plotonometro */
+.plh { font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1.2; margin-bottom: 8px; }
+.plotgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 48px; margin: 18px 0 24px; }
+#plotwho { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.plchk { display: flex; align-items: center; gap: 10px; min-height: 47px; border-bottom: 1px solid var(--row-bd, var(--line)); font-size: 17px; font-weight: 600; cursor: pointer; }
+.plchk input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+.plchk .av { width: 32px; height: 32px; }
+.plchk .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+.plchk b { font-family: var(--f-display); font-weight: 700; font-size: 20px; }
+.plchk.off { color: var(--muted); font-weight: 400; } .plchk.off .av { opacity: .6; }
+.plmode { display: flex; }
+.plmode button { flex: 1; min-height: 42px; padding: 0 6px; font-size: 18px; color: var(--ink); } .plmode button[aria-pressed="true"] { color: var(--bg); }
+.plmode button:focus-visible { outline-offset: -4px; } .plmode button[aria-pressed="true"]:focus-visible { outline-color: var(--acc); }
+.plsl { margin: 10px 0 14px; }
+.plsl label { display: grid; grid-template-columns: 128px minmax(0, 1fr) 40px; align-items: center; gap: 14px; min-height: 44px; font-size: 17px; }
+.plsl input { width: 100%; min-width: 0; margin: 0; accent-color: var(--ink); }
+.plsl b { font-family: var(--f-display); font-weight: 700; font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; }
+.plgo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#plotmsg { flex: 1 0 100%; } #plotmsg:empty { display: none; }
+.plres { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+.plcard { display: flex; flex-direction: column; min-width: 0; padding: 16px; background: var(--surface); font-size: 17px; }
+.plcard h5 { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-family: var(--f-display); font-weight: 800; font-size: 22px; line-height: 1.2; }
+.plcard h5 span { font-family: var(--f-body); font-weight: 400; font-size: 16px; text-align: right; }
+.plcard .lim { white-space: nowrap; color: var(--acc-ink); font-weight: 600; }
+.plpc { display: flex; justify-content: space-between; margin-top: 6px; font-family: var(--f-display); font-weight: 800; font-size: 34px; line-height: 1.1; color: var(--ros-ink); }
+.plpc span:first-child { color: var(--blu-ink); }
+.plcard .dbar { height: 10px; margin: 2px 0 8px; }
+.plcard .alt { display: block; font-size: 16px; line-height: 1.5; color: var(--ink2); }
+.plteam { margin-top: 12px; padding-left: 12px; border-left: 6px solid var(--ros); }
+.plteam.b { border-left-color: var(--blu); }
+.plteam ul { margin: 0; padding: 0; list-style: none; }
+.plteam li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; line-height: 1.35; } .plteam li span:first-child { min-width: 0; overflow-wrap: anywhere; } .plteam li.h { font-weight: 600; }
+.plteam .meta { margin-top: 4px; font-size: 15px; line-height: 1.4; color: var(--ink2); }
+.pldet { margin-top: 12px; font-size: 16px; }
+.pldet div { display: grid; grid-template-columns: 112px minmax(0, 1fr) 52px; align-items: center; gap: 8px; min-height: 26px; } .pldet span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.pldet i { height: 6px; background: var(--line); } .pldet i b { display: block; height: 100%; background: var(--ink); }
+.pldet .z { color: var(--muted); } .pldet .z i b { background: var(--band); }
+.plcard .btn { width: 100%; margin-top: auto; } .plcard .pldet { margin-bottom: 14px; }
+.plwarn { margin-bottom: 12px; padding: 8px 14px; border-left: 6px solid var(--acc); background: var(--surface); font-size: 17px; }
+#v-fazioni .plnt { margin: 14px 0 30px; }
+#plotvoti { border: 0; background: none; } #plotvoti .av { width: 38px; height: 38px; font-size: 16px; } #plotvoti .note { margin-top: 14px; }
+#plotvoti td.fo { font-family: var(--f-display); font-weight: 800; font-size: 25px; } #plotvoti td.use { font-weight: 700; }
+.pnbtn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; }
+.pnbtn .pnn { text-decoration: underline; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 4px; } .pnbtn:hover .pnn { text-decoration-color: currentColor; }
+.pnbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Presenze ---------- */
+.prhd { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+#v-presenze h2 { text-transform: none; letter-spacing: 0; }
+.prhd p { flex: 1 1 auto; margin: 0; font-size: 17px; color: var(--ink2); }
+.prhd .btn, .prxl { min-height: 44px; padding: 0 17px; font-size: 17px; font-weight: 600; justify-content: center; }
+.prseg button { min-height: 42px; padding: 0 16px; font-size: 18px; color: var(--ink); } .prseg button[aria-pressed="true"] { color: var(--bg); }
+.prseg button:disabled { opacity: .5; cursor: default; }
+.prseg button:focus-visible { outline-offset: -4px; } .prseg button[aria-pressed="true"]:focus-visible { outline-color: var(--acc); }
+#v-presenze .note, .prwarn { max-width: none; font-size: 17px; line-height: 1.5; color: var(--ink2); } #v-presenze p.note { margin: 12px 0 0; } #v-presenze p.note:empty { display: none; }
+#v-presenze .empty { font-size: 17px; }
+.plegend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 14px 0 12px; font-size: 17px; color: var(--ink2); }
+.plegend span { display: inline-flex; align-items: center; gap: 8px; }
+.pc { flex: none; display: inline-block; width: 18px; height: 18px; }
+.pc.v { background: var(--pres-ok); box-shadow: inset 0 0 0 1px var(--pres-v); } .pc.ov { box-shadow: inset 0 0 0 2px var(--ink); }
+.pc.g, .pb4 .g { background: var(--pres-g); } .pc.a, .pb4 .a { background: var(--pres-a); } .pc.r, .pb4 .r { background: var(--pres-r); } .pc.vv, .pb4 .v { background: var(--pres-v); } .pc.n { border: 1px dashed var(--muted); }
+#v-presenze .tablewrap { border: 0; background: none; }
+table.ptab { width: 100%; min-width: calc(58px + var(--n) * 75px); table-layout: fixed; border-collapse: separate; border-spacing: 3px; margin: 0 -3px; font-size: 17px; }
+table.ptab th { padding: 0; font-weight: 400; letter-spacing: 0; text-transform: none; background: none; border: 0; }
+table.ptab thead th { height: auto; padding-bottom: 6px; vertical-align: bottom; text-align: center; white-space: normal; font-family: var(--f-display); font-weight: 700; font-size: 18px; line-height: 1.05; overflow-wrap: anywhere; color: var(--ink); }
+table.ptab thead th.pb { color: var(--muted); }
+table.ptab thead th .av { display: flex; width: 40px; height: 40px; margin: 0 auto 6px; }
+table.ptab .dt { position: sticky; left: 0; z-index: 1; background: var(--bg); text-align: left; padding: 0 0 0 3px; }
+table.ptab thead th.dt { width: 64px; font-family: var(--f-body); font-weight: 400; font-size: 16px; color: var(--ink2); }
+table.ptab tbody th.dt { font-family: var(--f-display); font-weight: 700; font-size: 20px; }
+table.ptab td { height: 44px; padding: 0; border: 0; text-align: center; background: none; }
+table.ptab tr.psep th { height: 42px; padding: 0 0 0 3px; text-align: left; vertical-align: bottom; }
+table.ptab tr.psep:not(:first-child) th { height: 60px; }
+table.ptab tr.psep span { position: sticky; left: 3px; font-size: 17px; color: var(--ink2); } table.ptab tr.psep b { margin-right: 12px; font-family: var(--f-display); font-weight: 800; font-size: 24px; color: var(--ink); }
+.pcell { font-family: var(--f-body); font-weight: 600; font-size: 17px; line-height: 44px; font-variant-numeric: tabular-nums; }
+table.ptab td.pv, .pdl .pv { background: var(--pres-ok); color: var(--pres-ok-tx); } table.ptab td.pg, .pdl .pg { background: var(--pres-g); color: #12171c; } table.ptab td.pa, .pdl .pa { background: var(--pres-a); color: #12171c; } table.ptab td.pr, .pdl .pr { background: var(--pres-r); color: #fff; } td.pn { color: var(--ink2); }
+.pcell.ov { box-shadow: inset 0 0 0 2px var(--ink); }
+.pcell button { display: block; width: 100%; height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pcell button:hover { box-shadow: inset 0 0 0 2px var(--focus); } .pcell button:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; }
+#prespt { margin-top: 26px; }
+.ptl { margin: 0; padding: 0; list-style: none; }
+.ptl li { display: grid; grid-template-columns: 38px 180px minmax(0, 1fr) minmax(0, 390px) 80px; align-items: center; gap: 0 14px; min-height: 55px; border-bottom: 1px solid var(--row-bd, var(--line)); font-size: 17px; }
+.ptl .av { width: 38px; height: 38px; font-size: 16px; } .ptl .nm { font-weight: 600; overflow-wrap: anywhere; line-height: 1.2; }
+.ptl .tx { color: var(--ink2); line-height: 1.3; } .ptl .pt { font-family: var(--f-display); font-weight: 800; font-size: 28px; text-align: right; }
+.pb4 { display: flex; gap: 2px; height: 12px; } .pb4 i { display: block; min-width: 2px; }
+/* finestra per correggere una casella */
+body dialog.prd { width: min(480px, calc(100vw - 24px)); margin: auto; }
+.prd .ph { padding: 16px 18px; } .prd .ph .av { width: 44px; height: 44px; font-size: 18px; } .prd .ph h3 { font-size: 26px; } .prd .pb { gap: 6px; padding: 18px; }
+.prd .op { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; }
+.prd .op:hover { border-color: var(--ink); } .prd .op.on { border: 2px solid var(--ink); padding: 0 13px; } .prd .op:disabled { opacity: .6; cursor: wait; }
+.prd .op .pc { width: 20px; height: 20px; } .prd .op em { margin-left: auto; font-style: normal; font-weight: 400; color: var(--ink2); } .prd .note { max-width: none; font-size: 16px; color: var(--acc-ink); } .prd .note:empty { display: none; }
+
+@media (max-width: 1279px) { .fzcol h3 { font-size: 28px; } .fzlist .mv { gap: 8px; } .fzlist .mv .al { display: none; } #fzgest .fzlist .btn { padding: 0 10px; } .plotgrid { gap: 20px 32px; } .ptl li { grid-template-columns: 38px 150px minmax(0, 1fr) minmax(0, 340px) 64px; } }
+@media (max-width: 1099px) { .fzgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } #fzC { grid-column: 1 / -1; } .fzctl [data-fz="flip"] { margin-left: 0; } #plotwho { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1199px) { #plotvoti .tb thead th { white-space: normal; line-height: 1.15; } #plotvoti .tb thead th, #plotvoti .tb tbody td { padding-left: 5px; padding-right: 5px; } }
+@media (max-width: 899px) { #plotvoti .tb { font-size: 16px; } #plotvoti .tb thead th { font-size: 14px; } #plotvoti .tb thead th, #plotvoti .tb tbody td { padding-left: 2px; padding-right: 2px; } #plotvoti .av { width: 32px; height: 32px; } #plotvoti .pnbtn { gap: 6px; } .prhd p { flex: 1 0 60%; } .ptl li { grid-template-columns: 38px 130px minmax(0, 1fr) minmax(0, 240px) 60px; } .ptl li { padding: 6px 0; } }
+@media (max-width: 759px) {
+  .mnu > summary { display: block; min-height: 68px; padding: 9px 44px 9px 14px; border-left-width: 6px; } .mnu > summary b { display: block; font-size: 24px; } .mnu > summary span.om { display: block !important; font-size: 16px; line-height: 1.35; } .mnu > summary em { font-size: 16px; line-height: 1.35; } .mnu > summary:has(em:not([hidden])) span.om { display: none !important; }
+  .mnu > summary::after { right: 13px; } .mnu > .inner { padding: 16px 0 10px; }
+  .fzimg { margin-bottom: 14px; } .fzout { flex-direction: column; gap: 8px; margin-top: 10px; } .fzout .btn { flex: none; }
+  #v-fazioni .note { font-size: 16px; }
+  #fzgest > .inner { display: flex; flex-direction: column; } .fzgrid { order: 1; grid-template-columns: minmax(0, 1fr); gap: 22px; } .fznote { order: 2; } .fzrest { order: 3; } .fzctl > * { order: 4; margin-top: 8px; }
+  .fzcol h3 { min-height: 64px; font-size: 32px; } .fzcol h3 small { font-size: 16px; line-height: 1.25; }
+  #fzC h3 { min-height: 40px; padding: 0; border: 0; background: none; font-size: 24px; }
+  .fzlist .av { width: 44px; height: 44px; margin-left: 0; } .fzlist .nm { font-size: 17px; } .fzrest .fzlist li { flex-wrap: wrap; } .fzrest .fzlist .nm { flex: 1 1 110px; }
+  .fzctl { display: contents; } .fzctl [data-fz="flip"] { margin-left: 0; } .fzctl label { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 190px); font-size: 16px; } .fzctl input[type=date], .fzctl input[type=text] { width: 100%; min-width: 0; }
+  #fzmsg { flex: none; position: sticky; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); padding: 8px 12px; background: var(--surface); }
+  .plh { font-size: 24px; } .plotgrid { grid-template-columns: minmax(0, 1fr); gap: 22px; } .plsl label { grid-template-columns: 118px minmax(0, 1fr) 36px; gap: 10px; font-size: 16px; }
+  .plmode button { min-height: 44px; }
+  .plres { grid-template-columns: minmax(0, 1fr); } .plcard { padding: 14px; font-size: 16px; } .plteams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .plteam { padding-left: 8px; border-left-width: 5px; } .plwarn { font-size: 16px; }
+  #plotvoti { overflow: visible; } #plotvoti .mlist .av { width: 36px; height: 36px; } #plotvoti .mlist summary { grid-template-columns: 36px minmax(0, 1fr) auto 44px; min-height: 53px; }
+  #plotvoti .stl6 { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 4px; } #plotvoti details .btn { width: 100%; margin-bottom: 14px; }
+  #v-presenze > .sec { display: flex; flex-direction: column; } #v-presenze > .sec > * { min-width: 0; } #presmsg { order: 9; }
+  #v-presenze h2 { font-size: 24px; } .prhd p { flex: 1 0 100%; font-size: 16px; } .prhd p.od + .seg { display: none; } #v-presenze .note, .prwarn { font-size: 16px; }
+  .prnav { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: center; margin-top: 8px; background: var(--surface); text-align: center; }
+  .prnav button { width: 52px; height: 52px; padding: 0; border: 1px solid var(--line); background: none; color: var(--ink); font-size: 26px; font-weight: 700; line-height: 1; } .prnav button:disabled { visibility: hidden; }
+  .prnav b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1.15; } .prnav span { font-size: 16px; color: var(--ink2); }
+  .prsum { margin: 12px 0 4px; font-size: 17px; }
+  .pdl { margin: 0; padding: 0; list-style: none; } .pdl li { display: grid; grid-template-columns: 38px minmax(0, 1fr) 84px; align-items: center; gap: 12px; min-height: 57px; border-bottom: 1px solid var(--row-bd, var(--line)); font-size: 17px; font-weight: 600; } .pdl .av { width: 38px; height: 38px; font-size: 16px; } .pdl .pcell { text-align: center; }
+  .prben { margin: 12px 0 0; font-size: 16px; color: var(--ink2); }
+  .plegend { gap: 8px 16px; margin: 16px 0 4px; font-size: 16px; }
+  .prseg { display: flex; } .prseg button { flex: 1; min-height: 44px; padding: 0 6px; }
+  #prespt { margin-top: 10px; } #presm { margin-top: 14px; } table.ptab { width: calc(57px + var(--n) * 75px); min-width: 0; font-size: 16px; } table.ptab thead th { width: 72px; font-size: 16px; } table.ptab thead th.dt { width: 54px; } table.ptab thead th .av { width: 34px; height: 34px; } .ptab .pcell { font-size: 16px; } table.ptab tbody th.dt { font-size: 18px; } table.ptab tr.psep b { font-size: 21px; } table.ptab tr.psep span { font-size: 16px; }
+  .prxl { width: 100%; min-height: 52px; margin-top: 16px; }
+  .ptl li { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 6px 12px; padding: 10px 0; } .ptl .bw { grid-column: 1 / -1; grid-row: 2; } .ptl .tx { grid-column: 1 / -1; grid-row: 3; font-size: 16px; } .ptl .pt { grid-row: 1; grid-column: 3; font-size: 26px; } .pb4 { height: 10px; }
+}
 /* ---- cerimonia di chiusura stagione (sempre scura: i colori non seguono il tema della pagina) ---- */
 dialog.cer { --bg: #0f1215; --surface: #171b1f; --ink: #eceef0; --ink2: #d0d6db; --muted: #b6bec5; --line: #4a535b; --row-bd: #2f363c; --blu: #3987e5; --ros: #e5484d; --blu-ink: #7db0f0; --ros-ink: #ff8a8d; --focus: #eceef0; --acc: #f5a83a; --tile: #20252a;
   --gold: #f5a83a; --gold2: #ffd77a; --silv: #aeb7bf; --silv2: #dfe4e8; --bron: #c7834a; --bron2: #e8ab7c;
@@ -1162,35 +1251,45 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
 
   <div class="view" id="v-fazioni" hidden>
     <section class="sec">
-      <header><h2>Fazioni della prossima serata</h2><p id="faznote"></p></header>
-      <div class="fzctl">
-        <label>Data <input type="date" id="fzdate"></label>
-        <label>Testo in alto <input type="text" id="fzclan" maxlength="40"></label>
-        <button type="button" class="btn ghost sm" data-fz="flip">⇄ Inverti fazioni</button>
-        <button type="button" class="btn ghost sm" data-fz="reset">Squadre dall’ultima battaglia</button>
-        <button type="button" class="btn sm" data-fz="save">Salva squadre</button>
-        <span class="note" id="fzmsg" role="status"></span>
+      <h2 class="vh">Fazioni della prossima serata</h2><p class="vh" id="faznote"></p>
+      <div class="fzimg">
+        <div class="fzprev"><canvas id="fzcanvas" width="1600" height="900" role="img" aria-label="Infografica delle fazioni della prossima serata"></canvas></div>
+        <div class="fzout">
+          <button type="button" class="btn" data-fz="png">Scarica immagine</button>
+          <button type="button" class="btn ghost" data-fz="share" id="fzshare" hidden>Condividi</button>
+        </div>
       </div>
-      <p class="note" style="margin-bottom:10px">Clicca sul cerchio di un giocatore per mettere o cambiare la sua foto.</p>
-      <div class="fzgrid"><div class="fzcol" id="fzA"></div><div class="fzcol" id="fzB"></div></div>
-      <div class="fzcol fzbench" id="fzC"></div>
-      <div class="fzrest" id="fzrest"></div>
-      <details class="acc plot" id="plotbox">
-        <summary>Plotonometro <small>combina in automatico squadre bilanciate</small></summary>
+      <details class="mnu" id="fzgest" name="fzmenu">
+        <summary><b>Gestione squadre</b><span class="od">Sposta i soldati, mettili in panchina, cambia data e foto</span><span class="om">Sposta i soldati, panchina, data e foto</span><em id="fzdirty" hidden>Modifiche non salvate</em></summary>
+        <div class="inner">
+          <div class="fzctl">
+            <label>Data <input type="date" id="fzdate"></label>
+            <label>Testo in alto <input type="text" id="fzclan" maxlength="40"></label>
+            <button type="button" class="btn ghost" data-fz="flip">⇄ Inverti fazioni</button>
+            <button type="button" class="btn ghost" data-fz="reset">Squadre dall’ultima battaglia</button>
+            <button type="button" class="btn" data-fz="save">Salva squadre</button>
+            <span class="note" id="fzmsg" role="status"></span>
+          </div>
+          <div class="fzgrid"><div class="fzcol b" id="fzB"></div><div class="fzcol r" id="fzA"></div><div class="fzcol" id="fzC"></div></div>
+          <p class="note fznote"><span class="od">Clicca</span><span class="om">Tocca</span> una foto per metterla o cambiarla.</p>
+          <div class="fzrest" id="fzrest"></div>
+        </div>
+      </details>
+      <details class="mnu" id="plotbox" name="fzmenu">
+        <summary><b>Plotonometro</b><span>Squadre bilanciate in automatico</span></summary>
         <div class="inner">
           <p class="note" id="plotnote"></p>
           <div class="plotgrid">
             <div>
               <h4 class="plh">Chi gioca</h4>
-              <div class="fzlist" id="plotwho"></div>
+              <div id="plotwho"></div>
             </div>
             <div>
-              <h4 class="plh">Forza calcolata</h4>
-              <div class="plmode" role="group" aria-label="Come calcolare la forza">
+              <h4 class="plh">Forza calcolata e pesi</h4>
+              <div class="seg plmode" role="group" aria-label="Come calcolare la forza">
                 <button type="button" data-plmode="tutti">Con i bot</button>
                 <button type="button" data-plmode="umani">Solo contro umani</button>
               </div>
-              <h4 class="plh">Quanto conta</h4>
               <div class="plsl">
                 <label>Forza <input type="range" min="0" max="100" value="100" data-pw="forza"><b></b></label>
                 <label>Presenze <input type="range" min="0" max="100" value="30" data-pw="pres"><b></b></label>
@@ -1198,21 +1297,19 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
                 <label>Stile di gioco <input type="range" min="0" max="100" value="10" data-pw="stile"><b></b></label>
                 <label>Cambiare poco <input type="range" min="0" max="100" value="0" data-pw="stab"><b></b></label>
               </div>
-              <button type="button" class="btn go sm" data-plot="run">Calcola squadre</button>
-              <button type="button" class="btn ghost sm" data-plot="pdf" title="Crea un PDF con giocatori, cursori, proposte e voti">Genera PDF</button>
+              <div class="plgo">
+                <button type="button" class="btn" data-plot="run">Calcola squadre</button>
+                <button type="button" class="btn ghost" data-plot="pdf" title="Crea un PDF con giocatori, cursori, proposte e voti">Genera PDF</button>
+                <span class="note" id="plotmsg" role="status"></span>
+              </div>
             </div>
           </div>
           <div id="plotres"></div>
-          <h4 class="plh" style="margin-top:18px">Voti del Plotonometro</h4>
+          <h4 class="plh">Voti del Plotonometro</h4>
           <div class="tablewrap" id="plotvoti"></div>
           <dialog id="pstdlg" class="pst" aria-labelledby="psttitle"><div id="pstbody"></div></dialog>
         </div>
       </details>
-      <div class="fzprev"><canvas id="fzcanvas" width="1600" height="900" aria-label="Anteprima dell’infografica delle fazioni"></canvas></div>
-      <div class="barrow" style="justify-content:flex-start">
-        <button type="button" class="btn go" data-fz="png">Scarica immagine</button>
-        <button type="button" class="btn ghost" data-fz="share" id="fzshare" hidden>Condividi</button>
-      </div>
     </section>
   </div>
 
@@ -1256,17 +1353,32 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
 
   <div class="view" id="v-presenze" hidden>
     <section class="sec">
-      <header><h2>Presenze</h2><p id="presnote"></p></header>
-      <div class="plegend">
-        <span><i class="pc v"></i>Presente entro le 22:14:59</span>
-        <span><i class="pc g"></i>Entrato dalle 22:15</span>
-        <span><i class="pc a"></i>Entrato dopo le 22:30</span>
-        <span><i class="pc r"></i>Non ha giocato entro le 00:10</span>
-        <span><i class="pc n"></i>In panchina</span>
-        <button type="button" class="btn go sm" data-pres="xlsx">Scarica Excel</button>
+      <div class="prhd"><h2>Presenze</h2><p class="od" id="presnote"></p>
+        <div class="seg prseg od" role="group" aria-label="Mostra"><button type="button" data-ps="cur" aria-pressed="true">Stagione in corso</button><button type="button" data-ps="all" aria-pressed="false">Tutte le stagioni</button></div>
+        <button type="button" class="btn od" data-pres="xlsx">Scarica Excel</button></div>
+      <p class="note" id="preswarn"></p>
+      <div class="om" id="presday"></div>
+      <div class="plegend" id="presleg">
+        <span title="Presente entro le 22:14:59"><i class="pc v"></i>entro le 22:14</span>
+        <span title="Entrato dalle 22:15"><i class="pc g"></i>dalle 22:15</span>
+        <span title="Entrato dopo le 22:30"><i class="pc a"></i>dopo le 22:30</span>
+        <span title="Non ha giocato entro le 00:10"><i class="pc r"></i>non ha giocato</span>
+        <span><i class="pc ov"></i>corretto a mano</span>
       </div>
-      <div class="tablewrap" id="pres"></div>
-      <p class="note" id="presmsg" role="status" style="margin-top:10px"></p>
+      <div class="od"><div class="tablewrap" id="pres"></div></div>
+      <p class="note" id="presmsg" role="status"></p>
+      <div class="om"><details class="mnu" id="prestab" name="prmenu">
+        <summary><b>Tabella completa</b><span>Stagione in corso o tutte</span></summary>
+        <div class="inner">
+          <div class="seg prseg" role="group" aria-label="Mostra"><button type="button" data-ps="cur" aria-pressed="true">Stagione in corso</button><button type="button" data-ps="all" aria-pressed="false">Tutte le stagioni</button></div>
+          <div class="tablewrap" id="presm"></div>
+        </div>
+      </details></div>
+      <details class="mnu" id="prespt" name="prmenu">
+        <summary><b>I più puntuali</b><span class="od" id="presptd"></span><span class="om" id="presptm"></span></summary>
+        <div class="inner"><ol class="ptl" id="presptl"></ol></div>
+      </details>
+      <div class="om"><button type="button" class="btn prxl" data-pres="xlsx">Scarica Excel</button></div>
     </section>
   </div>
 
@@ -2624,7 +2736,7 @@ try {
   window.lbgNote = function (t) { var m = $('#msg'); if (!m) return; m.textContent = t; m.classList.toggle('glob', !!t); };
   function setView(v) {
     if (['serata', 'archivio', 'classifica', 'fazioni', 'presenze', 'stagione', 'record', 'plotone'].indexOf(v) < 0) v = 'archivio';
-    if (S.view !== v) { try { window.scrollTo(0, 0); } catch (e) {} } /* la pagina nuova parte dall'inizio */
+    if (S.view !== v) { try { window.scrollTo(0, 0); menuReset(v); } catch (e) {} } /* la pagina nuova parte dall'inizio */
     var gm = $('#msg'); if (gm && S.view && S.view !== v && gm.classList.contains('glob')) { gm.classList.remove('glob'); gm.textContent = ''; }
     S.view = v;
     if (typeof PL !== 'undefined') PL.fail = {}; /* letture dei dettagli fallite: riaprendo una pagina si riprovano */
@@ -3571,6 +3683,11 @@ try {
   }
   function addDays(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
   function fzRedSide() { var s = redSideOf(lastDoc()) === 'T' ? 'CT' : 'T'; return F.flip ? (s === 'T' ? 'CT' : 'T') : s; }
+  /* modifiche non salvate: si confronta con le squadre salvate (o con quelle di partenza, se non si è mai salvato) */
+  function fzMark() { F.base = { red: F.red.slice(), blue: F.blue.slice(), bench: F.bench.slice(), clan: F.clan }; }
+  function fzSig(o) { return JSON.stringify([o.red, o.blue, o.bench].map(function (l) { return resolveList(l || []).map(function (p) { return p.k; }); }).concat(o.clan || '')); }
+  function fzDirty() { return !!(F.init && F.base && fzSig(F) !== fzSig(F.base)); }
+  function fzDirtyShow() { $('#fzdirty').hidden = !fzDirty(); }
   function renderFazInit() {
     if (F.init) return;
     if (!fzReady()) { F.bench = curBenchList().slice(); return; }
@@ -3579,7 +3696,7 @@ try {
     F.bench = F.saved && F.saved.bench ? F.saved.bench.slice() : DEF_BENCH.map(function (n) { return { k: nameKey(n), n: n }; });
     var bk = {}; F.bench.forEach(function (p) { bk[p.k] = 1; });
     F.red = F.red.filter(function (p) { return !bk[p.k]; }); F.blue = F.blue.filter(function (p) { return !bk[p.k]; });
-    F.init = true;
+    F.init = true; fzMark();
   }
   function renderFaz() {
     var d = lastDoc();
@@ -3590,36 +3707,32 @@ try {
       F.bench = F.saved && F.saved.bench ? F.saved.bench.slice() : DEF_BENCH.map(function (n) { return { k: nameKey(n), n: n }; });
       var bk = {}; F.bench.forEach(function (p) { bk[p.k] = 1; });
       F.red = F.red.filter(function (p) { return !bk[p.k]; }); F.blue = F.blue.filter(function (p) { return !bk[p.k]; });
-      F.init = true;
+      F.init = true; fzMark();
     }
     if (!F.dateTouched) F.date = d ? addDays(d.date, 7) : todayIso();
     $('#fzdate').value = F.date; if (document.activeElement !== $('#fzclan')) $('#fzclan').value = F.clan;
     F.red = resolveList(F.red); F.blue = resolveList(F.blue); F.bench = resolveList(F.bench);
     var rs = fzRedSide();
     $('#faznote').textContent = d ? 'Ultima battaglia ' + dmy(d.date) + ': la Squadra Rossa era ' + (redSideOf(d) === 'T' ? 'Terroristi' : 'Antiterroristi') + '. Questa volta si invertono.' : 'Nessuna battaglia in archivio: componi le squadre a mano.';
-    function col(list, team, side) {
-      var other = team === 'red' ? 'blue' : 'red';
-      return '<h3><i class="sw ' + (team === 'red' ? 'ros' : 'blu') + '"></i>Squadra ' + (team === 'red' ? 'Rossa' : 'Blu') + ' <small>' + (side === 'T' ? 'Terroristi' : 'Antiterroristi') + ' · ' + plural(list.length, 'giocatore', 'giocatori') + '</small></h3>' +
-        '<div class="fzlist">' + (list.map(function (p) {
-          return '<span class="fzchip">' + avHtml(p.k, p.n, team === 'red' ? 'fzr' : 'fzb', { click: true }) + esc(p.n) +
-            '<button type="button" data-fzmove="' + esc(p.k) + '" data-to="' + other + '" title="Sposta nella Squadra ' + (other === 'red' ? 'Rossa' : 'Blu') + '">→ ' + (other === 'red' ? 'Rossa' : 'Blu') + '</button>' +
-            '<button type="button" data-fzmove="' + esc(p.k) + '" data-to="bench" title="Metti in panchina">↓ Panchina</button></span>';
-        }).join('') || '<span class="note">Nessun giocatore.</span>') + '</div>';
+    var TN = { red: 'Rossa', blue: 'Blu', bench: 'Panchina' };
+    function row(k, n, cls, tos) {
+      return '<li>' + avHtml(k, n, cls, { click: true }) + '<span class="nm">' + esc(n) + '</span><span class="mv">' + tos.map(function (to) {
+        var t = to === 'bench' ? 'Metti ' + n + ' in panchina' : 'Sposta ' + n + ' nella Squadra ' + TN[to];
+        return '<button type="button" class="btn ghost" data-fzmove="' + esc(k) + '" data-to="' + to + '" title="' + esc(t) + '" aria-label="' + esc(t) + '">' + (to === 'bench' ? '' : '<span class="al">Alla </span>') + TN[to] + '</button>'; }).join('') + '</span></li>';
     }
-    var redSide = rs, blueSide = rs === 'T' ? 'CT' : 'T';
-    $('#fzA').innerHTML = col(F.red, 'red', redSide);
-    $('#fzB').innerHTML = col(F.blue, 'blue', blueSide);
-    $('#fzC').innerHTML = '<h3><i class="sw" style="background:#16191c"></i>Panchina <small>' + plural(F.bench.length, 'giocatore', 'giocatori') + '</small></h3><div class="fzlist">' + (F.bench.map(function (p) {
-      return '<span class="fzchip">' + avHtml(p.k, p.n, 'sqn', { click: true }) + esc(p.n) +
-        '<button type="button" data-fzmove="' + esc(p.k) + '" data-to="red" title="Sposta nella Squadra Rossa">↑ Rossa</button>' +
-        '<button type="button" data-fzmove="' + esc(p.k) + '" data-to="blue" title="Sposta nella Squadra Blu">↑ Blu</button></span>';
-    }).join('') || '<span class="note">Nessuno in panchina.</span>') + '</div>';
+    function col(list, name, team, cls, tos, none) {
+      return '<h3>' + name + '<small>' + (team ? '<b>' + team + '</b>' : '') + plural(list.length, 'giocatore', 'giocatori') + '</small></h3><ul class="fzlist">' +
+        (list.map(function (p) { return row(p.k, p.n, cls, tos); }).join('') || '<li class="note">' + none + '</li>') + '</ul>';
+    }
+    function fac(s) { return s === 'T' ? 'Terroristi' : 'Antiterroristi'; }
+    $('#fzB').innerHTML = col(F.blue, fac(rs === 'T' ? 'CT' : 'T'), 'Squadra Blu', 'fzb', ['red', 'bench'], 'Nessun giocatore.');
+    $('#fzA').innerHTML = col(F.red, fac(rs), 'Squadra Rossa', 'fzr', ['blue', 'bench'], 'Nessun giocatore.');
+    $('#fzC').innerHTML = col(F.bench, 'Panchina', '', 'sqn', ['blue', 'red'], 'Nessuno in panchina.');
     var pool = fzPool(), used = {};
     F.red.concat(F.blue, F.bench).forEach(function (p) { used[p.k] = 1; });
     var rest = Object.keys(pool).filter(function (k) { return !used[k]; });
-    $('#fzrest').innerHTML = rest.length ? '<h4>Altri giocatori dell’archivio</h4><div class="fzlist">' + rest.map(function (k) {
-      return '<span class="fzchip">' + avHtml(k, pool[k], 'sqn', { click: true }) + esc(pool[k]) + '<button type="button" data-fzmove="' + esc(k) + '" data-to="red">+ Rossa</button><button type="button" data-fzmove="' + esc(k) + '" data-to="blue">+ Blu</button><button type="button" data-fzmove="' + esc(k) + '" data-to="bench">+ Panchina</button></span>';
-    }).join('') + '</div>' : '';
+    $('#fzrest').innerHTML = rest.length ? '<h4>Altri giocatori dell’archivio</h4><ul class="fzlist">' + rest.map(function (k) { return row(k, pool[k], 'sqn', ['blue', 'red', 'bench']); }).join('') + '</ul>' : '';
+    fzDirtyShow();
     var canW = A.ok && A.canWrite !== false;
     $('[data-fz="save"]').disabled = !canW;
     try { renderPlot(); } catch (e) {}
@@ -3718,10 +3831,10 @@ try {
     if (!b) return;
     var a = b.dataset.fz;
     if (a === 'flip') { F.flip = !F.flip; renderFaz(); }
-    else if (a === 'reset') { fzFromDoc(lastDoc()); var bk2 = {}; F.bench.forEach(function (p) { bk2[p.k] = 1; }); F.red = F.red.filter(function (p) { return !bk2[p.k]; }); F.blue = F.blue.filter(function (p) { return !bk2[p.k]; }); $('#fzmsg').textContent = 'Squadre prese dall’ultima battaglia (non ancora salvate).'; renderFaz(); }
+    else if (a === 'reset') { fzFromDoc(lastDoc()); var bk2 = {}; F.bench.forEach(function (p) { bk2[p.k] = 1; }); F.red = F.red.filter(function (p) { return !bk2[p.k]; }); F.blue = F.blue.filter(function (p) { return !bk2[p.k]; }); renderFaz(); $('#fzmsg').textContent = fzDirty() || !F.saved ? 'Squadre prese dall’ultima battaglia (non ancora salvate).' : 'Le squadre salvate sono già quelle dell’ultima battaglia.'; }
     else if (a === 'save') {
       if (!A.db) return;
-      try { var fsv = { v: 1, red: F.red, blue: F.blue, bench: F.bench, clan: F.clan, ts: Date.now() }; await A.db.doc('impostazioni/fazioni').set(fsv); F.saved = JSON.parse(JSON.stringify(fsv)); heroLater(); $('#fzmsg').textContent = 'Squadre salvate: le vedono tutti.'; }
+      try { var fsv = { v: 1, red: F.red, blue: F.blue, bench: F.bench, clan: F.clan, ts: Date.now() }; await A.db.doc('impostazioni/fazioni').set(fsv); F.saved = JSON.parse(JSON.stringify(fsv)); F.base = JSON.parse(JSON.stringify(fsv)); fzDirtyShow(); heroLater(); $('#fzmsg').textContent = 'Squadre salvate: le vedono tutti.'; }
       catch (er) { $('#fzmsg').textContent = er && er.code === 'invalid_argument' ? 'Non hai il permesso di salvare.' : 'Salvataggio non riuscito.'; }
     }
     else if (a === 'png') {
@@ -3736,7 +3849,7 @@ try {
     }
   });
   $('#fzdate').addEventListener('change', function (e) { if (e.target.value) { F.date = e.target.value; F.dateTouched = true; drawFaz(); } });
-  $('#fzclan').addEventListener('input', function (e) { F.clan = e.target.value; clearTimeout(F.clanT); F.clanT = setTimeout(drawFaz, 250); });
+  $('#fzclan').addEventListener('input', function (e) { F.clan = e.target.value; fzDirtyShow(); clearTimeout(F.clanT); F.clanT = setTimeout(drawFaz, 250); });
   try { var tf = new File([new Blob(['x'])], 'x.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [tf] })) $('#fzshare').hidden = false; } catch (e) {}
 
   /* ---------- presenze ---------- */
@@ -3775,44 +3888,144 @@ try {
     });
     return { keys: keys, names: names, rows: rows, bench: curBench };
   }
-  function renderPres() {
-    var M = presModel(), box = $('#pres');
-    var noPres = M.rows.filter(function (r) { return !r.d.pres; }).length;
-    $('#presnote').textContent = M.rows.length ? plural(M.rows.length, 'serata', 'serate') + (noPres ? ' · ' + noPres + ' senza orari: ricaricale con i log completi per avere i ritardi' : '') : '';
-    if (!M.rows.length) { box.innerHTML = '<div class="empty">Le presenze compaiono dopo la prima battaglia salvata.</div>'; return; }
-    var canW = A.ok && A.canWrite !== false;
-    var head = '<thead><tr><th>N°</th><th>Data</th>' + M.keys.map(function (k) { return '<th class="pn2"' + (M.bench[k] ? ' title="In panchina" style="color:var(--muted)"' : '') + '>' + esc(M.names[k]) + '</th>'; }).join('') +
-      '</tr></thead>';
-    var cnt = {}; M.keys.forEach(function (k) { cnt[k] = { v: 0, g: 0, a: 0, r: 0, n: 0 }; });
-    var L2 = seasons(), lastS = null, ncol = 2 + M.keys.length;
-    var body = M.rows.map(function (r) {
-      var s = seasonOf(r.d.date, L2), sep = '';
-      if (s !== lastS) { sep = '<tr class="psep"><td colspan="' + ncol + '">' + (s ? esc(s.label) + ' · dal ' + dmy(s.start) : 'Fuori stagione') + '</td></tr>'; lastS = s; }
-      return sep + '<tr><td>' + r.n + '</td><td class="dt">' + dmy(r.d.date) + '</td>' + r.cells.map(function (c) {
-        var cc = c.c === '?' ? 'v' : c.c; if (cnt[c.k][cc] != null) cnt[c.k][cc]++;
-        var cls = c.c === '?' ? 'pv' : 'p' + c.c;
-        return '<td class="pcell ' + cls + (canW ? ' edit' : '') + (c.ov ? ' ov' : '') + '" data-pid="' + esc(r.d.id) + '" data-pk="' + esc(c.k) + '" title="' + esc(M.names[c.k] + ' · ' + (PCOL[c.c] || 'Presente (orario non disponibile)') + (c.t ? ' · entrato alle ' + c.t : '') + (c.ov ? ' · corretto a mano' : '') + (canW ? ' · clic per cambiare' : '')) + '">' + esc(c.t) + '</td>';
-      }).join('') + '</tr>';
-    }).join('');
-    var tot = '<tr class="ptot"><td></td><td class="dt">Verdi / gialli / arancioni / rossi</td>' + M.keys.map(function (k) { var c = cnt[k]; return '<td title="' + esc(M.names[k]) + '">' + c.v + '/' + c.g + '/' + c.a + '/' + c.r + '</td>'; }).join('') + '</tr>';
-    box.innerHTML = '<table class="ptab">' + head + '<tbody>' + body + tot + '</tbody></table>';
-    $('#presmsg').textContent = canW ? 'Clic su una casella per correggerla a mano (verde → giallo → arancione → rosso → nero → automatico).' : '';
+  var PR = { show: 'cur', id: null }; /* show: stagione in corso o tutte; id: serata vista sul telefono (null = l'ultima) */
+  var PGIO = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+  /* aprendo Fazioni o Presenze i menu sono chiusi e Presenze riparte dall'ultima serata */
+  function menuReset(v) {
+    if (v === 'presenze' && PR) { PR.show = 'cur'; PR.id = null; $('#presmsg').textContent = ''; }
+    if (v === 'fazioni' || v === 'presenze') Array.prototype.forEach.call(document.querySelectorAll('#v-' + v + ' details.mnu'), function (d) { d.open = false; });
   }
-  document.addEventListener('click', async function (e) {
-    var td = e.target.closest && e.target.closest('td.pcell.edit');
-    if (td && td.dataset.pid) {
-      var d = (A.docs || []).filter(function (x) { return x.id === td.dataset.pid; })[0]; if (!d) return;
-      var k = td.dataset.pk, seq = ['v', 'g', 'a', 'r', 'n', ''];
-      var ok2 = ALIAS_REV[k], cur = d.presOv && (d.presOv[k] || (ok2 && d.presOv[ok2])) || '', nx = seq[(seq.indexOf(cur) + 1) % seq.length];
-      var nd = JSON.parse(JSON.stringify(d)); nd.presOv = nd.presOv || {};
-      if (ok2) delete nd.presOv[ok2];
-      if (nx) nd.presOv[k] = nx; else delete nd.presOv[k];
-      try { await A.db.doc('battaglie/' + d.id).set(nd); $('#presmsg').textContent = 'Casella aggiornata.'; }
-      catch (er) { $('#presmsg').textContent = er && er.code === 'invalid_argument' ? 'Non hai il permesso di modificare.' : 'Modifica non riuscita.'; }
+  /* uno solo aperto alla volta: dove il browser non conosce l'attributo "name" lo fa questo */
+  if (!('name' in HTMLDetailsElement.prototype)) document.addEventListener('toggle', function (e) {
+    var t = e.target; if (!t.open || !t.classList || !t.classList.contains('mnu')) return;
+    Array.prototype.forEach.call(document.querySelectorAll('details.mnu[name="' + t.getAttribute('name') + '"]'), function (d) { if (d !== t) d.open = false; });
+  }, true);
+  function presName(n) { return esc(n).replace(/([a-z0-9])([A-Z])/g, '$1<wbr>$2').replace(/([\]_])/g, '$1<wbr>'); }
+  function presTxt(c) { return c.c === 'r' ? 'assente' : c.c === 'n' ? '–' : c.t || '✓'; }
+  function presCell(tag, r, c, M, canW) {
+    var lab = M.names[c.k] + ', ' + dmy(r.d.date) + ': ' + (PCOL[c.c] || 'Presente (orario non disponibile)') + (c.t ? ', entrato alle ' + c.t : '') + (c.ov ? ', corretto a mano' : '') + (canW ? '. Clic per correggere' : '');
+    return '<' + tag + ' class="pcell ' + (c.c === '?' ? 'pv' : 'p' + c.c) + (canW ? ' edit' : '') + (c.ov ? ' ov' : '') + '" data-pid="' + esc(r.d.id) + '" data-pk="' + esc(c.k) + '" title="' + esc(lab) + '">' +
+      (canW ? '<button type="button" aria-label="' + esc(lab) + '">' + presTxt(c) + '</button>' : presTxt(c)) + '</' + tag + '>';
+  }
+  /* gruppi per stagione, dalla più recente: le stagioni sono quelle di seasons() */
+  function presGroups(rows, L2) {
+    var g = [], last;
+    rows.slice().reverse().forEach(function (r) {
+      var s = seasonOf(r.d.date, L2);
+      if (!g.length || s !== last) { g.push({ s: s, lab: s ? s.label : r.d.date < L2[0].start ? 'Prima ' + (/^Stagione/.test(L2[0].label) ? 'della ' : 'di ') + L2[0].label : 'Fuori stagione', rows: [] }); last = s; }
+      g[g.length - 1].rows.push(r);
+    });
+    return g;
+  }
+  function presTable(G, M, canW, heads) {
+    return '<table class="ptab" style="--n:' + M.keys.length + '"><thead><tr><th class="dt" scope="col">Data</th>' + M.keys.map(function (k) {
+      return '<th scope="col"' + (M.bench[k] ? ' class="pb" title="In panchina"' : '') + '>' + avHtml(k, M.names[k], teamCls(k)) + presName(M.names[k]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      G.map(function (g) {
+        return (heads ? '<tr class="psep"><th colspan="' + (M.keys.length + 1) + '" scope="colgroup"><span><b>' + esc(g.lab) + '</b>' + plural(g.rows.length, 'serata', 'serate') + '</span></th></tr>' : '') + g.rows.map(function (r) {
+          return '<tr><th class="dt" scope="row" title="' + esc(dmy(r.d.date) + ', battaglia ' + r.n) + '">' + dm(r.d.date) + '</th>' + r.cells.map(function (c) { return presCell('td', r, c, M, canW); }).join('') + '</tr>'; }).join('');
+      }).join('') + '</tbody></table>';
+  }
+  /* telefono: una serata alla volta, in ordine di arrivo */
+  function presDay(M, canW, L2) {
+    var i = M.rows.length - 1; M.rows.forEach(function (r, j) { if (r.d.id === PR.id) i = j; });
+    var r = M.rows[i], s = seasonOf(r.d.date, L2), on = [], out = [], ben = [];
+    r.cells.forEach(function (c) { (c.c === 'n' ? ben : c.c === 'r' ? out : on).push(c); });
+    var tm = function (c) { return c.t ? presMin(c.t) : 9999; };
+    on.sort(function (a, b) { return tm(a) - tm(b); });
+    var ok = on.filter(function (c) { return c.c === 'v' || c.c === '?'; }).length;
+    return '<div class="prnav"><button type="button" data-prd="-1" aria-label="Serata precedente"' + (i ? '' : ' disabled') + '>‹</button><div aria-live="polite"><b>' + PGIO[new Date(r.d.date + 'T12:00:00').getDay()] + ' ' + dm(r.d.date) + '</b><span>' + esc(s ? s.label : 'Fuori stagione') + ', battaglia ' + r.n + '</span></div><button type="button" data-prd="1" aria-label="Serata successiva"' + (i < M.rows.length - 1 ? '' : ' disabled') + '>›</button></div>' +
+      '<p class="prsum"><b>' + plural(on.length, 'presente', 'presenti') + '</b>, ' + plural(ok, 'puntuale', 'puntuali') + ', ' + plural(out.length, 'assente', 'assenti') + '</p>' +
+      '<ul class="pdl">' + on.concat(out).map(function (c) { return '<li>' + avHtml(c.k, M.names[c.k], teamCls(c.k)) + '<span>' + esc(M.names[c.k]) + '</span>' + presCell('div', r, c, M, canW) + '</li>'; }).join('') + '</ul>' +
+      (ben.length ? '<p class="prben">In panchina: ' + ben.map(function (c) { return esc(M.names[c.k]); }).join(', ') + '.</p>' : '');
+  }
+  /* i più puntuali: stessi numeri della vecchia riga dei totali (tutte le serate, la panchina non conta) */
+  function presPunct(M) {
+    var cnt = {}; M.keys.forEach(function (k) { cnt[k] = { k: k, v: 0, g: 0, a: 0, r: 0, n: 0 }; });
+    M.rows.forEach(function (r) { r.cells.forEach(function (c) { var cc = c.c === '?' ? 'v' : c.c; if (cnt[c.k][cc] != null) cnt[c.k][cc]++; }); });
+    return M.keys.map(function (k) { var c = cnt[k]; c.tot = c.v + c.g + c.a + c.r; c.p = c.tot ? c.v / c.tot : 0; return c; }).filter(function (c) { return c.tot; })
+      .sort(function (a, b) { return b.p - a.p || b.v - a.v || a.r - b.r || a.a - b.a; });
+  }
+  function presPunctHtml(M) {
+    return presPunct(M).map(function (c) {
+      var tx = [c.v && plural(c.v, 'volta puntuale', 'volte puntuale'), c.g && plural(c.g, 'ritardo', 'ritardi'), c.a && c.a + ' oltre 22:30', c.r && plural(c.r, 'assenza', 'assenze')].filter(Boolean).join(', ');
+      return '<li>' + avHtml(c.k, M.names[c.k], teamCls(c.k)) + '<span class="nm">' + esc(M.names[c.k]) + '</span><span class="bw"><span class="pb4" aria-hidden="true">' + ['v', 'g', 'a', 'r'].map(function (x) { return c[x] ? '<i class="' + x + '" style="flex:' + c[x] + ' 1 0"></i>' : ''; }).join('') + '</span></span><span class="tx">' + tx + '</span><b class="pt">' + Math.round(c.p * 100) + '%</b></li>';
+    }).join('');
+  }
+  function presFocus(box, pid, k) {
+    var q = Array.prototype.filter.call(box.querySelectorAll('.pcell.edit'), function (x) { return x.dataset.pid === pid && x.dataset.pk === k && x.offsetParent; })[0];
+    if (q) q.firstChild.focus({ preventScroll: true });
+  }
+  function renderPres() {
+    var M = presModel(), box = $('#pres'), n = M.rows.length;
+    var noPres = M.rows.filter(function (r) { return !r.d.pres; }).length;
+    $('#preswarn').textContent = noPres ? noPres + ' senza orari: ricaricale con i log completi per avere i ritardi' : '';
+    $('#presleg').hidden = $('#prespt').hidden = $('#prestab').hidden = !n;
+    if (!n) { box.innerHTML = $('#presday').innerHTML = '<div class="empty">Le presenze compaiono dopo la prima battaglia salvata.</div>'; $('#presnote').textContent = ''; return; }
+    var canW = A.ok && A.canWrite !== false, L2 = seasons(), cs = curSeason(L2);
+    var cur = M.rows.filter(function (r) { return cs && r.d.date >= cs.start && r.d.date <= cs.endC; }), show = cur.length ? PR.show : 'all'; /* stagione appena iniziata: si vedono tutte */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ps]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.ps === show)); b.disabled = b.dataset.ps === 'cur' && !cur.length; });
+    $('#presnote').textContent = show === 'cur' ? cs.label + ', ' + plural(cur.length, 'serata', 'serate') : plural(n, 'serata', 'serate') + ', dal ' + dm(M.rows[0].d.date) + ' a oggi';
+    var tab = presTable(presGroups(show === 'cur' ? cur : M.rows, L2), M, canW, show === 'all');
+    var hint = function (w) { return '<p class="note">' + (canW ? w + ' una casella per correggerla. ' : '') + 'Un ✓ vuol dire presente, senza orario nel log. Un trattino vuol dire in panchina.</p>'; };
+    var fo = document.activeElement && document.activeElement.closest('.pcell'), fb = fo && (fo.closest('#pres, #presm, #presday') || {}).id;
+    var sc = [box.scrollLeft, $('#presm').scrollLeft];
+    box.innerHTML = tab + hint('Clicca'); $('#presm').innerHTML = tab + hint('Tocca'); box.scrollLeft = sc[0]; $('#presm').scrollLeft = sc[1];
+    $('#presday').innerHTML = presDay(M, canW, L2);
+    if (fb) presFocus($('#' + fb), fo.dataset.pid, fo.dataset.pk); /* dopo una correzione il tasto Tab riparte dalla stessa casella */
+    $('#presptm').textContent = 'Tutte le ' + n + ' serate'; $('#presptd').textContent = 'Tutte le ' + n + ' serate, chi arriva entro le 22:14';
+    if (n === 1) $('#presptm').textContent = $('#presptd').textContent = 'Una serata';
+    $('#presptl').innerHTML = presPunctHtml(M);
+  }
+  /* finestra di correzione: sei scelte, un solo salvataggio */
+  var PROP = [['v', 'Presente', 'vv'], ['g', 'In ritardo', 'g'], ['a', 'Molto in ritardo', 'a'], ['r', 'Assente', 'r'], ['n', 'Panchina', 'n'], ['', 'Automatico, come dice il log', 'n']];
+  function presOpen(pid, k, from) {
+    var M = presModel(), r = M.rows.filter(function (x) { return x.d.id === pid; })[0], c = r && r.cells.filter(function (x) { return x.k === k; })[0]; if (!c) return;
+    var dlg = $('#presdlg');
+    if (!dlg) {
+      dlg = document.createElement('dialog'); dlg.id = 'presdlg'; dlg.className = 'pst prd'; dlg.setAttribute('aria-labelledby', 'prdt'); document.body.appendChild(dlg);
+      dlg.addEventListener('click', function (e) {
+        if (e.target === dlg || e.target.closest('[data-prx]')) { dlg.close(); return; }
+        var b = e.target.closest('[data-prv]'); if (b) presSave(dlg, b.dataset.prv);
+      });
+      dlg.addEventListener('close', function () {
+        document.documentElement.style.overflow = ''; ovPop();
+        presFocus($(dlg._box) || document, dlg._pid, dlg._k);
+      });
+      addEventListener('popstate', function () { if (dlg.open && !(history.state && history.state.lbgOv)) dlg.close(); });
+    }
+    dlg._pid = pid; dlg._k = k; dlg._box = '#' + from;
+    var now = c.c === '?' ? 'v' : c.c;
+    dlg.innerHTML = '<div class="ph">' + avHtml(k, M.names[k], teamCls(k)) + '<div><h3 id="prdt">' + esc(M.names[k]) + '</h3><span class="meta">' + dmy(r.d.date) + ', ' + (c.t ? 'entrato alle ' + c.t : 'nessun orario nel log') + (c.ov ? ', corretto a mano' : '') + '</span></div><button type="button" class="btn ghost x" data-prx aria-label="Chiudi" title="Chiudi">✕</button></div><div class="pb">' +
+      PROP.map(function (o) { return '<button type="button" class="op' + (o[0] === now ? ' on' : '') + '" data-prv="' + o[0] + '"><i class="pc ' + o[2] + '"></i>' + o[1] + (o[0] === now ? '<em>ora</em>' : '') + '</button>'; }).join('') + '<p class="note" role="status"></p></div>';
+    document.documentElement.style.overflow = 'hidden';
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
+    (dlg.querySelector('.op.on') || dlg.querySelector('.op')).focus(); ovPush();
+  }
+  async function presSave(dlg, nx) {
+    var k = dlg._k, pid = dlg._pid, d = (A.docs || []).filter(function (x) { return x.id === pid; })[0]; if (!d || !A.db) return;
+    var ok2 = ALIAS_REV[k], cur = d.presOv && (d.presOv[k] || (ok2 && d.presOv[ok2])) || '';
+    if (nx === cur) { dlg.close(); return; } /* già così: niente da salvare */
+    var nd = JSON.parse(JSON.stringify(d)); nd.presOv = nd.presOv || {};
+    if (ok2) delete nd.presOv[ok2];
+    if (nx) nd.presOv[k] = nx; else delete nd.presOv[k];
+    var bs = dlg.querySelectorAll('.op'), dis = function (v) { Array.prototype.forEach.call(bs, function (b) { b.disabled = v; }); };
+    dis(true);
+    try { await A.db.doc('battaglie/' + d.id).set(nd); $('#presmsg').textContent = 'Casella aggiornata.'; if (dlg._pid === pid && dlg._k === k && dlg.open) dlg.close(); }
+    catch (er) { var t = er && er.code === 'invalid_argument' ? 'Non hai il permesso di modificare.' : 'Modifica non riuscita.'; $('#presmsg').textContent = t; dlg.querySelector('.note').textContent = t; dis(false); }
+  }
+  document.addEventListener('click', function (e) {
+    var q = e.target.closest ? e.target : null; if (!q) return;
+    var td = q.closest('.pcell.edit'); if (td && td.dataset.pid) { presOpen(td.dataset.pid, td.dataset.pk, (td.closest('#pres, #presm, #presday') || {}).id); return; }
+    var s = q.closest('[data-ps]'); if (s) { PR.show = s.dataset.ps; renderPres(); return; }
+    var g = q.closest('[data-prd]');
+    if (g) {
+      var R0 = presModel().rows, i = R0.length - 1; R0.forEach(function (r, j) { if (r.d.id === PR.id) i = j; });
+      i += +g.dataset.prd; if (!R0[i]) return;
+      PR.id = i === R0.length - 1 ? null : R0[i].d.id; renderPres();
+      var nb = $('#presday').querySelector('[data-prd="' + g.dataset.prd + '"]:not(:disabled)') || $('#presday').querySelector('[data-prd]:not(:disabled)'); if (nb) nb.focus({ preventScroll: true });
       return;
     }
-    var b = e.target.closest && e.target.closest('[data-pres="xlsx"]');
-    if (b) presXlsx();
+    if (q.closest('[data-pres="xlsx"]')) presXlsx();
   });
   /* --- Excel (.xlsx) scritto a mano: zip senza compressione + fogli XML --- */
   var CRC = (function () { var t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -4707,27 +4920,31 @@ function festaVia(cv) {
     if (R.stab) it.push(['stab', 'Spostamenti', String(r.stab), 'giocatori spostati rispetto alle squadre attuali']);
     if (txt) return it.map(function (x) { return x[1] + ' ' + x[2]; }).join(' · ');
     return '<div class="pldet">' + it.map(function (x) {
-      return '<span' + (PL.w[x[0]] ? '' : ' class="z"') + ' title="' + x[3] + ' · peso ' + PL.w[x[0]] + '">' + x[1] + ' ' + x[2] + ' <i><b style="width:' + Math.round(s.nrm[x[0]] * 100) + '%"></b></i></span>';
+      return '<div' + (PL.w[x[0]] ? '' : ' class="z"') + ' title="' + x[3] + ', peso ' + PL.w[x[0]] + '"><span>' + x[1] + '</span><i><b style="width:' + Math.round(s.nrm[x[0]] * 100) + '%"></b></i><span>' + x[2] + '</span></div>';
     }).join('') + '</div>';
   }
   function plotTeamHtml(M, t, red, E1) {
     var nm = function (k) { var a = M.by[k]; return a ? a.n : (plotPlayers().filter(function (p) { return p.k === k; })[0] || { n: k }).n; };
-    return '<div class="plteam' + (red ? '' : ' b') + '"><div class="who2">' + t.map(function (k) { var a = M.by[k]; return esc(nm(k)) + (a && a.voto != null ? ' <span class="meta">(' + a.voto + ')</span>' : ''); }).join(', ') + '</div>' +
-      '<div class="meta">' + (red ? 'Squadra Rossa' : 'Squadra Blu') + ' · ' + plural(t.length, 'giocatore', 'giocatori') + ' · presenze attese ' + E1.ex.toFixed(1) + ' · puntualità ' + Math.round(E1.pu * 100) + '%</div></div>';
+    return '<div class="plteam' + (red ? '' : ' b') + '"><ul><li class="h">' + (red ? 'Rossa' : 'Blu') + ', ' + t.length + '</li>' + t.map(function (k) { var a = M.by[k]; return '<li><span>' + esc(nm(k)) + '</span><span class="num">' + (a && a.voto != null ? a.voto : '–') + '</span></li>'; }).join('') + '</ul>' +
+      '<div class="meta">presenze attese ' + E1.ex.toFixed(1) + '<br>puntualità ' + Math.round(E1.pu * 100) + '%</div></div>';
   }
   function modeName(m) { return m === 'umani' ? 'solo contro umani' : 'con i bot'; }
+  /* i conti danno la forza della Rossa; la Blu sta a sinistra, quindi si mostra prima 100 meno quel numero */
+  function bluPct(p) { var r = Math.round(p * 100); return (100 - r) + '% – ' + r + '%'; }
   function altTxt(s, M) {
     if (!s.Ea) return '';
-    var a = Math.round(s.Ea.pFull * 100);
-    return '<span class="alt">Calcolata ' + modeName(M.mode === 'umani' ? 'tutti' : 'umani') + ': ' + a + '% – ' + (100 - a) + '%</span>';
+    var m = modeName(M.mode === 'umani' ? 'tutti' : 'umani');
+    return '<span class="alt">' + m.charAt(0).toUpperCase() + m.slice(1) + ' ' + bluPct(s.Ea.pFull) + '</span>';
   }
   function plotCard(M, s, title, idx, R) {
-    var E = s.E, pr = Math.round(E.pFull * 100), pp = Math.round(E.p * 100);
-    return '<div class="plcard' + (idx < 0 ? ' cur' : '') + (s.ok === false ? ' out' : '') + '"><h5><span>' + title + '</span><span class="pct">' + pr + '% – ' + (100 - pr) + '%</span><span class="meta">a ranghi completi' + (s.ok === false && !plotIn(E.pFull) ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + ' · con le presenze ' + pp + '% – ' + (100 - pp) + '%' + (s.ok === false && PL.w.pres && !plotIn(E.p) ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + (s.moves != null ? ' · ' + plural(s.moves, 'spostamento', 'spostamenti') + ' rispetto ad ora' : '') + '</span>' + altTxt(s, M) + '</h5>' +
-      '<div class="plbar"><i class="r" style="width:' + pr + '%"></i><i class="b" style="width:' + (100 - pr) + '%"></i></div>' +
-      '<div class="plteams">' + plotTeamHtml(M, s.t1, true, { ex: E.ex1, pu: E.pu1 }) + plotTeamHtml(M, s.t2, false, { ex: E.ex2, pu: E.pu2 }) + '</div>' +
+    var E = s.E, pr = Math.round(E.pFull * 100), lim = 'oltre il ' + PL_LIM + '%–' + (100 - PL_LIM) + '%';
+    var hd = [s.ok === false && !plotIn(E.pFull) ? '<span class="lim">' + lim + '</span>' : '', s.moves != null ? '<span title="rispetto alle squadre attuali">' + plural(s.moves, 'spostamento', 'spostamenti') + '</span>' : ''].join('');
+    return '<div class="plcard' + (idx < 0 ? ' cur' : '') + (s.ok === false ? ' out' : '') + '"><h5>' + title + hd + '</h5>' +
+      '<div class="plpc" title="Forza a ranghi completi: Blu a sinistra, Rossa a destra"><span>' + (100 - pr) + '%</span><span>' + pr + '%</span></div>' + dbar(100 - pr, pr) +
+      '<span class="alt">Con le presenze ' + bluPct(E.p) + (s.ok === false && PL.w.pres && !plotIn(E.p) ? ', <span class="lim">' + lim + '</span>' : '') + '</span>' + altTxt(s, M) +
+      '<div class="plteams">' + plotTeamHtml(M, s.t2, false, { ex: E.ex2, pu: E.pu2 }) + plotTeamHtml(M, s.t1, true, { ex: E.ex1, pu: E.pu1 }) + '</div>' +
       plotDet(s, R) +
-      (idx >= 0 ? '<div style="margin-top:10px"><button type="button" class="btn ghost sm" data-plot="apply" data-i="' + idx + '">Usa queste squadre</button></div>' : '') + '</div>';
+      (idx >= 0 ? '<button type="button" class="btn ghost" data-plot="apply" data-i="' + idx + '">Usa queste squadre</button>' : '') + '</div>';
   }
   /* ---- scheda statistiche medie (dal 22/06) ---- */
   /* null = la serata non ha i dettagli; con un errore di rete resta da leggere (PL.fail): si riprova quando si riapre la pagina */
@@ -4885,13 +5102,15 @@ function festaVia(cv) {
   function pcx(v) { return v == null ? '–' : Math.round(v * 100) + '%'; }
   function renderPlot() {
     var M = plotModel();
-    $('#plotnote').innerHTML = 'Il Plotonometro usa le battaglie in archivio dal <b>' + dmy(RULES_SINCE) + '</b> (divieto di AWP, SCAR-20 e G3SG1): ora sono <b>' + M.docs.length + '</b>. Ogni serata che salvi entra nel calcolo. Conta soprattutto avere lo stesso numero di giocatori: un giocatore in più vale molto più della bravura. Le proposte restano sempre entro il ' + PL_LIM + '%-' + (100 - PL_LIM) + '% di forza; dentro quel limite i cursori decidono quanto conta ogni criterio.' +
-      (PL.mode === 'umani' ? ' <b>Forza solo contro umani:</b> contano soltanto le kill fatte ai giocatori veri e le morti causate da loro; i bot non contano.' + (M.nH < M.docs.length ? ' Ci sono questi dati in <b>' + M.nH + ' serate su ' + M.docs.length + '</b>: per le altre usa “Aggiorna dai log” nella pagina Archivio.' : '') : '');
-    Array.prototype.forEach.call(document.querySelectorAll('[data-plmode]'), function (b) { b.classList.toggle('on', b.dataset.plmode === PL.mode); b.setAttribute('aria-pressed', b.dataset.plmode === PL.mode ? 'true' : 'false'); });
-    var who = plotPlayers();
+    var lim = PL_LIM + '%–' + (100 - PL_LIM) + '%';
+    $('#plotnote').innerHTML = 'Usa le <b>' + M.docs.length + '</b> battaglie dal ' + dmy(RULES_SINCE) + ' (divieto di AWP, SCAR-20 e G3SG1); ogni serata che salvi entra nel calcolo. Conta soprattutto avere lo stesso numero di giocatori: uno in più vale molto più della bravura. Le proposte restano entro il ' + lim + ' di forza; dentro quel limite i cursori decidono quanto conta ogni criterio.' +
+      (PL.mode === 'umani' ? ' <b>Forza solo contro umani:</b> contano soltanto le kill fatte ai giocatori veri e le morti causate da loro; i bot non contano.' + (M.nH < M.docs.length ? ' Ci sono questi dati in <b>' + M.nH + ' serate su ' + M.docs.length + '</b>: per le altre usa “Aggiorna dai log” nella pagina Battaglie.' : '') : '');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-plmode]'), function (b) { b.setAttribute('aria-pressed', b.dataset.plmode === PL.mode ? 'true' : 'false'); });
+    var tk = {}; resolveList(F.blue).forEach(function (p) { tk[p.k] = 'fzb'; }); resolveList(F.red).forEach(function (p) { tk[p.k] = 'fzr'; });
+    var all = plotPlayers(), who = all.filter(function (p) { return tk[p.k] === 'fzb'; }).concat(all.filter(function (p) { return tk[p.k] !== 'fzb'; })); /* Blu prima, solo per mostrarli */
     $('#plotwho').innerHTML = who.map(function (p) {
       var on = p.bench ? PL.off[p.k] === false : !PL.off[p.k], a = M.by[p.k];
-      return '<label class="plchk' + (on ? '' : ' off') + '"><input type="checkbox" data-plk="' + esc(p.k) + '"' + (on ? ' checked' : '') + '> ' + esc(p.n) + (p.bench ? ' <span class="meta">panchina</span>' : '') + (a && a.voto != null ? ' <span class="meta">' + a.voto + '</span>' : '') + '</label>';
+      return '<label class="plchk' + (on ? '' : ' off') + '"' + (p.bench ? ' title="In panchina"' : '') + '><input type="checkbox" data-plk="' + esc(p.k) + '"' + (on ? ' checked' : '') + '>' + avHtml(p.k, p.n, tk[p.k] || 'sqn') + '<span class="nm">' + esc(p.n) + '</span><b>' + (a && a.voto != null ? a.voto : '–') + '</b></label>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('[data-pw]'), function (s) { s.value = PL.w[s.dataset.pw]; s.nextElementSibling.textContent = s.value; });
     var R = PL.res, box = $('#plotres');
@@ -4899,11 +5118,17 @@ function festaVia(cv) {
     else if (R.err) box.innerHTML = '<p class="note">' + esc(R.err) + '</p>';
     else box.innerHTML = (R.nOk ? '' : '<p class="plwarn">Nessuna combinazione rientra nel ' + PL_LIM + '%-' + (100 - PL_LIM) + '% di forza: ecco le più equilibrate.</p>') +
       '<div class="plres">' + (R.cur ? plotCard(R.M, R.cur, 'Squadre attuali', -1, R) : '') + R.top.map(function (s, i) { return plotCard(R.M, s, 'Proposta ' + (i + 1), i, R); }).join('') + '</div>' +
-      '<p class="note" style="margin-top:8px"><b>' + R.nOk + ' su ' + R.n + '</b> combinazioni entro il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' + (R.nOk && R.nOk < 3 ? ' (per questo le proposte sono meno di 3)' : '') + '. Le proposte sono ordinate con lo stesso punteggio usato per sceglierle. La percentuale grande è la forza a ranghi completi, cioè se vengono tutti; “con le presenze” tiene conto di quanto spesso ognuno è presente. Le barrette sotto ogni proposta: vuota = la migliore tra tutte le combinazioni, piena = la peggiore; in grigio chiaro i criteri con peso 0.</p>';
+      '<p class="note plnt"><b>' + R.nOk + ' su ' + R.n + '</b> combinazioni entro il ' + lim + (R.nOk && R.nOk < 3 ? ' (per questo le proposte sono meno di 3)' : '') + '. Blu a sinistra, Rossa a destra. Le proposte sono ordinate con lo stesso punteggio usato per sceglierle. La percentuale grande è la forza se vengono tutti; «con le presenze» conta quanto spesso ognuno c’è. Barrette: vuota è la migliore tra tutte le combinazioni, piena la peggiore, spenta se quel criterio pesa 0.</p>';
     var rows = M.list.slice().sort(function (a, b) { return (b.forza == null ? -999 : b.forza) - (a.forza == null ? -999 : a.forza); });
-    $('#plotvoti').innerHTML = rows.length ? '<table class="stab"><thead><tr><th class="l">Giocatore</th><th>Serate</th><th>Forza</th><th>Kill–morti per mappa</th><th>Solo contro umani</th><th>Presenze</th><th>Puntuale</th><th>' + (PL.mode === 'umani' ? 'HS % su umani' : 'HS %') + '</th><th>' + (PL.mode === 'umani' ? 'Assist su umani' : 'Assist') + '/mappa</th><th>Precisione</th><th class="l">Stile</th></tr></thead><tbody>' +
-      rows.map(function (a) { return '<tr><td class="l"><button type="button" class="pnbtn" data-plst="' + esc(a.k) + '" title="Statistiche medie di ' + esc(a.n) + '">' + avHtml(a.k, a.n, 'sqn') + '<span class="pnn">' + esc(a.n) + '</span></button></td><td>' + a.ev + '</td><td><b>' + (a.voto == null ? '–' : a.voto) + '</b></td><td' + (PL.mode === 'tutti' ? ' style="font-weight:700"' : '') + '>' + fx(a.forzaT) + '</td><td' + (PL.mode === 'umani' ? ' style="font-weight:700"' : '') + '>' + fx(a.forzaU) + '</td><td>' + Math.round(a.pres * 100) + '%</td><td>' + Math.round(a.punt * 100) + '%</td><td>' + pcx(a.hs) + '</td><td>' + (a.sup == null ? '–' : a.sup.toFixed(1)) + '</td><td>' + pcx(a.acc) + '</td><td class="l">' + a.stile + '</td></tr>'; }).join('') + '</tbody></table>' +
-      '<p class="note" style="margin-top:8px">Forza: 0 = il più basso del gruppo, 100 = il più alto, calcolata ' + modeName(PL.mode) + ', con più peso alle serate recenti. Con meno di 2 serate il voto è provvisorio. In grassetto la colonna usata. Clicca un nome per le sue statistiche medie.' + (PL.mode === 'umani' ? ' HS e assist su umani ci sono solo per le serate salvate con questa versione (o aggiornate dal file): “–” se mancano.' : '') + ' Precisione = colpi a segno su colpi sparati, su tutti i bersagli: il log non dice se hai colpito un bot o un umano.</p>' : '<div class="empty">Nessuna battaglia dal ' + dmy(RULES_SINCE) + ' in archivio.</div>';
+    var um = PL.mode === 'umani', H = ['Serate', 'Forza', 'Kill–morti a mappa', 'Solo contro umani', 'Presenze', 'Puntuale', um ? 'HS su umani' : 'HS', um ? 'Assist su umani a mappa' : 'Assist a mappa', 'Precisione', 'Stile'];
+    var vals = function (a) { return [a.ev, a.voto == null ? '–' : a.voto, fx(a.forzaT), fx(a.forzaU), Math.round(a.pres * 100) + '%', Math.round(a.punt * 100) + '%', pcx(a.hs), a.sup == null ? '–' : a.sup.toFixed(1), pcx(a.acc), a.stile]; };
+    $('#plotvoti').innerHTML = rows.length ? '<table class="tb"><thead><tr><th class="l">Giocatore</th>' + H.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (a) { return '<tr><td class="l"><button type="button" class="pnbtn" data-plst="' + esc(a.k) + '" title="Statistiche medie di ' + esc(a.n) + '">' + avHtml(a.k, a.n, tk[a.k] || 'sqn') + '<span class="pnn">' + esc(a.n) + '</span></button></td>' +
+        vals(a).map(function (v, i) { return '<td' + (i === 1 ? ' class="fo"' : i === (um ? 3 : 2) ? ' class="use"' : '') + '>' + v + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' +
+      '<ul class="mlist mid">' + rows.map(function (a) { var v = vals(a), id = 'pl:' + a.k;
+        return '<li><details data-mob="' + esc(id) + '"' + (STR.mob[id] ? ' open' : '') + '><summary>' + avHtml(a.k, a.n, tk[a.k] || 'sqn') + '<span class="nm">' + esc(a.n) + '</span><span class="md">' + a.stile + '</span><b class="vl">' + v[1] + '</b></summary><div class="stl6">' +
+          [0, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '<div>' + H[i] + '<b>' + v[i] + '</b></div>'; }).join('') + '</div><button type="button" class="btn ghost" data-plst="' + esc(a.k) + '">Tutte le statistiche</button></details></li>'; }).join('') + '</ul>' +
+      '<p class="note">Forza: 0 è il più basso del gruppo, 100 il più alto, calcolata ' + modeName(PL.mode) + ', con più peso alle serate recenti. Con meno di 2 serate il voto è provvisorio.<span class="od"> In grassetto la colonna usata. Clicca un nome per la sua scheda.</span>' + (um ? ' HS e assist su umani ci sono solo per le serate salvate con questa versione (o aggiornate dal file): “–” se mancano.' : '') + ' Precisione: colpi a segno sui colpi sparati, su tutti i bersagli, bot compresi.</p>' : '<div class="empty">Nessuna battaglia dal ' + dmy(RULES_SINCE) + ' in archivio.</div>';
   }
   function plotPdfHtml() {
     if (!PL.res || PL.res.err) plotRun();
@@ -4914,11 +5139,11 @@ function festaVia(cv) {
     var nm = function (k) { var a = M.by[k]; return a ? a.n : ((all.filter(function (p) { return p.k === k; })[0] || { n: k }).n); };
     var vt = function (k) { var a = M.by[k]; return a && a.voto != null ? ' (' + a.voto + ')' : ''; };
     function card(s, title, cur) {
-      var E = s.E, p = Math.round(E.pFull * 100), pp = Math.round(E.p * 100);
-      return '<div class="pp-card' + (cur ? ' cur' : '') + '"><h3><span>' + title + '</span><b>' + p + '% – ' + (100 - p) + '%</b><span class="m">a ranghi completi' + (s.ok === false && !plotIn(E.pFull) ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + ' · con le presenze ' + pp + '% – ' + (100 - pp) + '%' + (s.ok === false && PL.w.pres && !plotIn(E.p) ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + (s.moves != null ? ' · ' + plural(s.moves, 'spostamento', 'spostamenti') + ' rispetto ad ora' : '') + (s.Ea ? ' · calcolata ' + modeName(M.mode === 'umani' ? 'tutti' : 'umani') + ' ' + Math.round(s.Ea.pFull * 100) + '% – ' + (100 - Math.round(s.Ea.pFull * 100)) + '%' : '') + '</span></h3>' +
-        '<div class="pp-bar"><i style="width:' + p + '%;background:#d63a3a"></i><i style="width:' + (100 - p) + '%;background:#2a78d6"></i></div>' +
-        '<div class="pp-t"><div><b>Squadra Rossa</b> · ' + s.t1.length + '<br>' + s.t1.map(function (k) { return esc(nm(k) + vt(k)); }).join(', ') + '<div class="m">presenze attese ' + E.ex1.toFixed(1) + ' · puntualità ' + Math.round(E.pu1 * 100) + '%</div></div>' +
-        '<div class="b"><b>Squadra Blu</b> · ' + s.t2.length + '<br>' + s.t2.map(function (k) { return esc(nm(k) + vt(k)); }).join(', ') + '<div class="m">presenze attese ' + E.ex2.toFixed(1) + ' · puntualità ' + Math.round(E.pu2 * 100) + '%</div></div></div>' +
+      var E = s.E, p = Math.round(E.pFull * 100);
+      return '<div class="pp-card' + (cur ? ' cur' : '') + '"><h3><span>' + title + '</span><b>' + bluPct(E.pFull) + '</b><span class="m">a ranghi completi' + (s.ok === false && !plotIn(E.pFull) ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + ' · con le presenze ' + bluPct(E.p) + (s.ok === false && PL.w.pres && !plotIn(E.p) ? ', oltre il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%' : '') + (s.moves != null ? ' · ' + plural(s.moves, 'spostamento', 'spostamenti') + ' rispetto ad ora' : '') + (s.Ea ? ' · calcolata ' + modeName(M.mode === 'umani' ? 'tutti' : 'umani') + ' ' + bluPct(s.Ea.pFull) : '') + '</span></h3>' +
+        '<div class="pp-bar"><i style="width:' + (100 - p) + '%;background:#2a78d6"></i><i style="width:' + p + '%;background:#d63a3a"></i></div>' +
+        '<div class="pp-t"><div class="b"><b>Squadra Blu</b> · ' + s.t2.length + '<br>' + s.t2.map(function (k) { return esc(nm(k) + vt(k)); }).join(', ') + '<div class="m">presenze attese ' + E.ex2.toFixed(1) + ' · puntualità ' + Math.round(E.pu2 * 100) + '%</div></div>' +
+        '<div><b>Squadra Rossa</b> · ' + s.t1.length + '<br>' + s.t1.map(function (k) { return esc(nm(k) + vt(k)); }).join(', ') + '<div class="m">presenze attese ' + E.ex1.toFixed(1) + ' · puntualità ' + Math.round(E.pu1 * 100) + '%</div></div></div>' +
         (s.nrm ? '<div class="m" style="margin-top:4px">' + plotDet(s, R, true) + '</div>' : '') + '</div>';
     }
     var w = PL.w, sea = '';
@@ -4933,11 +5158,11 @@ function festaVia(cv) {
       '<p class="m">' + R.nOk + ' su ' + R.n + ' combinazioni entro il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%.</p>' +
       '<h2 style="break-before:page">Voti del Plotonometro</h2><table><thead><tr><th>Giocatore</th><th>Serate</th><th>Forza</th><th>Kill–morti/mappa</th><th>Solo umani</th><th>Presenze</th><th>Puntuale</th><th>' + (M.mode === 'umani' ? 'HS % umani' : 'HS %') + '</th><th>' + (M.mode === 'umani' ? 'Assist umani' : 'Assist') + '/mappa</th><th>Precisione</th><th class="l">Stile</th></tr></thead><tbody>' +
       rows.map(function (a) { return '<tr><td>' + esc(a.n) + '</td><td>' + a.ev + '</td><td><b>' + (a.voto == null ? '–' : a.voto) + '</b></td><td>' + fx(a.forzaT) + '</td><td>' + fx(a.forzaU) + '</td><td>' + Math.round(a.pres * 100) + '%</td><td>' + Math.round(a.punt * 100) + '%</td><td>' + pcx(a.hs) + '</td><td>' + (a.sup == null ? '–' : a.sup.toFixed(1)) + '</td><td>' + pcx(a.acc) + '</td><td class="l">' + a.stile + '</td></tr>'; }).join('') + '</tbody></table>' +
-      '<div class="pp-foot">Calcolato su ' + plural(M.docs.length, 'battaglia', 'battaglie') + ' dal ' + dmy(RULES_SINCE) + ' (divieto di AWP, SCAR-20 e G3SG1), con più peso alle serate recenti. La percentuale grande è la forza a ranghi completi (se vengono tutti), quella “con le presenze” tiene conto di quanto spesso ognuno è presente. Le proposte restano entro il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%. Forza: 0 = il più basso del gruppo, 100 = il più alto. LONEBURDEGAZZ 2.0</div>';
+      '<div class="pp-foot">Calcolato su ' + plural(M.docs.length, 'battaglia', 'battaglie') + ' dal ' + dmy(RULES_SINCE) + ' (divieto di AWP, SCAR-20 e G3SG1), con più peso alle serate recenti. Nelle percentuali la prima è della Squadra Blu, la seconda della Rossa. La percentuale grande è la forza a ranghi completi (se vengono tutti), quella “con le presenze” tiene conto di quanto spesso ognuno è presente. Le proposte restano entro il ' + PL_LIM + '%-' + (100 - PL_LIM) + '%. Forza: 0 = il più basso del gruppo, 100 = il più alto. LONEBURDEGAZZ 2.0</div>';
   }
   function plotPdf() {
     var html = plotPdfHtml();
-    if (!html) { $('#fzmsg').textContent = 'Spunta almeno 2 giocatori per generare il PDF.'; return; }
+    if (!html) { $('#plotmsg').textContent = 'Spunta almeno 2 giocatori per generare il PDF.'; return; }
     var box = document.getElementById('plotprint');
     if (!box) { box = document.createElement('div'); box.id = 'plotprint'; document.body.appendChild(box); }
     box.innerHTML = html;
@@ -4946,7 +5171,7 @@ function festaVia(cv) {
     var done = function () { document.title = old; window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     setTimeout(function () { try { window.print(); } catch (e) {} setTimeout(done, 1500); }, 50);
-    $('#fzmsg').textContent = 'Nella finestra di stampa scegli “Salva come PDF”.';
+    $('#plotmsg').textContent = 'Nella finestra di stampa scegli “Salva come PDF”.';
   }
   document.addEventListener('change', function (e) {
     var c = e.target.closest && e.target.closest('[data-plk]');
@@ -4966,13 +5191,13 @@ function festaVia(cv) {
     if (b.dataset.plot === 'run') { plotRun(); renderPlot(); }
     else if (b.dataset.plot === 'pdf') plotPdf();
     else if (b.dataset.plot === 'apply' && PL.res && PL.res.top) {
-      var s = PL.res.top[+b.dataset.i], nm = function (k) { var p = plotPlayers().filter(function (q) { return q.k === k; })[0]; return p ? p.n : k; };
+      var s = PL.res.top[+b.dataset.i], pls = plotPlayers(), nm = function (k) { var p = pls.filter(function (q) { return q.k === k; })[0]; return p ? p.n : k; }; /* elenco letto prima di cambiare le squadre */
       var used = {}; s.t1.concat(s.t2).forEach(function (k) { used[k] = 1; });
       var others = plotPlayers().filter(function (p) { return !used[p.k] && !p.bench; }).map(function (p) { return { k: p.k, n: p.n }; });
       F.red = s.t1.map(function (k) { return { k: k, n: nm(k) }; }); F.blue = s.t2.map(function (k) { return { k: k, n: nm(k) }; });
       F.bench = resolveList(F.bench).filter(function (p) { return !used[p.k]; }).concat(others);
       $('#fzmsg').textContent = 'Squadre del Plotonometro applicate: controlla e premi “Salva squadre”.';
-      PL.res = null; renderFaz(); window.scrollTo({ top: $('#fzA').getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
+      PL.res = null; renderFaz(); $('#plotbox').open = false; $('#fzgest').open = true; window.scrollTo({ top: $('#fzgest').getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
     }
   });
 
