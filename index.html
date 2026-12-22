@@ -5868,6 +5868,7 @@ function festaVia(cv) {
     if (S.r) { renderTable(); renderAwards(); renderSquads(); heroLater(); pagRefresh(); }
     renderArchive(); /* anche la classifica */
     if (S.view === 'fazioni') renderFaz();
+    if (S.view === 'presenze') renderPres();
   }
   function faceMsg(m) { ['#facemsg', '#fzmsg'].forEach(function (s) { var el = $(s); if (el) el.textContent = m || ''; }); }
   function canFace(fromFaz) {
