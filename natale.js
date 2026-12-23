@@ -59,13 +59,16 @@
     nodi.push(n); return n;
   }
 
+  // Babbo Natale con occhiali da sole e pollice in su, a destra della data nell'immagine delle Fazioni
+  var BABBO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" width="760" height="600"><defs><linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ec2338"/><stop offset="1" stop-color="#b80d22"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4252"/><stop offset=".6" stop-color="#0b0d12"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd3b0"/><stop offset="1" stop-color="#f3ab84"/></linearGradient></defs><path d="M50 300C50 235 95 212 170 212S290 235 290 300Z" fill="url(#r)"/><path d="M155 230h30v70h-30z" fill="#fff"/><path d="M262 300C290 296 330 275 336 236L286 226C284 244 270 250 250 252Z" fill="url(#r)"/><path d="M250 252C240 262 236 280 238 300" stroke="#8d0819" stroke-width="4" fill="none"/><path d="M284 214V160C284 146 291 138 292 120C292 104 314 102 317 120C319 134 314 146 312 154H332V214Z" fill="url(#s)" stroke="#a85f3c" stroke-width="4" stroke-linejoin="round"/><g fill="url(#s)" stroke="#a85f3c" stroke-width="3.5"><rect x="304" y="150" width="42" height="18" rx="9"/><rect x="304" y="167" width="44" height="18" rx="9"/><rect x="304" y="184" width="42" height="17" rx="8.5"/><rect x="304" y="200" width="37" height="15" rx="7.5"/></g><rect x="272" y="212" width="78" height="28" rx="14" fill="#fff" stroke="#c9d6e2" stroke-width="3" transform="rotate(6 311 226)"/><circle cx="104" cy="148" r="14" fill="#f3ab84"/><circle cx="236" cy="148" r="14" fill="#f3ab84"/><ellipse cx="170" cy="138" rx="65" ry="62" fill="url(#s)"/><path d="M102 142C88 170 92 205 112 222C120 244 146 250 170 268C194 250 220 244 228 222C248 205 252 170 238 142C232 164 214 172 170 172S108 164 102 142Z" fill="#fff" stroke="#cbd8e4" stroke-width="3"/><path d="M146 196Q170 224 194 196Z" fill="#8a1420"/><path d="M151 198H189L186 204H154Z" fill="#fff"/><path d="M170 176C158 164 128 168 116 192C136 202 160 200 170 186C180 200 204 202 224 192C212 168 182 164 170 176Z" fill="#fff" stroke="#cbd8e4" stroke-width="3"/><circle cx="126" cy="164" r="10" fill="#f0776a" opacity=".55"/><circle cx="214" cy="164" r="10" fill="#f0776a" opacity=".55"/><ellipse cx="170" cy="164" rx="14" ry="12" fill="#ee8066"/><ellipse cx="166" cy="160" rx="4" ry="3" fill="#ffd0bd"/><path d="M102 122H238V130L230 134C230 156 218 162 203 162C186 162 180 150 177 136H163C160 150 154 162 137 162C122 162 110 156 110 134L102 130Z" fill="url(#g)" stroke="#000" stroke-width="3" stroke-linejoin="round"/><path d="M122 130H138L126 152Q118 146 118 134ZM190 130H206L194 152Q187 146 186 134Z" fill="#fff" opacity=".6"/><path d="M104 100C104 45 145 12 190 16C120 14 84 34 66 78L52 72C62 22 120 -2 175 6C222 14 238 60 236 100Z" fill="url(#r)"/><path d="M130 30C100 36 78 54 66 78" stroke="#8d0819" stroke-width="4" fill="none"/><circle cx="58" cy="88" r="19" fill="#fff" stroke="#cbd8e4" stroke-width="3"/><rect x="92" y="88" width="156" height="32" rx="16" fill="#fff" stroke="#cbd8e4" stroke-width="3"/></svg>';
+
   // immagine delle Fazioni (canvas in index.html): sfondo, cappellini e ornamenti
   function immagine(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
   function preparaFazioni() {
     var hat = IMG.HAT.slice(5, -2).replace('%3Csvg ', "%3Csvg width='496' height='408' ");
     var pino = 'data:image/svg+xml,' + encodeURIComponent(ALBERO.replace('<svg width="112" height="140"', '<svg xmlns="http://www.w3.org/2000/svg" width="448" height="560"'));
     var luci = IMG.LUCI.slice(5, -2).replace(/%3Cstyle%3E.*?%3C\/style%3E/, '').replace("width=\'360\' height=\'36\'", "width='1080' height='108' viewBox='0 0 360 36'");
-    Promise.all([immagine(hat), immagine(pino), immagine(luci)]).then(function (im) {
+    Promise.all([immagine(hat), immagine(pino), immagine(luci), immagine('data:image/svg+xml,' + encodeURIComponent(BABBO))]).then(function (im) {
       if (!stile) return;
       var V = ['#0a2a1c', '#14492f', '#0b2418']; // verde pino: bordi, centro, riquadri
       function palla(x, cx, cy, r, c1, c2) {
@@ -109,6 +112,7 @@
         },
         cappello: function (x, cx, cy, r) { if (im[0]) x.drawImage(im[0], cx - r * 1.24, cy - r * 1.8, r * 2.48, r * 2.04); },
         ornamenti: function (x, W, H) {
+          if (im[3]) x.drawImage(im[3], 1235, 40, 180, 142); // prima dei rami: spunta da dietro
           x.lineCap = 'round';
           [60, 840].forEach(function (x0) { // ramo di pino sul bordo alto dei riquadri
             for (var i = 0; i <= 50; i++) aghi(x, x0 + i * 14, 178 + (i % 2) * 3, i < 25 ? Math.PI * (i % 2 ? .95 : 1.1) : (i % 2 ? .05 : -.1) * Math.PI, i);
