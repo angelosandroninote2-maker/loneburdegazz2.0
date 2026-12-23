@@ -132,18 +132,9 @@ button, input, select { font: inherit; color: inherit; }
 .top h1 span { color: var(--acc-ink); }
 .clanlogo { height: 56px; width: auto; display: block; flex-shrink: 0; }
 .topr { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; margin-left: auto; }
-.topr .btn, .bulb { height: 44px; flex: none; }
-.topr .btn { font-size: 16px; padding: 0 16px; }
-.topr #install { gap: 10px; }
-.topr #auth { font-size: 16px; padding: 0 16px; flex: 0 1 auto; min-width: 72px; max-width: 220px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topr #auth { flex: 0 1 auto; min-width: 72px; max-width: 256px; } .topr #auth span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .tools .btn { height: 38px; display: inline-flex; align-items: center; gap: 7px; }
-.btn.go { background: #137a3c; border-color: #137a3c; color: #fff; font-weight: 700; }
-.btn.go:hover { background: #0f6631; border-color: #0f6631; }
-.btn.go:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.bulb { width: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
-.bulb:hover { border-color: var(--ink); }
-.bulb[aria-pressed="true"] .glass { fill: #f5c542; stroke: #12171c; }
 .lg-scuro { display: none; }
 :root[data-theme="dark"] .lg-chiaro { display: none; }
 :root[data-theme="dark"] .lg-scuro { display: block; }
@@ -326,10 +317,7 @@ table.archt { min-width: 0; font-size: 17px; }
   .brand { gap: 10px; flex: 1 1 auto; min-width: 0; }
   .top h1 { font-size: 24px; overflow: hidden; text-overflow: ellipsis; }
   .clanlogo { height: 40px; }
-  .topr #auth, .topr .bulb { display: none; } /* sono nel menu Altro */
-  .topr #install { width: 44px; padding: 0; justify-content: center; }
-  .topr #install span { display: none; }
-  .topr #install svg { width: 22px; height: 22px; }
+  .topr #auth, .topr .torcia { display: none; } /* sono nel menu Altro */
   /* fascia di caricamento in colonna */
   .drop { flex-direction: column; align-items: stretch; gap: 10px; border-left-width: 6px; padding: 14px; }
   .drop h2 { font-size: 24px; }
@@ -787,7 +775,7 @@ dialog.pst::backdrop { background: rgba(5, 7, 9, .75); }
 .stctl, .stctl .strn { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .stctl[hidden], .stctl .strn[hidden] { display: none; }
 .stctl h3 { display: none; }
-.stctl label { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; color: var(--ink2); }
+.stctl .strn label { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; color: var(--ink2); }
 .stctl select, .stctl input { height: 44px; min-width: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); font-size: 17px; font-weight: 600; }
 #v-stagione .btn { min-height: 44px; padding: 0 16px; font-size: 17px; font-weight: 600; }
 .stctl .strn, .stctl #smsg { flex: 1 0 100%; } .stctl #smsg { font-size: 16px; text-align: right; max-width: none; color: var(--ink2); } .stctl #smsg:empty { display: none; }
@@ -931,7 +919,7 @@ dialog.infodlg[open]::backdrop { animation: infobg .18s ease-out; }
   .albm .t { padding: 4px 0 4px 14px; border-left: 5px solid var(--muted); font-size: 16px; line-height: 1.35; color: var(--ink2); } .albm .b .t { border-color: var(--blu); } .albm .r .t { border-color: var(--ros); }
   .albm .t b { display: block; font-family: var(--f-display); font-weight: 700; font-size: 20px; color: var(--ink); } .albm .sc { font-family: var(--f-display); font-weight: 800; font-size: 32px; color: var(--muted); } .albm .b .sc span:first-child { color: var(--blu-ink); } .albm .r .sc span:last-child { color: var(--ros-ink); }
   .albm .btn { grid-column: 1; justify-self: start; margin-top: 12px; }
-  #v-stagione > .sec > .stctl { order: 9; margin-top: 32px; } .stctl h3 { display: block; flex: 1 0 100%; font-family: var(--f-display); font-weight: 800; font-size: 24px; } .stctl label { flex: 1 0 100%; font-size: 16px; } .stctl select, .stctl input { flex: 0 1 auto; font-size: 16px; }
+  #v-stagione > .sec > .stctl { order: 9; margin-top: 32px; } .stctl h3 { display: block; flex: 1 0 100%; font-family: var(--f-display); font-weight: 800; font-size: 24px; } .stctl .strn label { flex: 1 0 100%; font-size: 16px; } .stctl select, .stctl input { flex: 0 1 auto; font-size: 16px; }
   #v-classifica .rkh { gap: 6px; } .rkh h2, .rkh p { flex: 1 0 100%; } .rkh p { font-size: 16px; } #rsel { display: flex; width: 100%; margin-top: 4px; } #rsel button { flex: 1; min-height: 44px; padding: 0 6px; }
   .rsb { display: flex; gap: 6px; margin-right: calc(-1 * var(--gut)); padding-right: var(--gut); overflow-x: auto; scrollbar-width: none; } .rsb::-webkit-scrollbar { display: none; }
   .rsb button { flex: none; min-height: 44px; padding: 0 13px; border: 1px solid var(--line); background: none; font-size: 16px; font-weight: 600; white-space: nowrap; cursor: pointer; } .rsb button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
@@ -1032,7 +1020,7 @@ dialog.infodlg[open]::backdrop { animation: infobg .18s ease-out; }
 .prhd { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
 #v-presenze h2 { text-transform: none; letter-spacing: 0; }
 .prhd p { flex: 1 1 auto; margin: 0; font-size: 17px; color: var(--ink2); }
-.prhd .btn, .prxl { min-height: 44px; padding: 0 17px; font-size: 17px; font-weight: 600; justify-content: center; }
+.prhd .btn { min-height: 44px; padding: 0 17px; font-size: 17px; font-weight: 600; justify-content: center; }
 .prseg button { min-height: 42px; padding: 0 16px; font-size: 18px; color: var(--ink); } .prseg button[aria-pressed="true"] { color: var(--bg); }
 .prseg button:disabled { opacity: .5; cursor: default; }
 .prseg button:focus-visible { outline-offset: -4px; } .prseg button[aria-pressed="true"]:focus-visible { outline-color: var(--acc); }
@@ -1109,7 +1097,7 @@ body dialog.prd { width: min(480px, calc(100vw - 24px)); margin: auto; }
   .plegend { gap: 8px 16px; margin: 16px 0 4px; font-size: 16px; }
   .prseg { display: flex; } .prseg button { flex: 1; min-height: 44px; padding: 0 6px; }
   #prespt { margin-top: 10px; } #presm { margin-top: 14px; } table.ptab { width: calc(57px + var(--n) * 75px); min-width: 0; font-size: 16px; } table.ptab thead th { width: 72px; font-size: 16px; } table.ptab thead th.dt { width: 54px; } table.ptab thead th .av { width: 34px; height: 34px; } .ptab .pcell { font-size: 16px; } table.ptab tbody th.dt { font-size: 18px; } table.ptab tr.psep b { font-size: 21px; } table.ptab tr.psep span { font-size: 16px; }
-  .prxl { width: 100%; min-height: 52px; margin-top: 16px; }
+  .prxl { width: 100%; margin-top: 16px; }
   .ptl li { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 6px 12px; padding: 10px 0; } .ptl .bw { grid-column: 1 / -1; grid-row: 2; } .ptl .tx { grid-column: 1 / -1; grid-row: 3; font-size: 16px; } .ptl .pt { grid-row: 1; grid-column: 3; font-size: 26px; } .pb4 { height: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { [data-emo] { animation: none !important; } }
@@ -1232,6 +1220,88 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
   .cmed .mr { grid-template-columns: 44px minmax(0, 1fr) auto; } .cmed .mm { grid-row: 2; grid-column: 1 / -1; } .cmed .mc { font-size: 15px; }
   .cer .cbtn .btn { padding: 0 18px; }
 }
+/* ---------- tasti in rilievo ---------- */
+.tasto3d{height:48px;padding:0 18px;border:0;border-radius:8px;display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:#fff;white-space:nowrap;cursor:pointer;box-sizing:border-box;transition:transform .1s,box-shadow .1s,filter .1s}
+.tasto3d:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.tasto3d:active{transform:translateY(3px);box-shadow:none}
+.tasto3d:focus-visible,.tasto-stagione:focus-within{outline:3px solid #f6a93b;outline-offset:3px}
+.tasto3d.snello{height:38px;padding:0 14px;font-size:15px;gap:8px;border-radius:7px}
+@media (max-width:759px){.tasto3d,.tasto3d.snello{height:44px}}
+@media (prefers-reduced-motion:reduce){.tasto3d{transition:none}}
+.tasto3d[hidden]{display:none}
+.tasto3d svg{flex:none}
+.tasto3d:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+/* testata; aria-pressed="false" sulla torcia = tema scuro */
+.tasto-installa{background:#15803d;box-shadow:0 4px 0 #0b5226}
+.tasto-esci{background:#2f3a45;box-shadow:0 4px 0 #0a0d10}
+.torcia{flex:none;background:#1c242c;box-shadow:0 4px 0 #050709}
+.tasto3d.torcia{padding:0 12px}
+.torcia-spia{fill:#3ddc6b}
+@media (max-width:1599px){.esci-acc{display:none}} /* il nome resta in title, aria-label e nel menu Altro */
+.torcia[aria-pressed="false"]{background:#34404b}
+.torcia[aria-pressed="false"] .torcia-fascio{display:none}
+.torcia[aria-pressed="false"] .torcia-spia{fill:#e0455a}
+/* Stagione */
+.tasto-stagione{background:#1f5fae;box-shadow:0 3px 0 #123c70}
+.tasto3d.snello.tasto-stagione{padding-right:8px}
+.tasto-stagione select{height:34px;border:0;background:#1f5fae;color:#fff;font:inherit;cursor:pointer}
+.tasto-rinomina{background:#f6a93b;color:#12171c;box-shadow:0 3px 0 #a9680c}
+.tasto-chiudi{background:#c8102e;box-shadow:0 3px 0 #7c0719}
+.stctl{gap:10px}
+.tasto-stagione{min-width:0;max-width:100%}
+.tasto-stagione select{padding:0 4px 0 0}
+.tasto-stagione select:focus-visible{outline:none}
+.tasto-chiudi{max-width:100%}
+.tasto-chiudi.conferma{background:#fff;color:#c8102e;border:2px solid #c8102e;box-shadow:0 3px 0 #7c0719}
+.tasto-chiudi.conferma:active{box-shadow:none}
+.tasto-chiudi span{white-space:normal;line-height:1.1;text-align:left;overflow-wrap:anywhere}
+/* righe Gestione squadre e Plotonometro */
+.mnu > summary.gs,.mnu > summary.plo{min-height:88px;padding:0 20px 0 0;border-left:0}
+.mnu > summary.gs::after,.mnu > summary.plo::after{content:none}
+.mnu > summary .riga-dis{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;width:92px}
+.gs .riga-dis{background:#1f5fae}
+.plo .riga-dis{background:#f6a93b}
+.mnu > summary .riga-apri{flex:none;margin-left:auto}
+.mnu > summary.gs .riga-apri{background:#1f5fae;color:#fff;box-shadow:0 4px 0 #123c70}
+.mnu > summary.plo .riga-apri{background:#f6a93b;color:#12171c;box-shadow:0 4px 0 #a9680c}
+.mnu > summary .riga-apri:active{box-shadow:none}
+.mnu > summary .riga-apri span{color:inherit;font-size:inherit}
+.mnu:not([open]) .riga-apri .ch,.mnu[open] .riga-apri .ap{display:none}
+.mnu[open] .riga-apri svg{transform:rotate(180deg)}
+/* .via = riga appena aperta: il disegno si muove una volta */
+.gs:hover .gs-a,.gs.via .gs-a{animation:gsa 2s ease-in-out}
+.gs:hover .gs-b,.gs.via .gs-b{animation:gsb 2s ease-in-out}
+@keyframes gsa{0%,100%{transform:translate(0,0)}20%{transform:translate(13px,-5px)}40%,60%{transform:translate(26px,0)}80%{transform:translate(13px,4px)}}
+@keyframes gsb{0%,100%{transform:translate(0,0)}20%{transform:translate(-13px,4px)}40%,60%{transform:translate(-26px,0)}80%{transform:translate(-13px,-5px)}}
+@media (prefers-reduced-motion:reduce){.gs:hover .gs-a,.gs.via .gs-a,.gs:hover .gs-b,.gs.via .gs-b{animation:none}}
+.plo-ago{transform-box:view-box;transform-origin:32px 35px}
+.plo:hover .plo-ago,.plo.via .plo-ago{animation:plo 1.4s ease-in-out}
+@keyframes plo{0%,100%{transform:rotate(0)}20%{transform:rotate(-62deg)}45%{transform:rotate(48deg)}65%{transform:rotate(-26deg)}85%{transform:rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){.plo:hover .plo-ago,.plo.via .plo-ago{animation:none}}
+/* Presenze */
+.scelta{display:inline-flex;gap:4px;padding:3px;border:2px solid #aab2bc;border-radius:10px}
+.scelta .tasto3d{background:transparent;color:inherit}
+.scelta .tasto3d[aria-pressed="true"]{background:#f6a93b;color:#12171c}
+.tasto-excel{background:#15803d;box-shadow:0 3px 0 #0b5226}
+.scelta{background:var(--surface)}
+@media (max-width:759px){
+  .tasto-stagione select{font-size:16px}
+  .topr #install{width:44px;padding:0;justify-content:center}
+  .topr #install span{display:none}
+  .mnu > summary.gs,.mnu > summary.plo{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-content:center;gap:0 12px;min-height:68px;padding:0 12px 0 0}
+  .mnu > summary.gs > *,.mnu > summary.plo > *{grid-column:2}
+  .mnu > summary .riga-dis{grid-area:1 / 1 / 3 / 2;width:64px;min-height:68px}
+  .mnu > summary .riga-apri{grid-area:1 / 3 / 3 / 4;align-self:center;padding:0 12px}
+  .riga-apri .ap,.riga-apri .ch{display:none}
+  .gs .riga-dis svg{width:42px;height:42px}
+  .plo .riga-dis svg{width:48px;height:48px}
+  .gs > b,.plo > b{align-self:end;padding-top:7px}
+  .mnu > summary.gs > :not(b,.riga-dis,.riga-apri),.mnu > summary.plo > :not(b,.riga-dis,.riga-apri){font-size:16px;line-height:1.35;padding-bottom:7px}
+  .scelta{display:flex}
+  .scelta .tasto3d{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:0 4px}
+  .prxl{justify-content:center}
+}
+@media (max-width:379px){.scelta .tasto3d svg{display:none}}
 </style>
 
 <header class="top"><div class="topin">
@@ -1257,13 +1327,13 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
     </div>
   </nav>
   <div class="topr">
-    <button type="button" class="btn go" id="install" hidden aria-label="Installa app" title="Installa il lettore come app sul computer o sul telefono">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+    <button type="button" class="tasto3d tasto-installa" id="install" hidden aria-label="Installa app" title="Installa il lettore come app sul computer o sul telefono">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 6v8M9 11.5l3 3 3-3M10 18.5h4"/></svg>
       <span>Installa app</span>
     </button>
-    <button type="button" class="btn ghost" id="auth" hidden></button>
-    <button type="button" class="bulb" id="theme" aria-pressed="false" title="Cambia tema chiaro / scuro" aria-label="Cambia tema chiaro o scuro">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="glass" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
+    <button type="button" class="tasto3d tasto-esci" id="auth" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff8a99" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M15 7l5 5-5 5M20 12H9"/></svg><span></span></button>
+    <button type="button" class="tasto3d torcia" id="theme" aria-pressed="false" title="Cambia tema chiaro / scuro" aria-label="Spegni la torcia: tema scuro">
+      <svg width="62" height="40" viewBox="0 0 62 40" aria-hidden="true"><g class="torcia-fascio"><path d="M36 9L61 0v40L36 31z" fill="#ffd54a"/><path d="M36 14l25-6v24l-25-6z" fill="#fff3b8"/></g><rect x="1" y="13" width="23" height="14" rx="3" fill="#56636f"/><path d="M5 13v14M9 13v14" stroke="#2b343c" stroke-width="2"/><path d="M23 13l9-6v26l-9-6z" fill="#7b8996"/><rect x="32" y="5" width="4" height="30" rx="1.5" fill="#c9d1d9"/><rect class="torcia-spia" x="13" y="10" width="8" height="5" rx="1.5"/></svg>
     </button>
   </div>
 </div></header>
@@ -1309,7 +1379,7 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
         </div>
       </div>
       <details class="mnu" id="fzgest" name="fzmenu">
-        <summary><b>Gestione squadre</b><span class="od">Sposta i soldati, mettili in panchina, cambia data e foto</span><span class="om">Sposta i soldati, panchina, data e foto</span><em id="fzdirty" hidden>Modifiche non salvate</em></summary>
+        <summary class="gs"><span class="riga-dis"><svg width="60" height="60" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="gs-a"><circle cx="11" cy="15" r="5" fill="#fff"/><path d="M3 33c0-6 3-9 8-9s8 3 8 9z" fill="#fff"/></g><g class="gs-b" stroke="#ff8a99"><circle cx="37" cy="15" r="5" fill="#ff8a99"/><path d="M29 33c0-6 3-9 8-9s8 3 8 9z" fill="#ff8a99"/></g><path d="M17 41h14M28 38l3 3-3 3M20 38l-3 3 3 3"/></svg></span><b>Gestione squadre</b><span class="od">Sposta i soldati, mettili in panchina, cambia data e foto</span><span class="om">Sposta i soldati, panchina, data e foto</span><em id="fzdirty" hidden>Modifiche non salvate</em><span class="tasto3d riga-apri"><span class="ap">Apri</span><span class="ch">Chiudi</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span></summary>
         <div class="inner">
           <div class="fzctl">
             <label>Data <input type="date" id="fzdate"></label>
@@ -1325,7 +1395,7 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
         </div>
       </details>
       <details class="mnu" id="plotbox" name="fzmenu">
-        <summary><b>Plotonometro</b><span>Squadre bilanciate in automatico</span></summary>
+        <summary class="plo"><span class="riga-dis"><svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><path d="M49 9V3" stroke="#12171c" stroke-width="3" stroke-linecap="round"/><circle cx="49" cy="3" r="2.5" fill="#c8102e"/><rect x="7" y="8" width="50" height="54" rx="7" fill="#232c35" stroke="#12171c" stroke-width="2"/><rect x="12" y="13" width="40" height="26" rx="3" fill="#f4f7ec"/><path d="M17.5 35A14.5 14.5 0 0 1 30.5 20.6" fill="none" stroke="#1f5fae" stroke-width="5.5"/><path d="M33.5 20.6A14.5 14.5 0 0 1 46.5 35" fill="none" stroke="#c8102e" stroke-width="5.5"/><g class="plo-ago"><path d="M32 35V18" stroke="#12171c" stroke-width="2.6" stroke-linecap="round"/></g><circle cx="32" cy="35" r="3.2" fill="#12171c"/><rect x="12" y="43" width="11" height="6" rx="1.5" fill="#4b93e6"/><rect x="26.5" y="43" width="11" height="6" rx="1.5" fill="#dce2e8"/><rect x="41" y="43" width="11" height="6" rx="1.5" fill="#f0475c"/><rect x="12" y="52" width="11" height="6" rx="1.5" fill="#4b93e6"/><rect x="26.5" y="52" width="11" height="6" rx="1.5" fill="#3ddc6b"/><rect x="41" y="52" width="11" height="6" rx="1.5" fill="#f0475c"/></svg></span><b>Plotonometro</b><span>Squadre bilanciate in automatico</span><span class="tasto3d riga-apri"><span class="ap">Apri</span><span class="ch">Chiudi</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span></summary>
         <div class="inner">
           <p class="note" id="plotnote"></p>
           <div class="plotgrid">
@@ -1367,9 +1437,9 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
       <div class="sthd"><h2 id="stitle">Stagione</h2><p id="snote"></p></div>
       <div class="stctl">
         <h3>Gestione stagione</h3>
-        <label>Stagione <select id="ssel"></select></label>
-        <button type="button" class="btn ghost" id="srn" aria-expanded="false" aria-controls="srnbox">Rinomina</button>
-        <button type="button" class="btn ghost" data-st="close" id="sclose" title="Chiudi stagione e inizia la nuova">Chiudi stagione</button>
+        <label class="tasto3d snello tasto-stagione"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2.5v5M16 2.5v5"/></svg><select id="ssel" aria-label="Stagione"></select></label>
+        <button type="button" class="tasto3d snello tasto-rinomina" id="srn" aria-expanded="false" aria-controls="srnbox"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4"/></svg>Rinomina</button>
+        <button type="button" class="tasto3d snello tasto-chiudi" data-st="close" id="sclose" title="Chiudi stagione e inizia la nuova"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 3h15v12H6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 3h5v4H6zM16 3h5v4h-5zM11 7h5v4h-5zM6 11h5v4H6zM16 11h5v4h-5z" fill="currentColor"/></svg><span>Chiudi stagione</span></button>
         <div class="strn" id="srnbox" hidden><label>Nome <input type="text" id="sname" maxlength="40"></label><button type="button" class="btn" data-st="name">Salva nome</button></div>
         <span class="note" id="smsg" role="status"></span>
       </div>
@@ -1406,8 +1476,8 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
   <div class="view" id="v-presenze" hidden>
     <section class="sec">
       <div class="prhd"><h2>Presenze</h2><p class="od" id="presnote"></p>
-        <div class="seg prseg od" role="group" aria-label="Mostra"><button type="button" data-ps="cur" aria-pressed="true">Stagione in corso</button><button type="button" data-ps="all" aria-pressed="false">Tutte le stagioni</button></div>
-        <button type="button" class="btn od" data-pres="xlsx">Scarica Excel</button></div>
+        <div class="scelta od" role="group" aria-label="Mostra"><button type="button" class="tasto3d snello" data-ps="cur" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2.5v5M16 2.5v5"/></svg>Stagione in corso</button><button type="button" class="tasto3d snello" data-ps="all" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg>Tutte le stagioni</button></div>
+        <button type="button" class="tasto3d snello tasto-excel od" data-pres="xlsx"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 21h16"/></svg>Scarica Excel</button></div>
       <p class="note" id="preswarn"></p>
       <div class="om" id="presday"></div>
       <div class="plegend" id="presleg">
@@ -1422,7 +1492,7 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
       <div class="om"><details class="mnu" id="prestab" name="prmenu">
         <summary><b>Tabella completa</b><span>Stagione in corso o tutte</span></summary>
         <div class="inner">
-          <div class="seg prseg" role="group" aria-label="Mostra"><button type="button" data-ps="cur" aria-pressed="true">Stagione in corso</button><button type="button" data-ps="all" aria-pressed="false">Tutte le stagioni</button></div>
+          <div class="scelta" role="group" aria-label="Mostra"><button type="button" class="tasto3d snello" data-ps="cur" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2.5v5M16 2.5v5"/></svg>Stagione in corso</button><button type="button" class="tasto3d snello" data-ps="all" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg>Tutte le stagioni</button></div>
           <div class="tablewrap" id="presm"></div>
         </div>
       </details></div>
@@ -1430,7 +1500,7 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
         <summary><b>I più puntuali</b><span class="od" id="presptd"></span><span class="om" id="presptm"></span></summary>
         <div class="inner"><ol class="ptl" id="presptl"></ol></div>
       </details>
-      <div class="om"><button type="button" class="btn prxl" data-pres="xlsx">Scarica Excel</button></div>
+      <div class="om"><button type="button" class="tasto3d snello tasto-excel prxl" data-pres="xlsx"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 21h16"/></svg>Scarica Excel</button></div>
     </section>
   </div>
 
@@ -1582,8 +1652,10 @@ try {
     if (!btn) return;
     btn.hidden = false;
     var u = auth.currentUser;
-    btn.textContent = u ? 'Esci (' + (u.email || 'account') + ')' : 'Accedi';
-    btn.title = u ? 'Esci da questo account' : 'Accedi con Google: serve per salvare ed eliminare battaglie';
+    var tx = btn.querySelector('span'), ac = u ? ' (' + (u.email || 'account') + ')' : '';
+    tx.textContent = u ? 'Esci' : 'Accedi';
+    if (u) { var sa = document.createElement('span'); sa.className = 'esci-acc'; sa.textContent = ac; tx.appendChild(sa); btn.setAttribute('aria-label', 'Esci' + ac); } else btn.removeAttribute('aria-label');
+    btn.title = u ? 'Esci da questo account' + ac : 'Accedi con Google: serve per salvare ed eliminare battaglie';
   };
   if (btn) btn.addEventListener('click', function () {
     if (auth.currentUser) signOut(auth);
@@ -4149,6 +4221,16 @@ try {
     if (v === 'presenze' && PR) { PR.show = 'cur'; PR.id = null; $('#presmsg').textContent = ''; }
     if (v === 'fazioni' || v === 'presenze' || v === 'record') Array.prototype.forEach.call(document.querySelectorAll('#v-' + v + ' details[name]'), function (d) { d.open = false; });
   }
+  /* all'apertura della riga il disegno si muove una volta, anche se il puntatore è già sopra */
+  ['#fzgest', '#plotbox'].forEach(function (id) {
+    var d = $(id), s = d.querySelector('summary'), g = s.querySelectorAll('.gs-a, .gs-b, .plo-ago');
+    d.addEventListener('toggle', function () {
+      s.classList.remove('via'); if (!d.open) return;
+      g.forEach(function (x) { x.style.animation = 'none'; }); s.getBoundingClientRect();
+      g.forEach(function (x) { x.style.animation = ''; }); s.classList.add('via');
+    });
+    s.addEventListener('animationend', function () { s.classList.remove('via'); });
+  });
   /* uno solo aperto alla volta: dove il browser non conosce l'attributo "name" lo fa questo */
   if (!('name' in HTMLDetailsElement.prototype)) document.addEventListener('toggle', function (e) {
     var t = e.target; if (!t.open || !t.getAttribute('name')) return;
@@ -4449,8 +4531,7 @@ try {
     var canW = A.ok && A.canWrite !== false;
     $('[data-st="name"]').disabled = $('#srn').disabled = !canW;
     var cl = $('#sclose'); cl.hidden = !isCur; cl.disabled = !canW || !played;
-    cl.textContent = SEAS.confirm ? 'Sì, chiudi ' + s.label : 'Chiudi stagione';
-    cl.className = SEAS.confirm ? 'btn warn' : 'btn ghost';
+    cl.querySelector('span').textContent = SEAS.confirm ? 'Sì, chiudi ' + s.label : 'Chiudi stagione'; cl.classList.toggle('conferma', !!SEAS.confirm);
     var pl = seasonPlayers(docs).sort(function (a, b) { return b.K - a.K; }), pts = {}; pl.forEach(function (a) { pts[a.k] = a; });
     function tc(k) { return TM[k] ? TM[k].c : 'sqn'; }
     /* fascia: punti della stagione, serate vinte e rosa, ordinata per punti */
@@ -6411,7 +6492,7 @@ async function gifRecord(r) {
       if (t === 'dark') return true; if (t === 'light') return false;
       return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     }
-    function sync() { btn.setAttribute('aria-pressed', isDark() ? 'false' : 'true'); $('#navtheme').textContent = isDark() ? 'Tema chiaro' : 'Tema scuro'; }
+    function sync() { btn.setAttribute('aria-pressed', isDark() ? 'false' : 'true'); btn.setAttribute('aria-label', isDark() ? 'Accendi la torcia: tema chiaro' : 'Spegni la torcia: tema scuro'); $('#navtheme').textContent = isDark() ? 'Tema chiaro' : 'Tema scuro'; }
     try { var sv = localStorage.getItem('lbg-theme'); if (sv === 'light' || sv === 'dark') root.setAttribute('data-theme', sv); } catch (e) {}
     btn.addEventListener('click', function () {
       var n = isDark() ? 'light' : 'dark';
