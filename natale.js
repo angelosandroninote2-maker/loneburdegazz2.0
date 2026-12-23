@@ -59,11 +59,82 @@
     nodi.push(n); return n;
   }
 
+  // immagine delle Fazioni (canvas in index.html): sfondo, cappellini e ornamenti
+  function immagine(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
+  function preparaFazioni() {
+    var hat = IMG.HAT.slice(5, -2).replace('%3Csvg ', "%3Csvg width='496' height='408' ");
+    var pino = 'data:image/svg+xml,' + encodeURIComponent(ALBERO.replace('<svg width="112" height="140"', '<svg xmlns="http://www.w3.org/2000/svg" width="448" height="560"'));
+    var luci = IMG.LUCI.slice(5, -2).replace(/%3Cstyle%3E.*?%3C\/style%3E/, '').replace("width=\'360\' height=\'36\'", "width='1080' height='108' viewBox='0 0 360 36'");
+    Promise.all([immagine(hat), immagine(pino), immagine(luci)]).then(function (im) {
+      if (!stile) return;
+      var V = ['#0a2a1c', '#14492f', '#0b2418']; // verde pino: bordi, centro, riquadri
+      function palla(x, cx, cy, r, c1, c2) {
+        var g = x.createRadialGradient(cx - r * .35, cy - r * .4, r * .1, cx, cy, r); g.addColorStop(0, '#fff3d0'); g.addColorStop(.35, c1); g.addColorStop(1, c2);
+        x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = g; x.fill();
+      }
+      function aghi(x, px, py, a, k) { // ciuffo di aghi di pino
+        for (var j = -3; j <= 3; j++) {
+          var b = a + j * .42, l = 21 - Math.abs(j) * 2 + (k * 7 + j * 5 & 3);
+          x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(b) * l, py + Math.sin(b) * l);
+          x.strokeStyle = ['#1d6b3c', '#2c8a4f', '#175a32', '#3aa062'][(k + j + 8) % 4]; x.lineWidth = 3.4; x.stroke();
+        }
+      }
+      function fiocco(x, cx, cy, t) {
+        x.save(); x.translate(cx, cy); x.scale(t, t); x.lineWidth = 1.5; x.strokeStyle = '#8f0d1c'; x.fillStyle = '#e0182e';
+        [-1, 1].forEach(function (d) {
+          x.beginPath(); x.moveTo(0, 0); x.lineTo(d * 22, 34); x.lineTo(d * 13, 31); x.lineTo(d * 8, 38); x.closePath(); x.fill(); x.stroke();
+          x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(d * 14, -26, d * 40, -22, d * 36, 0); x.bezierCurveTo(d * 38, 18, d * 14, 16, 0, 0); x.fill(); x.stroke();
+        });
+        x.beginPath(); x.arc(0, 0, 7, 0, 7); x.fillStyle = '#ffc93c'; x.fill(); x.restore();
+      }
+      function regalo(x, X, Y, w, h, c, n) {
+        x.fillStyle = c; x.fillRect(X, Y - h, w, h); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X, Y - h + 10, w, 4);
+        x.fillStyle = n; x.fillRect(X + w / 2 - 4, Y - h, 8, h); x.strokeStyle = n; x.lineWidth = 4;
+        x.beginPath(); x.ellipse(X + w / 2 - 9, Y - h - 6, 9, 6, .5, 0, 7); x.stroke(); x.beginPath(); x.ellipse(X + w / 2 + 9, Y - h - 6, 9, 6, -.5, 0, 7); x.stroke();
+      }
+      window.lbgNatale = {
+        sfondo: function (x, W, H) {
+          var g = x.createRadialGradient(W / 2, 430, 60, W / 2, 430, 1000), i;
+          g.addColorStop(0, V[1]); g.addColorStop(1, V[0]); x.fillStyle = g; x.fillRect(0, 0, W, H);
+          for (i = 0; i < 46; i++) { // luci dorate sfocate; posizioni fisse: l'immagine è sempre uguale
+            var X = i * 373 % W, Y = i * 211 % 830, R = 16 + i * 13 % 44; g = x.createRadialGradient(X, Y, 0, X, Y, R);
+            g.addColorStop(0, 'rgba(255,205,110,' + (.12 + i % 4 * .06) + ')'); g.addColorStop(.7, 'rgba(255,180,80,.09)'); g.addColorStop(1, 'rgba(255,180,80,0)');
+            x.fillStyle = g; x.fillRect(X - R, Y - R, R * 2, R * 2);
+          }
+          for (i = 0; i < 110; i++) { x.beginPath(); x.arc(i * 397 % W, i * 233 % 840, 1.5 + i % 4 * .8, 0, 7); x.fillStyle = 'rgba(255,248,232,' + (.3 + i % 4 * .13) + ')'; x.fill(); }
+          x.fillStyle = V[2]; x.globalAlpha = .62; x.fillRect(60, 175, 700, 640); x.fillRect(840, 175, 700, 640); x.globalAlpha = 1;
+          x.beginPath(); x.moveTo(0, 838); x.bezierCurveTo(420, 822, 520, 862, 800, 852); x.bezierCurveTo(1080, 842, 1200, 822, W, 838); x.lineTo(W, H); x.lineTo(0, H); x.closePath();
+          x.fillStyle = '#fff8ee'; x.fill();
+          if (im[2]) for (i = 0; i < 4; i++) x.drawImage(im[2], i * 432, 0, 432, 43);
+        },
+        cappello: function (x, cx, cy, r) { if (im[0]) x.drawImage(im[0], cx - r * 1.24, cy - r * 1.8, r * 2.48, r * 2.04); },
+        ornamenti: function (x, W, H) {
+          x.lineCap = 'round';
+          [60, 840].forEach(function (x0) { // ramo di pino sul bordo alto dei riquadri
+            for (var i = 0; i <= 50; i++) aghi(x, x0 + i * 14, 178 + (i % 2) * 3, i < 25 ? Math.PI * (i % 2 ? .95 : 1.1) : (i % 2 ? .05 : -.1) * Math.PI, i);
+            for (i = 0; i < 12; i++) if (i !== 5 && i !== 6) palla(x, x0 + 20 + i * 60, 184, 9, i % 2 ? '#ffc93c' : '#f0324a', i % 2 ? '#b97a10' : '#8f0d1c');
+            fiocco(x, x0 + 350, 168, .8);
+          });
+          for (var i = 0; i < 26; i++) { var a = i / 26 * Math.PI * 2; aghi(x, W / 2 + Math.cos(a) * 50, 495 + Math.sin(a) * 50, a + 1.2, i); } // ghirlanda del VS
+          for (i = 0; i < 8; i++) { var b = i / 8 * Math.PI * 2 + .4; palla(x, W / 2 + Math.cos(b) * 56, 495 + Math.sin(b) * 56, 7, i % 2 ? '#ffc93c' : '#f0324a', i % 2 ? '#b97a10' : '#8f0d1c'); }
+          if (im[1]) { x.drawImage(im[1], -8, H - 192, 144, 180); x.drawImage(im[1], W - 136, H - 192, 144, 180); }
+          [[122, 46, 34, '#c8142a', '#ffc93c'], [172, 36, 44, '#1d7446', '#fff'], [212, 44, 28, '#ffc93c', '#c8142a']].forEach(function (r) {
+            regalo(x, r[0], H - 16, r[1], r[2], r[3], r[4]); regalo(x, W - r[0] - r[1], H - 16, r[1], r[2], r[3], r[4]);
+          });
+          x.lineCap = 'butt';
+        },
+        fioccoVS: function (x, W) { fiocco(x, W / 2, 548, .75); }
+      };
+      document.dispatchEvent(new Event('lbg-natale'));
+    });
+  }
+
   function accendi() {
     stile = document.createElement('style');
     stile.textContent = CSS.replace(/\b(NEVE|LUCI|HAT|MONTE1|MONTE2)\b/g, function (k) { return IMG[k]; });
     document.head.appendChild(stile);
     radice.classList.add('natale');
+    preparaFazioni();
     var testata = document.querySelector(TESTATA);
     if (testata) {
       testata.appendChild(crea('nat-luci'));
@@ -92,6 +163,7 @@
       if (p.type) p.l.setAttribute('type', p.type); else p.l.removeAttribute('type');
     }); icone = [];
     stile.remove(); stile = null;
+    window.lbgNatale = null; document.dispatchEvent(new Event('lbg-natale'));
   }
 
   function controlla() {

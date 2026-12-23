@@ -4101,8 +4101,9 @@ try {
     return p;
   }
   var fzDrawSeq = 0;
+  document.addEventListener('lbg-natale', function () { if (S.view === 'fazioni') drawFaz(); }); /* il tema di Natale si accende o si spegne */
   async function drawFaz() {
-    var seq = ++fzDrawSeq, cv = $('#fzcanvas'), x = cv.getContext('2d'), W = 1600, H = 900;
+    var seq = ++fzDrawSeq, cv = $('#fzcanvas'), x = cv.getContext('2d'), W = 1600, H = 900, NAT = window.lbgNatale || null; /* tema di Natale: vedi natale.js */
     var DISP = '"Barlow Condensed", Impact, "Arial Narrow", sans-serif', BODY = '"Barlow", Arial, sans-serif';
     try { if (document.fonts) await Promise.all([document.fonts.load('900 80px "Barlow Condensed"'), document.fonts.load('800 30px "Barlow Condensed"'), document.fonts.load('700 26px "Barlow"'), document.fonts.load('600 22px "Barlow"'), document.fonts.load('italic 500 18px "Barlow"')]); } catch (e) {}
     var rs = fzRedSide();
@@ -4117,14 +4118,15 @@ try {
     x.strokeStyle = 'rgba(255,255,255,0.035)'; x.lineWidth = 1;
     for (var gx = 0; gx < W; gx += 40) { x.beginPath(); x.moveTo(gx + .5, 0); x.lineTo(gx + .5, H); x.stroke(); }
     for (var gy = 0; gy < H; gy += 40) { x.beginPath(); x.moveTo(0, gy + .5); x.lineTo(W, gy + .5); x.stroke(); }
+    if (NAT) NAT.sfondo(x, W, H);
     x.textAlign = 'center'; x.textBaseline = 'alphabetic';
     var clan = (F.clan || '').trim();
     try {
       var fs2 = seasonOf(F.date);
       if (fs2) { var wk = Math.floor(isoDiff(F.date, fs2.start) / 7) + 1; clan = (clan ? clan + '  ·  ' : '') + fs2.label + '  ·  serata ' + wk + (fs2.auto ? ' di 8' : ''); }
     } catch (e) {}
-    if (clan) { x.fillStyle = '#b3bac1'; x.font = '700 28px ' + BODY; x.fillText(clan.toUpperCase().split('').join(String.fromCharCode(8202)), W / 2, 58); }
-    x.fillStyle = '#f0a830'; x.font = '900 84px ' + DISP;
+    if (clan) { x.fillStyle = '#b3bac1'; x.font = '700 28px ' + BODY; NAT && (x.fillStyle = '#ffe9c4'); x.fillText(clan.toUpperCase().split('').join(String.fromCharCode(8202)), W / 2, 58); }
+    x.fillStyle = NAT ? '#ffc93c' : '#f0a830'; x.font = '900 84px ' + DISP;
     x.fillText('FAZIONI  ' + dmy(F.date), W / 2, clan ? 138 : 120);
     function panel(P, x0) {
       var y0 = 175, w = 700, h = 640;
@@ -4140,6 +4142,7 @@ try {
         P.list.forEach(function (p, k) {
           var row = Math.floor(k / cols), inRow = row === rows - 1 ? n - row * cols : cols;
           var cx = x0 + w / 2 + ((k % cols) - (inRow - 1) / 2) * cw, cy = areaY + ch * row + ch / 2 - 18;
+          if (NAT) { r = Math.min(cw * 0.36, (ch - 44) / 2.75, 80); cy = areaY + ch * row + (ch - 44 - r * 2.75) / 2 + r * 1.75; } /* posto per il cappellino */
           x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.closePath();
           var rg = x.createRadialGradient(cx, cy - r * 0.3, r * 0.1, cx, cy, r); rg.addColorStop(0, P.dark); rg.addColorStop(1, '#14191e');
           x.fillStyle = rg; x.fill(); x.clip();
@@ -4148,6 +4151,7 @@ try {
           else { x.fillStyle = '#eceef0'; x.font = '800 ' + Math.round(r) + 'px ' + DISP; x.textBaseline = 'middle'; x.fillText(initial(p.n), cx, cy + 4); x.textBaseline = 'alphabetic'; }
           x.restore();
           x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.strokeStyle = P.col; x.lineWidth = 5; x.stroke();
+          if (NAT) NAT.cappello(x, cx, cy, r);
           x.fillStyle = '#eceef0';
           var fsz = r > 70 ? 26 : 22; x.font = '700 ' + fsz + 'px ' + BODY;
           while (x.measureText(p.n).width > cw - 8 && fsz > 17) { fsz--; x.font = '700 ' + fsz + 'px ' + BODY; }
@@ -4164,9 +4168,11 @@ try {
       x.fillStyle = '#ffffff'; x.fillText(P.label, x0 + w / 2, by + 42 + lsz * 0.36);
     }
     panel(left, 60); panel(right, 840);
+    if (NAT) NAT.ornamenti(x, W, H);
     x.beginPath(); x.arc(W / 2, 495, 44, 0, Math.PI * 2); x.fillStyle = '#0f1215'; x.fill(); x.strokeStyle = '#f0a830'; x.lineWidth = 3; x.stroke();
     x.fillStyle = '#f0a830'; x.font = '900 46px ' + DISP; x.fillText('VS', W / 2, 512);
-    x.fillStyle = '#838c95'; x.font = '600 20px ' + BODY; x.fillText('LONEBURDEGAZZ 2.0', W / 2, 872);
+    if (NAT) NAT.fioccoVS(x, W);
+    x.fillStyle = NAT ? '#7c1620' : '#838c95'; x.font = '600 20px ' + BODY; x.fillText('LONEBURDEGAZZ 2.0', W / 2, 872);
   }
   function fzBlob() { return new Promise(function (ok) { $('#fzcanvas').toBlob(function (b) { ok(b); }, 'image/png'); }); }
   document.addEventListener('click', async function (e) {
