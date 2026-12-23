@@ -781,6 +781,18 @@ dialog.pst::backdrop { background: rgba(5, 7, 9, .75); }
 .stctl .strn, .stctl #smsg { flex: 1 0 100%; } .stctl #smsg { font-size: 16px; text-align: right; max-width: none; color: var(--ink2); } .stctl #smsg:empty { display: none; }
 #sboard { margin-top: 12px; }
 #sboard .fp .dk { display: block; }
+/* punteggio: barretta a metà altezza dei numeri (le cifre sono alte 0.7em) */
+.fas .fs .bar { display: inline-block; width: 24px; height: 8px; margin: 0 12px; background: currentColor; vertical-align: calc(.35em - 4px); }
+.fas .fh { display: contents; }
+/* due metà uguali: il punteggio resta al centro esatto. 24cqi = il 24% della fascia, come nelle altre pagine */
+@media (min-width: 760px) {
+  #sboard .fas { container-type: inline-size; }
+  #sboard .fh { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: inherit; }
+  #sboard .fh .ft { max-width: 24cqi; }
+}
+@media (max-width: 1199px) { #sboard .ff.r { justify-content: flex-start; } }
+/* telefono: la barretta con il suo spazio occupa 46px. Numeri a 40px e margini che lasciano alla colonna la larghezza di prima (cifre a 46px e trattino), così le foto non cambiano */
+@media (max-width: 759px) { #sboard .fs { font-size: 40px; margin: 0 calc((var(--n) * 23.92px + 17.7px - var(--w) * 1em - 46px) / 2); } #sboard .fs .bar { margin: 0 11px; } }
 .slead { margin: 10px 0 0; font-size: 17px; color: var(--ink2); }
 /* i lunedì in riga */
 .mons { display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); gap: 12px 6px; margin: 14px 0 0; padding: 0; list-style: none; }
@@ -3254,7 +3266,19 @@ try {
     var b = bluIdx(d);
     return [b, 1 - b].map(function (q, i) { var n = (d.names || [])[q], own = n && !isDefName(n), c = i ? 'Rossa' : 'Blu'; return { own: !!own, full: own ? n : 'Squadra ' + c, sh: own ? n : c }; });
   }
-  /* fascia del punteggio. o: nb/nr nomi (HTML), pb/pr righe sotto il nome (HTML), fb/fr facce [{k, n, abs}] dal migliore in giù, sb/sr punteggio (sempre nel colore della squadra), attr attributi */
+  /* fascia del punteggio. o: nb/nr nomi (HTML), pb/pr righe sotto il nome (HTML), fb/fr facce [{k, n, abs}] dal migliore in giù, sb/sr punteggio (sempre nel colore della squadra), attr attributi, mid (Stagione) barretta al posto del trattino e punteggio al centro esatto */
+  /* vuoto a sinistra e a destra di ogni cifra 0-9 (Barlow Condensed 800, cifre larghe 0.52em), in em: si toglie, così spazi e centro si contano dal bordo visibile dei numeri */
+  var CIF = [[.045, .045], [.0675, .125], [.0437, .035], [.0425, .05], [.015, .0138], [.05, .0413], [.0488, .0413], [.0437, .0425], [.0488, .0475], [.0375, .05]];
+  function puntiMid(b, r) {
+    var n = 0, w = 0;
+    function num(v, c) {
+      var t = String(v), l = (CIF[t.charAt(0)] || [0, 0])[0], d = (CIF[t.slice(-1)] || [0, 0])[1];
+      n += t.length; w += t.length * .52 - l - d;
+      return '<span class="' + c + '" style="margin:0 ' + -d + 'em 0 ' + -l + 'em">' + t + '</span>';
+    }
+    var h = num(b, 'b') + '<i class="bar"><span class="vh">–</span></i>' + num(r, 'r');
+    return '<div class="fs num" style="--n:' + n + ';--w:' + w.toFixed(4) + '">' + h + '</div>';
+  }
   function fasciaHtml(o) {
     function faces(l, c) {
       return '<div class="ff' + (c === 'r' ? ' r' : '') + '" style="--fc:' + Math.max(3, Math.ceil(l.length / 2)) + '"><div class="fl">' + l.map(function (p) {
@@ -3262,9 +3286,10 @@ try {
         return '<span class="fc' + (p.abs ? ' abs' : '') + '" title="' + t + '">' + avHtml(p.k, p.n, p.abs ? 'sqn' : c === 'r' ? 'fzr' : 'fzb').replace('alt=""', function () { return 'alt="' + t + '"'; }) + '</span>';
       }).join('') + '</div></div>';
     }
-    return '<div class="fas"' + (o.attr || '') + '><div class="ft"><span class="fn">' + o.nb + '</span><span class="fp">' + o.pb + '</span></div>' + faces(o.fb, 'b') +
-      '<div class="fs num"><span class="b">' + o.sb + '</span>–<span class="r">' + o.sr + '</span></div>' +
-      faces(o.fr, 'r') + '<div class="ft r"><span class="fn">' + o.nr + '</span><span class="fp">' + o.pr + '</span></div></div>';
+    var h = o.mid ? '<div class="fh">' : '', hx = o.mid ? '</div>' : '';
+    return '<div class="fas"' + (o.attr || '') + '>' + h + '<div class="ft"><span class="fn">' + o.nb + '</span><span class="fp">' + o.pb + '</span></div>' + faces(o.fb, 'b') + hx +
+      (o.mid ? puntiMid(o.sb, o.sr) : '<div class="fs num"><span class="b">' + o.sb + '</span>–<span class="r">' + o.sr + '</span></div>') +
+      h + faces(o.fr, 'r') + '<div class="ft r"><span class="fn">' + o.nr + '</span><span class="fp">' + o.pr + '</span></div>' + hx + '</div>';
   }
   /* facce di una battaglia: chi ha giocato, dal più al meno letale, poi (se richiesto) gli assenti delle squadre SALVATE in Fazioni */
   function battleFaces(d, withAbs) {
@@ -4540,7 +4565,7 @@ try {
     function sub(e, k) { return plural(e, 'serata vinta', 'serate vinte') + '<span class="dk">' + nf.format(k) + ' kill, bot compresi</span>'; } /* è il punteggio del server: conta anche i bot, la somma dei giocatori no */
     var ld = T.lead === 'r' ? 'Rossa' : 'Blu', txt = !played ? 'Nessuna serata ancora in questa stagione.' : T.lead == null ? 'Squadre in parità.' :
       !isCur || T.byPts ? (isCur ? 'In testa: ' : 'Vince la stagione: ') + 'Squadra ' + ld + (T.byPts ? ' (punti pari, decidono le kill di squadra)' : '') + '.' : '';
-    $('#sboard').innerHTML = fasciaHtml({ nb: sq('Blu'), nr: sq('Rossa'), pb: sub(T.eb, T.kb), pr: sub(T.er, T.kr), fb: rosa('fzb'), fr: rosa('fzr'), sb: T.b, sr: T.r }) + monsHtml(s, T) + (txt ? '<p class="slead">' + txt + '</p>' : '') +
+    $('#sboard').innerHTML = fasciaHtml({ nb: sq('Blu'), nr: sq('Rossa'), pb: sub(T.eb, T.kb), pr: sub(T.er, T.kr), fb: rosa('fzb'), fr: rosa('fzr'), sb: T.b, sr: T.r, mid: 1 }) + monsHtml(s, T) + (txt ? '<p class="slead">' + txt + '</p>' : '') +
       (played ? '<div class="skl"><span>Kill di squadra, bot compresi</span><b class="num">' + nf.format(T.kb) + '</b>' + dbar(T.kb, T.kr) + '<b class="num">' + nf.format(T.kr) + '</b></div>' : '');
     renderTrend(s, tc);
     var max = pl.reduce(function (m, a) { return Math.max(m, a.K); }, 1);

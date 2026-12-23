@@ -1,5 +1,5 @@
 /* Service worker: tiene una copia del sito per aprirlo anche con rete lenta. Le pagine si prendono prima dalla rete, così gli aggiornamenti arrivano subito. */
-var NAME = 'lbg-v26';
+var NAME = 'lbg-v27';
 var SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-48.png',
   /* caratteri: subito quelli per le scritte in italiano; gli alfabeti rari si salvano quando servono */
   'font/barlow-500i-latin.woff2', 'font/barlow-600i-latin.woff2', 'font/barlow-400-latin.woff2', 'font/barlow-500-latin.woff2', 'font/barlow-600-latin.woff2', 'font/barlow-700-latin.woff2', 'font/barlow-condensed-500-latin.woff2', 'font/barlow-condensed-600-latin.woff2', 'font/barlow-condensed-700-latin.woff2', 'font/barlow-condensed-800-latin.woff2', 'font/barlow-condensed-900-latin.woff2', 'font/jetbrains-mono-latin.woff2'];
