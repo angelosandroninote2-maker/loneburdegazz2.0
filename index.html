@@ -810,7 +810,7 @@ dialog.pst::backdrop { background: rgba(5, 7, 9, .75); }
 .mons button { cursor: pointer; } .mons button:hover { background: var(--surface); }
 .mons i { display: block; height: 6px; margin-bottom: 6px; background: var(--muted); } .mons .b i { background: var(--blu); } .mons .r i { background: var(--ros); }
 .mons div i { background: none; border: 1px solid var(--line); }
-.mons span, .mons em { display: block; white-space: nowrap; } .mons em { font-style: normal; font-family: var(--f-display); font-weight: 700; font-size: 20px; line-height: 1.35; color: var(--muted); } .mons em b { font-weight: 800; color: var(--ink); }
+.mons span, .mons em { display: block; white-space: nowrap; } .mons div em { white-space: normal; } .mons em { font-style: normal; font-family: var(--f-display); font-weight: 700; font-size: 20px; line-height: 1.35; color: var(--muted); } .mons em b { font-weight: 800; color: var(--ink); }
 .skl { display: none; }
 .shrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 36px 0 4px; }
 #v-stagione .sh3 { margin: 40px 0 4px; } #v-stagione .shrow .sh3 { margin: 0; }
@@ -2377,7 +2377,7 @@ try {
     var parsed = L.parse(text);
     if (!parsed.maps.length) {
       $('#msg').textContent = 'Non ho trovato partite in questo file. Serve il log del server, con righe che iniziano con “L 09/28/2026 - …”.';
-      return;
+      return false;
     }
     $('#msg').textContent = '';
     S.parsed = parsed; S.overrides = {}; S.open = {}; S.scope = 'all'; S.label = label; S.pres = null;
@@ -2399,6 +2399,7 @@ try {
     } catch (e) {}
     renderAll();
     if (S.source === 'file') setView('serata');
+    return true;
   }
   /* serata aperta, per riaprirla se si ricarica la pagina su #serata: id della battaglia, 'demo' o niente */
   function lastOpen(v) { try { if (v) sessionStorage.setItem('lbg-open', v); else sessionStorage.removeItem('lbg-open'); } catch (e) {} }
@@ -2474,7 +2475,7 @@ try {
       else if (word.trim()) note = 'Non ho trovato “' + word.trim() + '” in chat: ho letto tutto il log.';
       else note = '';
       var label = used.length > 3 ? plural(used.length, 'file', 'file') + ' (' + used[0] + ' … ' + used[used.length - 1] + ')' : used.join(', ');
-      load(all, label);
+      if (!load(all, label)) return;
       S.pres = pres;
       if (S.parsed && note) $('#msg').textContent = (used.length > 1 ? 'Uniti ' + used.length + ' file. ' : '') + note;
     }, function () { $('#msg').textContent = 'Non riesco a leggere il file.'; });
@@ -4060,7 +4061,10 @@ try {
   function fzNextDate() {
     if (F.dateTouched) return F.date;
     var d = lastDoc();
-    return d && /^\d{4}-\d\d-\d\d$/.test(d.date) ? addDays(d.date, 7) : '';
+    if (!d || !/^\d{4}-\d\d-\d\d$/.test(d.date)) return '';
+    var n = addDays(d.date, 7), t = todayIso();
+    while (n < t) n = addDays(n, 7);
+    return n;
   }
   function renderFaz() {
     var d = lastDoc();
@@ -6262,10 +6266,10 @@ async function gifRecord(r) {
     x.fillStyle = '#b3bac1'; x.font = '700 24px ' + BODY; x.fillText(top.toUpperCase(), W / 2, 48);
     x.fillStyle = '#f0a830'; x.font = '900 72px ' + DISP; x.fillText('SERATA DEL ' + dmy(S.r.date), W / 2, 118);
     /* punteggio finale */
-    var e = S.r.evening, A0 = COL(0), A1 = COL(1);
-    x.font = '900 40px ' + DISP; x.textAlign = 'right'; x.fillStyle = A0.c; x.fillText(S.names[0].toUpperCase(), W / 2 - 120, 196);
-    x.textAlign = 'left'; x.fillStyle = A1.c; x.fillText(S.names[1].toUpperCase(), W / 2 + 120, 196);
-    x.textAlign = 'center'; x.fillStyle = '#eceef0'; x.font = '900 92px ' + DISP; x.fillText(e.wins[0] + ' – ' + e.wins[1], W / 2, 210);
+    var e = S.r.evening, bi = S.swap ? 1 : 0, A0 = COL(bi), A1 = COL(1 - bi);
+    x.font = '900 40px ' + DISP; x.textAlign = 'right'; x.fillStyle = A0.c; x.fillText(S.names[bi].toUpperCase(), W / 2 - 120, 196);
+    x.textAlign = 'left'; x.fillStyle = A1.c; x.fillText(S.names[1 - bi].toUpperCase(), W / 2 + 120, 196);
+    x.textAlign = 'center'; x.fillStyle = '#eceef0'; x.font = '900 92px ' + DISP; x.fillText(e.wins[bi] + ' – ' + e.wins[1 - bi], W / 2, 210);
     x.font = '600 22px ' + BODY; x.fillStyle = '#b3bac1';
     x.fillText(e.winner == null ? 'Serata in parità' : 'Vince la ' + S.names[e.winner] + (e.by === 'punti' ? ' ai punti' : ''), W / 2, 246);
     function avatar(k, n, cx, cy, r, col) { cvAvatar(x, imgs[k], n, cx, cy, r, col, DISP); }
@@ -6285,7 +6289,7 @@ async function gifRecord(r) {
     x.fillStyle = '#f0a830'; x.font = '900 30px ' + DISP; x.textAlign = 'center'; x.fillText('— PAGELLONE —', W / 2, 296 + BAN);
     [0, 1].forEach(function (sq) {
       var col = COL(sq), list = V.filter(function (p) { return p.sq === sq; }).sort(function (a, b) { return b.v - a.v || b.s - a.s; });
-      var x0 = sq === 0 ? 90 : 850, w = 660, y = 320 + BAN, rh = RH;
+      var x0 = sq === bi ? 90 : 850, w = 660, y = 320 + BAN, rh = RH;
       x.fillStyle = col.c; x.fillRect(x0, y - 6, w, 4);
       list.forEach(function (p, i) {
         var cy = y + 26 + i * rh;
