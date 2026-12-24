@@ -34,13 +34,21 @@
     SCURO + ' .nat-neve i{background:#fff}',
     '.nat-neve i{position:absolute;top:-12px;border-radius:50%;background:#8fb0d0;animation:nat-cade linear infinite}',
     '@keyframes nat-cade{50%{transform:translate(16px,50vh)}to{transform:translate(-6px,calc(100vh + 24px))}}',
+    // stelle cadenti: davanti al sito, non bloccano i clic
+    '.nat-scie{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:37}',
+    '.nat-scia{position:absolute;opacity:0;animation:nat-scia 16s linear infinite}',
+    '.nat-scia::before{content:"";display:block;width:170px;height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(217,142,0,0),#d98e00)}',
+    '.nat-scia::after{content:"";position:absolute;right:-9px;top:-8px;width:19px;height:19px;background:#d98e00;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}',
+    SCURO + ' .nat-scia::before{background:linear-gradient(90deg,rgba(255,255,255,0),#fff6d6)}' + SCURO + ' .nat-scia::after{background:#fff6d6}',
+    '@keyframes nat-scia{0%{opacity:0;transform:rotate(24deg) translateX(0)}1%{opacity:1}6%{opacity:1}8%,100%{opacity:0;transform:rotate(24deg) translateX(620px)}}',
+    '@media (max-width:759px){.nat-scia::before{width:100px}}',
     // foto su due righe: spazio per i cappellini di sotto
     '@media (max-width:1199px){.natale .fas .fl{row-gap:15px}}',
     // telefono: versione leggera, senza luci, alberi, slitta e neve in fondo
     '@media (max-width:759px){.nat-luci,.nat-fondo{display:none}.natale ' + LOGO + '{height:52px;margin:-6px 0}}',
     '@media (min-width:760px){.natale ' + TESTATA + '{position:relative}.natale ' + CONTENUTO + '{margin-top:14px;margin-bottom:120px}}',
     '@media (max-width:1050px){.nat-fondo>svg:nth-of-type(5),.nat-fondo>svg:nth-of-type(8){display:none}}',
-    '@media (prefers-reduced-motion:reduce){.nat-slitta,.nat-salto,.nat-zampa,.nat-luce,.nat-neve i{animation:none}.nat-slitta{left:calc(50% - 190px)}.nat-neve{display:none!important}}'
+    '@media (prefers-reduced-motion:reduce){.nat-slitta,.nat-salto,.nat-zampa,.nat-luce,.nat-neve i,.nat-scia{animation:none}.nat-slitta{left:calc(50% - 190px)}.nat-neve{display:none!important}}'
   ].join('\n');
   var IMG = {
     NEVE: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 14\' preserveAspectRatio=\'none\' aria-hidden=\'true\'%3E%3Cpath d=\'M0 7C0 2 5 1 10 1H90C96 1 100 3 100 7C100 11 95 11 93 8C90 5 86 9 83 11C79 14 75 8 70 7C64 6 62 12 56 12C50 12 49 6 43 7C37 8 36 13 30 12C25 11 24 6 18 7C13 8 12 12 7 12C3 12 0 11 0 7Z\' fill=\'%23fff\' stroke=\'%23b9cde0\' stroke-width=\'.8\'/%3E%3C/svg%3E")',
@@ -152,6 +160,12 @@
         ';animation-duration:' + t + 's;animation-delay:-' + Math.random() * t + 's"></i>';
     }
     document.body.appendChild(crea('nat-neve', fiocchi));
+    // stelle cadenti: due, sfasate, ogni volta partono da un punto diverso
+    var scie = crea('nat-scie', '<i class="nat-scia"></i><i class="nat-scia" style="animation-delay:9s"></i>');
+    var sposta = function (s) { s.style.left = Math.random() * (window.innerWidth < 760 ? 40 : 65) + '%'; s.style.top = 6 + Math.random() * 38 + '%'; };
+    [].forEach.call(scie.children, sposta);
+    scie.addEventListener('animationiteration', function (e) { sposta(e.target); });
+    document.body.appendChild(scie);
     // icona della scheda del browser: si salva quella normale per rimetterla alla scadenza
     icone = [].map.call(document.querySelectorAll('link[rel~="icon"]'), function (l) {
       var prima = { l: l, href: l.getAttribute('href'), type: l.getAttribute('type') };
