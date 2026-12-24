@@ -276,6 +276,15 @@ table.archt { min-width: 0; font-size: 17px; }
 .gest .danger .st { font-size: 16px; }
 .gest .danger + .note, .gest .tools + .note { font-size: 16px; margin: 8px 0 14px; color: var(--ink2); }
 .gest .tools .btn { height: 44px; }
+/* tasti dell'archivio: --tc è il colore di bordo e icona */
+#v-archivio .btn.tarc { background: var(--surface); color: var(--ink); border: 2px solid var(--tc); border-radius: 8px; font-weight: 700; }
+#v-archivio .btn.tarc svg { flex: none; color: var(--tc); }
+.tarc.t-altre { --tc: var(--muted); } .tarc.t-esp { --tc: var(--ok-ink); } .tarc.t-imp { --tc: var(--blu-ink); } .tarc.t-log { --tc: var(--acc-ink); } .tarc.t-tutto { --tc: var(--ros-ink); } .tarc.t-del { --tc: #c8102e; }
+#v-archivio .btn.tarc:hover:not(:disabled) { background: var(--bg); color: var(--ink); border-color: var(--tc); }
+#v-archivio .btn.t-del:not(:disabled) { background: #c8102e; color: #fff; }
+#v-archivio .btn.t-del:not(:disabled) svg { color: #fff; }
+#v-archivio .btn.t-del:hover:not(:disabled) { background: #a50d25; color: #fff; border-color: #a50d25; }
+#v-archivio .btn.tarc:disabled { --tc: var(--muted); background: var(--th-bg, var(--line)); color: var(--muted); border-style: dashed; opacity: 1; }
 /* riquadro stagione e più kill */
 .stbox { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 12px; padding: 24px; background: var(--surface); }
 .stbox .stl { color: var(--ink2); font-size: 17px; } .stbox .sh { display: none; }
@@ -3126,10 +3135,15 @@ try {
   function localNote() {
     return A.mode === 'local' ? '<p class="note" style="margin-bottom:12px"><b>Archivio su questo dispositivo.</b> Il database condiviso non è disponibile qui, quindi le battaglie restano in questo browser o app. ' + (window.LBG_FB ? 'Quando l’archivio online torna raggiungibile ti propongo di caricarle. <button type="button" class="lnk" data-act="netretry"' + (A.trying ? ' disabled' : '') + '>' + (A.trying ? 'Riprovo…' : 'Riprova') + '</button>' : 'Usa “Esporta archivio” ogni tanto per tenere una copia, e “Importa archivio” per rimetterla.') + '</p>' : '';
   }
+  /* icone dei tasti dell'archivio */
+  function arcIco(k) {
+    var p = { altre: 'M5 9l7 7 7-7', esp: 'M12 3v12M7 10l5 5 5-5M4 20h16', imp: 'M12 16V4M7 9l5-5 5 5M4 20h16', log: 'M20 11a8 8 0 0 0-14.3-4L3 10M3 4v6h6M4 13a8 8 0 0 0 14.3 4L21 14M21 20v-6h-6', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5' }[k];
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + p + '"/></svg>';
+  }
   function toolsHtml() {
-    return '<div class="tools"><button class="btn ghost" data-act="export"' + (A.busy ? ' disabled' : '') + '>Esporta archivio</button>' +
-      '<label class="btn ghost" for="imp">Importa archivio</label><input type="file" id="imp" accept=".json,application/json" hidden>' +
-      (A.canWrite === false ? '</div>' : '<label class="btn ghost" for="updlog" title="Carica i log di una serata già salvata: aggiungo solo i dati che mancano (vittime complete, assist e headshot su umani)">Aggiorna dai log</label><input type="file" id="updlog" accept=".log,.txt,text/plain" multiple hidden></div><p class="note">Per aggiornare servono i log originali della serata.</p>');
+    return '<div class="tools"><button class="btn ghost tarc t-esp" data-act="export"' + (A.busy ? ' disabled' : '') + '>' + arcIco('esp') + 'Esporta archivio</button>' +
+      '<label class="btn ghost tarc t-imp" for="imp">' + arcIco('imp') + 'Importa archivio</label><input type="file" id="imp" accept=".json,application/json" hidden>' +
+      (A.canWrite === false ? '</div>' : '<label class="btn ghost tarc t-log" for="updlog" title="Carica i log di una serata già salvata: aggiungo solo i dati che mancano (vittime complete, assist e headshot su umani)">' + arcIco('log') + 'Aggiorna dai log</label><input type="file" id="updlog" accept=".log,.txt,text/plain" multiple hidden></div><p class="note">Per aggiornare servono i log originali della serata.</p>');
   }
 
   /* ---- senza rete: "archivio vuoto" si dice solo se l'ha confermato il server (A.srv). A.off = il database online non ha risposto ---- */
@@ -3443,13 +3457,13 @@ try {
     } else if (A.confirm && selDoc) {
       danger = '<div class="danger"><span class="st"><b>Eliminare la battaglia n. ' + numOf(selDoc.id) + ' del ' + dmy(selDoc.date) + '?</b> Non si può annullare.</span><button class="btn warn sm" data-act="delyes">Sì, elimina</button><button class="btn ghost" data-act="delno">Annulla</button></div>';
     } else {
-      danger = '<div class="danger"><button class="btn ghost dng" data-act="del"' + (!selDoc ? ' disabled' : off) + '>Elimina battaglia' + (selDoc ? ' ' + numOf(selDoc.id) : '') + '</button>' +
-        '<button class="btn ghost dng" data-act="delall"' + off + '>Elimina tutto</button></div>' +
+      danger = '<div class="danger"><button class="btn ghost dng tarc t-del" data-act="del"' + (!selDoc ? ' disabled' : off) + '>' + arcIco('del') + 'Elimina battaglia' + (selDoc ? ' ' + numOf(selDoc.id) : '') + '</button>' +
+        '<button class="btn ghost dng tarc t-tutto" data-act="delall"' + off + '>' + arcIco('del') + 'Elimina tutto</button></div>' +
         '<p class="note">' + (!canDel ? 'Solo il proprietario può eliminare.' : 'Scegli una battaglia dall’elenco per eliminarla. Prima ti chiede conferma.') + '</p>';
     }
     var hadF = document.activeElement && document.activeElement.name === 'selb'; /* da tastiera la scelta non deve perdere il fuoco */
     box.innerHTML = localNote() + '<div class="tablewrap"><table class="archt"><thead><tr>' + th + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      (docs.length > shown.length ? '<button type="button" class="btn ghost bmore" data-act="more">' + (docs.length - 8 === 1 ? 'Mostra l’altra' : 'Mostra le altre ' + (docs.length - 8)) + '</button>' : '') +
+      (docs.length > shown.length ? '<button type="button" class="btn ghost bmore tarc t-altre" data-act="more">' + arcIco('altre') + (docs.length - 8 === 1 ? 'Mostra l’altra' : 'Mostra le altre ' + (docs.length - 8)) + '</button>' : '') +
       '<div class="gest"><h3>Gestione archivio</h3>' + toolsHtml() + danger + '</div>' + updHtml() + impHtml() +
       (A.msg && S.view === 'archivio' ? '<p class="note" role="status" style="margin-top:12px"><b>' + esc(A.msg) + '</b></p>' : '');
     if (hadF) { var fr = box.querySelector('input[name=selb]:checked'); if (fr) fr.focus({ preventScroll: true }); }
