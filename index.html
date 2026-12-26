@@ -6042,8 +6042,8 @@ function animaEmoji(root) {
   if (!doc.getElementById('emo-css')) { var st = doc.createElement('style'); st.id = 'emo-css'; st.textContent = '@keyframes emo-gira{from{background-position-x:0%}to{background-position-x:100%}}'; doc.head.appendChild(st); }
   function una(s, k) {
     var e = EMO[k], im = new Image();
-    im.onload = function () { if (!s.isConnected && !s.parentNode) return; s.textContent = ''; s.setAttribute('data-emo', k); s.style.cssText = 'display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.24em; background: url(emo/' + k + '.webp) 0 0 / ' + e[1] * 100 + '% 100% no-repeat' + (fermo ? '' : '; animation: emo-gira ' + e[2] + 'ms steps(' + e[1] + ', jump-none) infinite'); };
-    im.src = 'emo/' + k + '.webp';
+    im.onload = function () { if (!s.isConnected && !s.parentNode) return; s.textContent = ''; s.setAttribute('data-emo', k); s.style.cssText = 'display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.24em; background: url(emo/' + k + '.webp?v=2) 0 0 / ' + e[1] * 100 + '% 100% no-repeat' + (fermo ? '' : '; animation: emo-gira ' + e[2] + 'ms steps(' + e[1] + ', jump-none) infinite'); };
+    im.src = 'emo/' + k + '.webp?v=2'; /* cambiando le emoji alza il numero: chi ha già aperto il sito scarica le nuove */
   }
   function cerca(n) {
     var w = doc.createTreeWalker(n, 4), L = [], t; if (n.nodeType === 3) L.push(n); while ((t = w.nextNode())) L.push(t);
@@ -6119,7 +6119,7 @@ async function gifRecord(r) {
   cv.width = W; cv.height = H; x = cv.getContext('2d', { willReadFrequently: true });
   try { await Promise.all(['900 80px ' + D, '800 30px ' + D, '700 20px ' + D, '600 20px ' + B, '500 20px ' + B].map(function (f) { return document.fonts.load(f); })); } catch (er) {}
   im = await recCvPrep([r.e].concat(r.p.map(function (p) { return p[0]; })));
-  await new Promise(function (ok) { var i = new Image(); i.onload = function () { im['#'] = i; ok(); }; i.onerror = ok; i.src = 'emo/' + r.id + '-g.webp'; });
+  await new Promise(function (ok) { var i = new Image(); i.onload = function () { im['#'] = i; ok(); }; i.onerror = ok; i.src = 'emo/' + r.id + '-g.webp?v=2'; });
   /* immagine animata non arrivata: un solo quadro con l'emoji del sistema, ferma */
   var N = im['#'] ? e[1] : 1;
   /* carattere più piccolo finché ci sta, mai sotto i 34 px; poi puntini */
