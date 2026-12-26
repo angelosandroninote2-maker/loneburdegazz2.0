@@ -1323,6 +1323,45 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
   .prxl{justify-content:center}
 }
 @media (max-width:379px){.scelta .tasto3d svg{display:none}}
+/* ---------- ritocchi unslop, 26/12/2026: comandi uguali in tutte le pagine, carte dei record con l'emoji grande ---------- */
+.btn, #cutword, .recgif { border-radius: 8px; }
+.seg, .rectab { gap: 4px; padding: 3px; border: 2px solid #aab2bc; border-radius: 10px; background: var(--surface); }
+.seg button, #rsel button, .rectab button { min-height: 38px; padding: 0 14px; border-radius: 7px; background: transparent; color: var(--ink); font-family: var(--f-body); font-size: 15px; font-weight: 700; line-height: 1; }
+.seg button[aria-pressed="true"], #rsel button[aria-pressed="true"], .rectab button[aria-pressed="true"] { background: #f6a93b; color: #12171c; }
+.recout .btn, .fzout .btn, #v-plotone .btn[data-ptimg] { flex: none; height: 44px; min-height: 44px; padding: 0 16px; border: 0; background: #2f3a45; color: #fff; box-shadow: 0 3px 0 #0a0d10; font-size: 15px; font-weight: 700; }
+.fzout { justify-content: center; margin-top: 16px; }
+.tb .kbar span { min-width: 56px; font-size: 24px; text-align: right; }
+.spk .bu, .spk .bd { opacity: .09; }
+/* pagina Record compatta: medagliere più basso, carte senza spazi vuoti, emoji nell'angolo */
+.rmnu .zero { opacity: .32; }
+.rectc h3, .rcr h4, .rcr0 h4 { color: var(--ink); }
+.rectr { gap: 10px; margin-top: 10px; }
+.rectc, .rectc.w2 { position: relative; display: flex; flex-direction: column; padding: 12px 16px 8px; }
+.rectc h3 { font-size: 22px; } .rectc h3, .rectc .rectop { padding-right: 98px; }
+.rectc .rectop { min-height: 66px; } .rectc .recbig { font-size: 66px; } .rectc .recbig.l { font-size: 58px; } .rectc .recbig small { font-size: 22px; }
+.rectc .recemo { position: absolute; top: 6px; right: 10px; font-size: 88px; }
+.rectc .recwho { margin-top: auto; padding: 4px 0 8px; line-height: 1.3; } .rectc .recwho .av, .rectc .recwho .recsw { width: 46px; height: 46px; }
+.rectc .recpod { padding-top: 4px; } .rectc .recpod li { min-height: 36px; } .recpod .vl { font-size: 22px; }
+#recmn .mnu { margin-top: 10px; }
+@media (min-width: 760px) {
+  .stk .sth, .stk .str { grid-template-columns: 24px 40px minmax(150px, 1fr) minmax(188px, 40%) 9% 9% 7%; }
+  .stk .sth > :nth-child(2) { text-align: left; }
+  table.ptab thead th:not(.dt) { vertical-align: top; }
+  #v-record h2 { font-size: 28px; font-weight: 800; }
+  .recmed { margin-top: 14px; padding: 14px 16px 12px; } .recmed h3 { font-size: 24px; }
+  .rmls li { padding-top: 0; } .rmpl { gap: 2px; } .recmed .rmpl i { height: 10px; }
+  .recmed .av { width: 48px; height: 48px; margin-top: 6px; font-size: 20px; } .rmnm { margin-top: 4px; } .rmnu { margin-top: 2px; }
+  .rectc, .rectc.w2 { flex-basis: calc((100% - 10px) / 2 - .1px); }
+}
+@media (min-width: 1100px) { .rectc { flex-basis: calc((100% - 20px) / 3 - .1px); } }
+@media (max-width: 759px) {
+  .seg button, #rsel button, .rectab button { min-height: 44px; }
+  .fzout .btn { width: 100%; }
+  #v-record h2 { font-size: 32px; } .rectab { flex: 1 1 0; } .rectab button { padding: 0 6px; } .recout { flex: none; } .recout .btn { padding: 0 12px; }
+  .recmed { margin-top: 10px; padding: 12px; } .recmed h3 { font-size: 22px; } .rmls { gap: 10px 12px; margin-top: 10px; }
+  .rectc h3, .rectc .rectop { padding-right: 84px; } .rectc .rectop { min-height: 58px; } .rectc .recbig { font-size: 58px; } .rectc .recbig.l { font-size: 52px; } .rectc .recemo { font-size: 74px; }
+  .rcr > summary, .rcr0 { grid-template-columns: 42px 36px minmax(0, 1fr) auto 12px; gap: 0 10px; min-height: 56px; padding: 2px 12px 2px 10px; } .rcr .recemo, .rcr0 .recemo { width: 42px; font-size: 35px; }
+}
 </style>
 
 <header class="top"><div class="topin">
@@ -5824,7 +5863,7 @@ function festaVia(cv) {
       if (!M.length) return '';
       return '<section class="recmed' + (ver ? ' v' : '') + '"><div class="rmhd"><h3>' + (ver ? 'Medagliere al contrario' : 'Medagliere') + '</h3><p aria-hidden="true"><span><i class="m1"></i>primo posto</span><span><i class="m2"></i>secondo</span><span><i class="m3"></i>terzo</span></p></div><ul class="rmls">' + M.map(function (a) {
         return '<li><span class="rmpl" aria-hidden="true">' + a.m.map(function (n, i) { return new Array(n + 1).join('<i class="m' + (i + 1) + '"></i>'); }).join('') + '</span>' + avHtml(a.k, a.n, teamCls(a.k)) + '<span class="rmnm" aria-hidden="true">' + presName(a.n) + '</span>' +
-          '<span class="rmnu" aria-hidden="true">' + a.m.map(function (n, i) { return '<span><i class="m' + (i + 1) + '"></i>' + n + '</span>'; }).join('') + '</span>' +
+          '<span class="rmnu" aria-hidden="true">' + a.m.map(function (n, i) { return '<span' + (n ? '' : ' class="zero"') + '><i class="m' + (i + 1) + '"></i>' + n + '</span>'; }).join('') + '</span>' +
           '<span class="vh">' + esc(a.n) + ': ' + a.m.map(function (n, i) { return plural(n, P[i][0], P[i][1]); }).join(', ') + '</span></li>'; }).join('') + '</ul></section>';
     }
     var RUL = [
@@ -5992,8 +6031,8 @@ function festaVia(cv) {
     return recBlob(cv);
   }
   /* ---------- emoji animate ---------- */
-/* emoji animate: per ognuna simbolo, quanti fotogrammi 120x120 nella striscia emo/<id>.webp, durata in ms */
-var EMO = {mk: ['💀', 39, 3066],ek: ['☠', 39, 3066],co: ['🏅', 28, 2100],ms: ['🔥', 26, 2016],mh: ['🎯', 28, 2100],md: ['💥', 28, 2100],mv: ['⚡', 39, 3024],mc: ['⚔', 28, 2100],vo: ['📝', 28, 2100],ne: ['🧹', 28, 2100],ts: ['🏆', 28, 2100],pv: ['✅', 28, 2100],xd: ['🪦', 28, 2100],xc: ['⛺', 28, 2100],xk: ['📉', 28, 2100],xp: ['🙈', 38, 2940],xv: ['😵', 39, 3066],xs: ['🤦', 39, 3066],xa: ['👻', 39, 3066],xr: ['🐢', 39, 3024],ta: ['🛋', 28, 2100],tr: ['⏰', 20, 1554]};
+/* emoji animate: per ognuna simbolo, quanti fotogrammi 200x200 nella striscia emo/<id>.webp, durata in ms */
+var EMO = {mk: ['💀', 40, 3000],ek: ['☠', 40, 3000],co: ['🏅', 40, 3000],ms: ['🔥', 40, 2200],mh: ['🎯', 40, 2800],md: ['💥', 40, 2000],mv: ['⚡', 40, 2000],mc: ['⚔', 40, 2400],vo: ['📝', 40, 3200],ne: ['🧹', 40, 2400],ts: ['🏆', 40, 3000],pv: ['✅', 40, 2400],xd: ['🪦', 40, 3200],xc: ['⛺', 40, 3600],xk: ['📉', 40, 2800],xp: ['🙈', 40, 3200],xv: ['😵', 40, 2800],xs: ['🤦', 40, 3200],xa: ['👻', 40, 3000],xr: ['🐢', 40, 3200],ta: ['🛋', 40, 2800],tr: ['⏰', 40, 2000]};
 var EMOK = {}; Object.keys(EMO).forEach(function (k) { EMOK[EMO[k][0]] = k; });
 var EMORE = new RegExp('(' + Object.keys(EMOK).join('|') + ')\\uFE0F?', 'gu');
 /* sostituisce ogni emoji del testo con la versione animata; se l'immagine non arriva resta l'emoji normale */
@@ -6074,7 +6113,7 @@ function gifCrea(W, H, base, R, quadri, ms) {
   });
   out.push(0x3B); return new Blob([out.b.subarray(0, out.n)], { type: 'image/gif' });
 }
-/* scheda verticale 1080x1350. I quadri grandi dell'emoji stanno in emo/<id>-g.webp: 340x340, sette per riga (quelli da 120 px restano per le pagine) */
+/* scheda verticale 1080x1350. I quadri grandi dell'emoji stanno in emo/<id>-g.webp: 340x340, sette per riga (quelli da 200 px restano per le pagine) */
 async function gifRecord(r) {
   var W = 1080, H = 1350, P = 68, Z = 340, MIN = 34, D = '"Barlow Condensed", Impact, sans-serif', B = '"Barlow", Arial, sans-serif', cv = document.createElement('canvas'), x, im = {}, e = EMO[r.id];
   cv.width = W; cv.height = H; x = cv.getContext('2d', { willReadFrequently: true });

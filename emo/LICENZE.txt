@@ -1,26 +1,3 @@
-Emoji: Microsoft Fluent Emoji, licenza MIT.
-Disegni 3D (co mh md mc vo ne ts pv xd xc xk ta), animati per questo sito: https://github.com/microsoft/fluentui-emoji
-Animazioni (mk ek ms mv tr xa xr xs xp xv): https://github.com/microsoft/fluentui-emoji-animated, prese dal pacchetto npm @lobehub/fluent-emoji-anim (MIT)
-I file che finiscono in -g sono gli stessi quadri a 340 px, usati nelle GIF dei record.
-
-    MIT License
-
-    Copyright (c) Microsoft Corporation.
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE
+Emoji 3D animate di LONEBURDEGAZZ 2.0: modellate apposta per questo sito (26/12/2026), nessun diritto di terzi.
+Strisce delle pagine: <id>.webp, 40 quadri da 200x200 in fila.
+Quadri grandi per le GIF dei record: <id>-g.webp, 40 quadri da 340x340, sette per riga.
