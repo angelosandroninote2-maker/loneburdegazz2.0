@@ -6033,7 +6033,7 @@ function festaVia(cv) {
   /* ---------- emoji animate ---------- */
 /* emoji animate: per ognuna simbolo, quanti fotogrammi 200x200 nella striscia emo/<id>.webp, durata in ms */
 var EMO = {mk: ['💀', 40, 3000],ek: ['☠', 40, 3000],co: ['🏅', 40, 3000],ms: ['🔥', 40, 2200],mh: ['🎯', 40, 2800],md: ['💥', 40, 2000],mv: ['⚡', 40, 2000],mc: ['⚔', 40, 2400],vo: ['📝', 40, 3200],ne: ['🧹', 40, 2400],ts: ['🏆', 40, 3000],pv: ['✅', 40, 2400],xd: ['🪦', 40, 3200],xc: ['⛺', 40, 3600],xk: ['📉', 40, 2800],xp: ['🙈', 40, 3200],xv: ['😵', 40, 2800],xs: ['🤦', 40, 3200],xa: ['👻', 40, 3000],xr: ['🐢', 40, 3200],ta: ['🛋', 40, 2800],tr: ['⏰', 40, 2000]};
-var EMOK = {}; Object.keys(EMO).forEach(function (k) { EMOK[EMO[k][0]] = k; });
+var EMOIM = {}; /* immagini già chieste */ var EMOK = {}; Object.keys(EMO).forEach(function (k) { EMOK[EMO[k][0]] = k; });
 var EMORE = new RegExp('(' + Object.keys(EMOK).join('|') + ')\\uFE0F?', 'gu');
 /* sostituisce ogni emoji del testo con la versione animata; se l'immagine non arriva resta l'emoji normale */
 function animaEmoji(root) {
@@ -6041,9 +6041,13 @@ function animaEmoji(root) {
   var fermo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, doc = root.ownerDocument;
   if (!doc.getElementById('emo-css')) { var st = doc.createElement('style'); st.id = 'emo-css'; st.textContent = '@keyframes emo-gira{from{background-position-x:0%}to{background-position-x:100%}}'; doc.head.appendChild(st); }
   function una(s, k) {
-    var e = EMO[k], im = new Image();
-    im.onload = function () { if (!s.isConnected && !s.parentNode) return; s.textContent = ''; s.setAttribute('data-emo', k); s.style.cssText = 'display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.24em; background: url(emo/' + k + '.webp?v=2) 0 0 / ' + e[1] * 100 + '% 100% no-repeat' + (fermo ? '' : '; animation: emo-gira ' + e[2] + 'ms steps(' + e[1] + ', jump-none) infinite'); };
-    im.src = 'emo/' + k + '.webp?v=2'; /* cambiando le emoji alza il numero: chi ha già aperto il sito scarica le nuove */
+    var e = EMO[k], im = EMOIM[k], va = function () { if (!s.isConnected && !s.parentNode) return; s.textContent = ''; s.setAttribute('data-emo', k); s.style.cssText = 'display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.24em; background: url(emo/' + k + '.webp?v=2) 0 0 / ' + e[1] * 100 + '% 100% no-repeat' + (fermo ? '' : '; animation: emo-gira ' + e[2] + 'ms steps(' + e[1] + ', jump-none) infinite'); };
+    if (im && im.complete && im.naturalWidth) { va(); return; } /* già scaricata: subito quella animata */
+    /* finché l'immagine non arriva il posto resta vuoto, così non si vede per un attimo l'emoji del sistema; se non arriva, torna quella */
+    s.style.cssText = 'display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.24em; overflow: hidden; visibility: hidden';
+    if (!im) { im = EMOIM[k] = new Image(); im.src = 'emo/' + k + '.webp?v=2'; } /* cambiando le emoji alza il numero, qui, nello sfondo e nei quadri -g: chi ha già aperto il sito scarica le nuove */
+    im.addEventListener('load', va);
+    im.addEventListener('error', function () { s.style.cssText = ''; delete EMOIM[k]; });
   }
   function cerca(n) {
     var w = doc.createTreeWalker(n, 4), L = [], t; if (n.nodeType === 3) L.push(n); while ((t = w.nextNode())) L.push(t);
