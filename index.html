@@ -1204,16 +1204,20 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
 .cer .cx { position: absolute; top: 26px; right: 32px; width: 46px; height: 46px; padding: 0; justify-content: center; font-size: 18px; font-weight: 700; }
 .cer .ck, .cer .cd { margin: 0; padding-right: 60px; font-size: 17px; line-height: 1.5; color: var(--ink2); }
 .cer h2 { font-family: var(--f-display); font-weight: 800; font-size: 78px; line-height: .95; text-transform: uppercase; color: var(--acc); padding-right: 60px; overflow-wrap: anywhere; }
-.podio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); align-items: end; gap: 4px; margin-top: 28px; border-bottom: 6px solid var(--line); }
-.pd { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
-.pd .av { width: 112px; height: 112px; font-size: 44px; border-width: 3px; border-color: var(--silv2); } .pd.p1 .av { width: 148px; height: 148px; font-size: 58px; border-width: 4px; border-color: var(--gold2); } .pd.p3 .av { border-color: var(--bron2); }
-.pd .crown { width: 44px; height: 28px; display: block; margin-bottom: 2px; }
-.pd > b { margin: 8px 4px 10px; font-family: var(--f-display); font-weight: 700; font-size: 28px; line-height: 1.05; overflow-wrap: anywhere; } .pd.p1 > b { font-size: 36px; }
-.pd .stp { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; color: #12171c; font-size: 17px; line-height: 1.4; }
-.pd .stp big { font-family: var(--f-display); font-weight: 800; line-height: .95; } .pd .stp strong { font-weight: 700; font-size: 18px; }
-.pd.p1 .stp { height: 280px; background: var(--gold); border-top: 12px solid var(--gold2); } .pd.p1 .stp big { font-size: 150px; }
-.pd.p2 .stp { height: 200px; background: var(--silv); border-top: 12px solid var(--silv2); } .pd.p2 .stp big { font-size: 100px; }
-.pd.p3 .stp { height: 144px; background: var(--bron); border-top: 12px solid var(--bron2); } .pd.p3 .stp big { font-size: 64px; }
+.podio2 { margin-top: 20px; }
+.podio2 svg { display: block; width: 100%; height: auto; overflow: visible; font-family: "Barlow", Arial, sans-serif; }
+.podio2 .dis { font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif; }
+.podio2 .stretto { display: none; }
+@media (max-width: 759px) { .podio2 .largo { display: none; } .podio2 .stretto { display: block; } .podio2 { margin-top: 16px; } }
+/* ingresso: terzo, secondo, primo. Il gradino sale, poi il volto si gira come una moneta */
+.podio2 .grad { animation: pdSale .7s cubic-bezier(.16, 1, .3, 1) var(--t) both; }
+.podio2 .med { transform-box: view-box; animation: pdGira .5s cubic-bezier(.16, 1, .3, 1) calc(var(--t) + .45s) both; }
+.podio2 .nome { animation: pdVede .35s ease-out calc(var(--t) + .75s) both; }
+.podio2 .foglia { animation: pdVede .25s ease-out calc(var(--t) + .8s + var(--n) * .04s) both; }
+@keyframes pdSale { from { transform: translateY(var(--h)); } }
+@keyframes pdGira { from { transform: scaleX(0); } }
+@keyframes pdVede { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .podio2 * { animation: none !important; } }
 .cer .ctie { margin: 10px 0 0; font-size: 16px; color: var(--ink2); }
 .cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 28px; }
 .cbox { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 104px; padding: 12px 16px; background: var(--tile); }
@@ -1233,10 +1237,6 @@ dialog.cer::backdrop { background: rgba(5, 7, 9, .85); }
 @media (max-width: 759px) {
   dialog.cer { width: calc(100vw - 16px); max-height: calc(100vh - 16px); } body dialog.cer { max-height: calc(100dvh - 16px); }
   .cer .cin { padding: 16px 16px 24px; } .cer .cx { top: 16px; right: 16px; } .cer h2 { font-size: 54px; } .cer .ck, .cer .cd { font-size: 16px; } .cer .cd { padding-right: 0; }
-  .podio { margin-top: 20px; gap: 3px; }
-  .pd .av { width: 70px; height: 70px; font-size: 28px; } .pd.p1 .av { width: 94px; height: 94px; font-size: 38px; } .pd .crown { width: 40px; height: 26px; }
-  .pd > b { margin: 8px 2px; font-size: 19px; } .pd.p1 > b { font-size: 23px; } .pd .stp, .pd .stp strong { font-size: 15px; line-height: 1.25; } .pd .stp strong { font-weight: 700; }
-  .pd.p1 .stp { height: 185px; border-top-width: 7px; } .pd.p1 .stp big { font-size: 86px; } .pd.p2 .stp { height: 132px; border-top-width: 7px; } .pd.p2 .stp big { font-size: 60px; } .pd.p3 .stp { height: 102px; border-top-width: 7px; } .pd.p3 .stp big { font-size: 42px; }
   .cgrid { grid-template-columns: minmax(0, 1fr); margin-top: 20px; } .cbox { min-height: 90px; } .cmed h3 { font-size: 24px; }
   .cmed .mr { grid-template-columns: 44px minmax(0, 1fr) auto; } .cmed .mm { grid-row: 2; grid-column: 1 / -1; } .cmed .mc { font-size: 15px; }
   .cer .cbtn .btn { padding: 0 18px; }
@@ -5056,21 +5056,122 @@ function festaVia(cv) {
   var CER = { c: null, stop: null };
   /* sul podio le posizioni sono sempre 1, 2 e 3: a parità di punti decidono le kill (C.pod è già in ordine) */
   function podTie(pod) { return (pod || []).some(function (p, i) { return i && p.p === pod[i - 1].p; }); }
-  function cerFesta() { if (CER.stop) CER.stop(); var cv = $('#cerdlg .festa'); CER.stop = cv ? festaVia(cv) : null; }
-  function cerStop() { if (CER.stop) CER.stop(); CER.stop = null; }
-  var CROWN = '<svg class="crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 23h34l2-17-9 7-10-11-10 11-9-7z" fill="#f0a830" stroke="#a87b10" stroke-width="1.5" stroke-linejoin="round"/><circle cx="20" cy="15" r="2.6" fill="#ff2d37"/></svg>';
+  function volto(k) { return FACES[k] || FACES[ALIAS_REV[k]] || FACES[ALIAS[k]] || ''; }
+  /* i fuochi partono quando il primo è al suo posto sul podio (2,3 s) */
+  function cerFesta() { cerStop(); CER.tm = setTimeout(function () { var cv = $('#cerdlg .festa'); CER.stop = cv ? festaVia(cv) : null; }, 2300); }
+  function cerStop() { clearTimeout(CER.tm); if (CER.stop) CER.stop(); CER.stop = null; }
+/* Podio della cerimonia: tre gradini di metallo e i volti dei soldati con il bordo a medaglia.
+   podioHtml(pod, volto) torna l'HTML; pod = [{k, n, p, K}] già in ordine, volto(k) = indirizzo della foto o ''. */
+var PODIO_MIS = {
+  largo: { w: 896, h: 512, y: 476, pl: 24, fondo: 20,
+    p: [{ x: 292, l: 312, a: 204, r: 74, cy: 94, num: 118, nome: 40, k: 27, pt: 19, tg: 72 },
+        { x: 8, l: 284, a: 160, r: 55, cy: 178, num: 80, nome: 31, k: 23, pt: 17, tg: 62 },
+        { x: 604, l: 284, a: 136, r: 55, cy: 202, num: 62, nome: 31, k: 23, pt: 17, tg: 62 }] },
+  stretto: { w: 344, h: 344, y: 328, pl: 16, fondo: 11,
+    p: [{ x: 113, l: 118, a: 156, r: 42, cy: 66, num: 82, nome: 24, k: 20, pt: 15, tg: 54 },
+        { x: 1, l: 112, a: 124, r: 34, cy: 120, num: 56, nome: 20, k: 18, pt: 15, tg: 52 },
+        { x: 231, l: 112, a: 104, r: 34, cy: 140, num: 38, nome: 20, k: 18, pt: 15, tg: 52 }] }
+};
+var PODIO_MET = [
+  { n: 'oro', ch: '#ffe6a6', c: '#f5a83a', m: '#d88a1f', s: '#8f5510', inc: '#3d2203' },
+  { n: 'argento', ch: '#f4f7f9', c: '#b6bfc7', m: '#8f9aa3', s: '#58626b', inc: '#1f262c' },
+  { n: 'bronzo', ch: '#f6c9a2', c: '#c7834a', m: '#a56633', s: '#643814', inc: '#2e1503' }
+];
+var podioConta = 0;
+function podioHtml(pod, volto) {
+  function e(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function migl(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function r1(n) { return Math.round(n * 10) / 10; }
+  var mis = document.createElement('canvas').getContext('2d');
+  function corpo(t, max, larg) { mis.font = '700 100px "Barlow Condensed", "Arial Narrow", sans-serif'; return Math.min(max, Math.floor(larg / mis.measureText(t).width * 100)); }
+  function scena(nome) {
+    var S = PODIO_MIS[nome], id = 'pd' + (++podioConta), cxs = S.w / 2, D = '', gr = '', med = '', nomi = '';
+    PODIO_MET.forEach(function (m, i) {
+      D += '<linearGradient id="' + id + 'f' + i + '"><stop offset="0" stop-color="' + m.m + '"/><stop offset=".07" stop-color="' + m.c + '"/><stop offset=".3" stop-color="' + m.ch + '"/><stop offset=".42" stop-color="' + m.c + '"/><stop offset=".72" stop-color="' + m.m + '"/><stop offset=".86" stop-color="' + m.c + '"/><stop offset="1" stop-color="' + m.m + '"/></linearGradient>' +
+        '<linearGradient id="' + id + 't' + i + '" x2="0" y2="1"><stop offset="0" stop-color="' + m.m + '"/><stop offset="1" stop-color="' + m.ch + '"/></linearGradient>' +
+        '<linearGradient id="' + id + 'b' + i + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + m.ch + '"/><stop offset=".35" stop-color="' + m.c + '"/><stop offset=".6" stop-color="' + m.s + '"/><stop offset=".8" stop-color="' + m.c + '"/><stop offset="1" stop-color="' + m.ch + '"/></linearGradient>';
+    });
+    D += '<linearGradient id="' + id + 'o" x2="0" y2="1"><stop offset=".35" stop-color="#0b0e11" stop-opacity="0"/><stop offset="1" stop-color="#0b0e11" stop-opacity=".42"/></linearGradient>' +
+      '<linearGradient id="' + id + 'p" x2="0" y2="1"><stop offset="0" stop-color="#4a535b"/><stop offset="1" stop-color="#262c32"/></linearGradient>' +
+      '<clipPath id="' + id + 'c"><path d="M-20-200H' + (S.w + 20) + 'V' + S.y + 'H-20z"/></clipPath>';
+    /* il primo si disegna per ultimo: sta davanti agli altri due */
+    [2, 1, 0].forEach(function (i) {
+      var p = pod[i], q = S.p[i], m = PODIO_MET[i], cx = q.x + q.l / 2, top = S.y - q.a, f = S.fondo;
+      var t = [1.5, .75, 0][i];
+      var kx = f / 330, bx0 = q.x + (cxs - q.x) * kx * 1.6, bx1 = q.x + q.l + (cxs - q.x - q.l) * kx * 1.6;
+      var stile = ' style="--t:' + t + 's;--h:' + (q.a + f + 4) + 'px"';
+      var hn = q.num * .7, tot = hn + q.tg + (nome === 'largo' ? 14 : 10), yn = top + (q.a - tot) / 2 + hn + 1, yt = yn + (nome === 'largo' ? 14 : 10);
+      var lt = nome === 'largo' ? 168 : q.l - 14;
+      gr += '<g class="grad"' + stile + '>' +
+        '<path d="M' + r1(bx0) + ' ' + (top - f) + 'H' + r1(bx1) + 'L' + (q.x + q.l) + ' ' + top + 'H' + q.x + 'z" fill="url(#' + id + 't' + i + ')"/>' +
+        '<rect x="' + q.x + '" y="' + top + '" width="' + q.l + '" height="' + q.a + '" fill="url(#' + id + 'f' + i + ')"/>' +
+        '<rect x="' + q.x + '" y="' + top + '" width="' + q.l + '" height="' + q.a + '" fill="url(#' + id + 'o)"/>' +
+        '<path d="M' + q.x + ' ' + (top + 1) + 'h' + q.l + '" stroke="#fff" stroke-opacity=".75" stroke-width="2"/>' +
+        '<path d="M' + (q.x + .75) + ' ' + top + 'v' + q.a + '" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/><path d="M' + (q.x + q.l - .75) + ' ' + top + 'v' + q.a + '" stroke="#000" stroke-opacity=".45" stroke-width="1.5"/>' +
+        /* numero inciso */
+        '<g class="dis" font-weight="800" font-size="' + q.num + '" text-anchor="middle"><text x="' + cx + '" y="' + r1(yn + 2) + '" fill="#fff" fill-opacity=".55">' + (i + 1) + '</text><text x="' + cx + '" y="' + r1(yn) + '" fill="' + m.inc + '">' + (i + 1) + '</text></g>' +
+        /* targhetta avvitata */
+        (p ? '<g><rect x="' + (cx - lt / 2) + '" y="' + r1(yt + 1.5) + '" width="' + lt + '" height="' + q.tg + '" rx="4" fill="#fff" fill-opacity=".4"/><rect x="' + (cx - lt / 2) + '" y="' + r1(yt) + '" width="' + lt + '" height="' + q.tg + '" rx="4" fill="#14191d"/>' +
+          (nome === 'largo' ? [[-1, 0], [1, 0], [-1, 1], [1, 1]].map(function (v) { return '<circle cx="' + (cx + v[0] * (lt / 2 - 9)) + '" cy="' + r1(yt + (v[1] ? q.tg - 9 : 9)) + '" r="2.6" fill="' + m.c + '"/>'; }).join('') : '') +
+          '<text class="dis" x="' + cx + '" y="' + r1(yt + q.tg * .47) + '" text-anchor="middle" font-weight="700" font-size="' + q.k + '" fill="' + m.ch + '">' + migl(p.K) + ' kill</text>' +
+          '<text x="' + cx + '" y="' + r1(yt + q.tg * .82) + '" text-anchor="middle" font-weight="600" font-size="' + q.pt + '" fill="#d0d6db">' + p.p + (p.p === 1 ? ' punto' : ' punti') + '</text></g>' : '') + '</g>';
+      if (!p) return;
+      /* volto con il bordo a medaglia, zigrinato; il primo ha l'alloro */
+      var R = q.r, est = R + (nome === 'largo' ? 13 : 8), cy = q.cy, src = volto(p.k);
+      var larg = q.l - (nome === 'largo' ? 24 : 6), fs = corpo(p.n, q.nome, larg);
+      var alloro = '';
+      if (!i) for (var lato = -1; lato < 2; lato += 2) for (var j = 0; j < 9; j++) {
+        var an = (90 - lato * (12 + j * 13.5)) * Math.PI / 180, rr = est + (nome === 'largo' ? 5 : 3), lx = cx + Math.cos(an) * rr, ly = cy + Math.sin(an) * rr, L = (nome === 'largo' ? 24 : 14) * (1 - j * .035), dir = an * 180 / Math.PI - lato * 90;
+        [-1, 1].forEach(function (v) {
+          alloro += '<path class="foglia" style="--n:' + j + '" transform="translate(' + r1(lx) + ' ' + r1(ly) + ') rotate(' + r1(dir + v * 30) + ')" d="M0 0Q' + r1(L * .45) + ' ' + r1(-L * .3) + ' ' + r1(L) + ' 0Q' + r1(L * .45) + ' ' + r1(L * .3) + ' 0 0z" fill="' + (v * lato > 0 ? '#f5a83a' : '#ffd77a') + '" stroke="#6b3f08" stroke-width=".8"/>';
+        });
+      }
+      D += '<clipPath id="' + id + 'v' + i + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + R + '"/></clipPath>';
+      med += '<g class="med" style="--t:' + t + 's;transform-origin:' + cx + 'px ' + cy + 'px">' + alloro +
+        '<circle cx="' + cx + '" cy="' + (cy + 3) + '" r="' + est + '" fill="#000" fill-opacity=".4"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + est + '" fill="url(#' + id + 'b' + i + ')"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + (est - 2) + '" fill="none" stroke="' + m.s + '" stroke-width="3" stroke-dasharray="1.6 2.6"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R + 2.5) + '" fill="' + m.s + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#20252a"/>' +
+        (src ? '<image href="' + e(src) + '" x="' + (cx - R) + '" y="' + (cy - R) + '" width="' + 2 * R + '" height="' + 2 * R + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + 'v' + i + ')"/>'
+          : '<text class="dis" x="' + cx + '" y="' + r1(cy + R * .36) + '" text-anchor="middle" font-weight="800" font-size="' + R + '" fill="#eceef0">' + e((p.n.match(/[A-Za-z0-9À-ÿ]/) || ['?'])[0].toUpperCase()) + '</text>') +
+        '</g>';
+      nomi += '<text class="nome dis" style="--t:' + t + 's" x="' + cx + '" y="' + (top - f - (nome === 'largo' ? 13 : 9)) + '" text-anchor="middle" font-weight="700" font-size="' + fs + '" fill="#eceef0">' + e(p.n) + '</text>';
+    });
+    var pedana = '<rect x="0" y="' + S.y + '" width="' + S.w + '" height="' + S.pl + '" fill="url(#' + id + 'p)"/><path d="M0 ' + (S.y + .75) + 'H' + S.w + '" stroke="#0b0e11" stroke-width="1.5"/>';
+    var testo = pod.map(function (p, i) { return (i + 1) + '° ' + p.n + ', ' + p.K + ' kill, ' + p.p + ' punti'; }).join('; ');
+    return '<svg class="' + nome + '" viewBox="0 0 ' + S.w + ' ' + S.h + '" role="img" aria-label="Podio: ' + e(testo) + '"><defs>' + D + '</defs>' +
+      '<g clip-path="url(#' + id + 'c)">' + gr + '</g>' + pedana + med + nomi + '</svg>';
+  }
+  return '<div class="podio2">' + scena('largo') + scena('stretto') + '</div>';
+}
+/* il podio come immagine, per il PNG della cerimonia */
+async function podioImg(pod, volto) {
+  try {
+    var f = await Promise.all([['Barlow', 600, 'barlow-600'], ['Barlow Condensed', 700, 'barlow-condensed-700'], ['Barlow Condensed', 800, 'barlow-condensed-800']].map(async function (c) {
+      try {
+        var bl = await (await fetch('font/' + c[2] + '-latin.woff2')).blob();
+        var u = await new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = no; fr.readAsDataURL(bl); });
+        return '@font-face{font-family:"' + c[0] + '";font-weight:' + c[1] + ';src:url(' + u + ')}';
+      } catch (e) { return ''; }
+    }));
+    try { await document.fonts.load('700 40px "Barlow Condensed"'); } catch (e) {} /* serve per misurare i nomi */
+    var d = document.createElement('div'); d.innerHTML = podioHtml(pod, volto);
+    var sv = d.querySelector('.largo'), st = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    st.textContent = f.join('') + 'svg{font-family:"Barlow",Arial,sans-serif}.dis{font-family:"Barlow Condensed","Arial Narrow",sans-serif}';
+    sv.insertBefore(st, sv.firstChild); sv.setAttribute('width', 1792); sv.setAttribute('height', 1024);
+    var im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(sv));
+    await im.decode(); return im;
+  } catch (e) { return null; }
+}
   function openCer(C) {
     CER.c = C;
     var dlg = $('#cerdlg');
     if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'cerdlg'; dlg.className = 'cer'; dlg.tabIndex = -1; dlg.setAttribute('aria-labelledby', 'certitle'); dlg.addEventListener('close', cerStop); document.body.appendChild(dlg); animaEmoji(dlg); }
-    function pd(p, i) {
-      return '<div class="pd p' + (i + 1) + '">' + (p ? (i ? '' : CROWN) + avHtml(p.k, p.n, 'sqn') + '<b>' + esc(p.n) + '</b>' : '') + '<div class="stp"><big>' + (i + 1) + '</big>' + (p ? '<strong>' + plural(p.p, 'punto', 'punti') + '</strong><span>' + p.K + ' kill</span>' : '') + '</div></div>';
-    }
     function box(t, p, txt) { return '<div class="cbox">' + (p ? avHtml(p.k, p.n, 'sqn') : '') + '<div><h4>' + t + '</h4>' + (p ? '<b>' + esc(p.n) + '</b><span class="t">' + txt + '</span>' : '<span class="t">Nessuno</span>') + '</div></div>'; }
     var pod = C.pod || [], calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     dlg.innerHTML = '<div class="cin"><button type="button" class="btn ghost cx" data-cerx="close" aria-label="Chiudi" title="Chiudi">✕</button><p class="ck">Plotone LoneWolf, dal 2003</p><h2 id="certitle">' + esc(C.label) + '</h2>' +
       '<p class="cd">Dal ' + dmy(C.start) + ' al ' + dmy(C.end) + ', ' + plural(C.mon, 'lunedì', 'lunedì') + ', ' + plural(C.ev, 'serata', 'serate') + '</p>' +
-      '<div class="podio">' + pd(pod[1], 1) + pd(pod[0], 0) + pd(pod[2], 2) + '</div>' +
+      podioHtml(pod, volto) +
       (podTie(pod) ? '<p class="ctie">A parità di punti decidono le kill.</p>' : '') +
       '<div class="cgrid">' +
       box('🏅 Più premi in stagione', C.med, C.med ? plural(C.med.c, 'medaglia', 'medaglie') : '') +
@@ -5118,26 +5219,10 @@ function festaVia(cv) {
     x.fillStyle = '#b3bac1'; x.font = '700 24px ' + BODY; x.fillText('PLOTONE LONEWOLF  ·  DAL 2003', W / 2, 52);
     x.fillStyle = '#f0a830'; x.fillText(fit(C.label.toUpperCase(), 1400, '900 84px ' + DISP), W / 2, 136);
     x.fillStyle = '#d4d8dc'; x.font = '600 24px ' + BODY; x.fillText('Dal ' + dmy(C.start) + ' al ' + dmy(C.end) + '  ·  ' + plural(C.mon, 'lunedì', 'lunedì') + '  ·  ' + plural(C.ev, 'serata', 'serate'), W / 2, 178);
-    /* podio */
-    var P = [[1, 800, 476, 80, '#f0a830'], [2, 520, 540, 62, '#b3bac1'], [3, 1080, 585, 62, '#c7834a']], base = 700;
-    P.forEach(function (q) {
-      var p = (C.pod || [])[q[0] - 1], rq = q, cx = q[1], st = rq[2], r = rq[3], oy = (base - st - 115) / 2; /* scritte a metà del gradino */
-      x.fillStyle = rq[4]; x.fillRect(cx - 130, st, 260, base - st);
-      x.fillStyle = '#0b0e11'; x.textAlign = 'center'; x.font = '900 60px ' + DISP; x.fillText(String(rq[0]), cx, st + oy + 54);
-      if (!p) return; /* meno di tre giocatori: gradino vuoto */
-      x.font = '700 24px ' + BODY; x.fillText(plural(p.p, 'punto', 'punti'), cx, st + oy + 80); x.font = '600 20px ' + BODY; x.fillText(p.K + ' kill', cx, st + oy + 104);
-      x.fillStyle = '#eceef0'; x.fillText(fit(p.n, 250, '700 28px ' + BODY), cx, st - 16);
-      var cy = st - 50 - r;
-      cvAvatar(x, imgs[p.k], p.n, cx, cy, r, rq[0] === 1 ? GOLD : GREY, DISP);
-      if (rq[0] === 1) {
-        var ty = cy - r - 8;
-        x.beginPath(); x.moveTo(cx - 44, ty); x.lineTo(cx + 44, ty); x.lineTo(cx + 50, ty - 44); x.lineTo(cx + 22, ty - 22); x.lineTo(cx, ty - 52); x.lineTo(cx - 22, ty - 22); x.lineTo(cx - 50, ty - 44); x.closePath();
-        x.fillStyle = '#f0a830'; x.fill(); x.strokeStyle = '#a87b10'; x.lineWidth = 3; x.stroke();
-        x.beginPath(); x.arc(cx, ty - 14, 6, 0, Math.PI * 2); x.fillStyle = '#ff2d37'; x.fill();
-      }
-    });
-    x.fillStyle = '#2a3138'; x.fillRect(360, base, 880, 4);
-    if (podTie(C.pod)) { x.fillStyle = '#b3bac1'; x.font = '600 20px ' + BODY; x.textAlign = 'center'; x.fillText('A parità di punti decidono le kill.', W / 2, base + 36); }
+    /* podio: lo stesso disegno della finestra, con i caratteri dentro perché un SVG usato come immagine non vede quelli della pagina */
+    var base = 700, pim = await podioImg(C.pod || [], volto);
+    if (pim) x.drawImage(pim, 352, 190, 896, 512);
+    if (podTie(C.pod)) { x.fillStyle = '#b3bac1'; x.font = '600 20px ' + BODY; x.textAlign = 'center'; x.fillText('A parità di punti decidono le kill.', W / 2, base + 38); }
     /* riquadri */
     var bw = 350, gap = 24, x0 = (W - (4 * bw + 3 * gap)) / 2, by = 760, bh = 170;
     var BX = [['PIÙ PREMI IN STAGIONE', C.med, C.med ? plural(C.med.c, 'medaglia', 'medaglie') : ''], ['CECCHINO DELLA STAGIONE', C.cec, C.cec ? C.cec.hs + '% headshot · ' + C.cec.K + ' kill' : ''], ['IL PIÙ PUNTUALE', C.pun, C.pun ? C.pun.v + ' presenze in verde su ' + C.pun.ev : ''], ['SERATE VINTE', null, '']];
@@ -5205,7 +5290,7 @@ function festaVia(cv) {
     }
     var a = b.dataset.cerx;
     if (a === 'close') { try { dlg.close(); } catch (er) { dlg.removeAttribute('open'); cerStop(); } return; }
-    if (a === 'festa') { cerFesta(); return; }
+    if (a === 'festa') { var pv = dlg.querySelector('.podio2'); if (pv && CER.c) pv.outerHTML = podioHtml(CER.c.pod || [], volto); dlg.scrollTop = 0; cerFesta(); return; }
     if (!CER.c) return;
     b.disabled = true;
     try {
