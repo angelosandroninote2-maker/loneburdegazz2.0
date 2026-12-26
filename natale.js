@@ -389,12 +389,20 @@
     document.body.appendChild(fondo);
     var pini = fondo.querySelectorAll('.nat-pino'), cilindro = fondo.querySelector('.nat-capp'), pupazzo = cilindro && cilindro.closest('svg');
     var reazione = function (n, classe) { if (!n) return; n.classList.remove(classe); void n.getBoundingClientRect(); n.classList.add(classe); };
-    slitta(fondo.firstChild, function (X, fatti) { // X: posizione della slitta; ogni reazione una volta per passaggio
+    var alPassaggio = function (X, fatti) { // X: posizione della slitta; ogni reazione una volta per passaggio
       var W = fondo.clientWidth, davanti = X + 300;
       if (!fatti.a && davanti > W * .0625) { fatti.a = 1; reazione(pini[0], 'nat-scossa'); }
       if (!fatti.b && X > W * .16 - 40) { fatti.b = 1; reazione(pupazzo, 'nat-ciao'); }
       if (!fatti.c && davanti > W * .9375) { fatti.c = 1; reazione(pini[1], 'nat-scossa'); }
+    };
+    // slitta 3D; se manca WebGL, il file non si scarica o il computer scatta, resta il disegno 2D. Sul telefono non si scarica
+    var tela = fondo.firstChild, due = function () { slitta(tela, alPassaggio); };
+    var guarda = new ResizeObserver(function () {
+      if (!tela.clientWidth) return;
+      guarda.disconnect();
+      import('./slitta3d.js').then(function (m) { if (tela.isConnected) window.lbgSlitta = m.avvia(tela, alPassaggio, due); }).catch(function () { if (tela.isConnected) due(); });
     });
+    guarda.observe(tela);
     // neve su tre piani: puntini lontani, fiocchi medi, pochi cristalli vicini
     var fiocchi = '', telefono = window.innerWidth < 760, quanti = telefono ? 20 : 54;
     for (var i = 0; i < quanti; i++) {
