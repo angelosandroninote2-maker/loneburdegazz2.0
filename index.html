@@ -4170,6 +4170,8 @@ try {
     var imgs = {};
     await Promise.all(left.list.concat(right.list).map(function (p) { return fzImg(p.k).then(function (im) { imgs[p.k] = im; }); }));
     if (seq !== fzDrawSeq) return;
+    var FZ = NAT ? null : window.lbgFazioni; /* versione normale: vedi fazioni.js */
+    if (FZ) { await FZ.pronto(); if (seq !== fzDrawSeq) return; }
     var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#151a1f'); g.addColorStop(1, '#0b0e11');
     x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.strokeStyle = 'rgba(255,255,255,0.035)'; x.lineWidth = 1;
@@ -4185,6 +4187,7 @@ try {
     if (clan) { x.fillStyle = '#b3bac1'; x.font = '700 28px ' + BODY; NAT && (x.fillStyle = '#ffe9c4'); x.fillText(clan.toUpperCase().split('').join(String.fromCharCode(8202)), W / 2, 58); }
     x.fillStyle = NAT ? '#ffc93c' : '#f0a830'; x.font = '900 84px ' + DISP;
     x.fillText('FAZIONI  ' + dmy(F.date), W / 2, clan ? 138 : 120);
+    if (FZ) { FZ.disegna(x, { left: left, right: right, imgs: imgs, clan: clan, titolo: 'FAZIONI  ' + dmy(F.date), iniziale: initial }); return; }
     function panel(P, x0) {
       var y0 = 175, w = 700, h = 640;
       x.fillStyle = 'rgba(255,255,255,0.03)'; x.fillRect(x0, y0, w, h);
@@ -6710,6 +6713,7 @@ async function gifRecord(r) {
 })();
 </script>
 
+<script src="fazioni.js" defer></script>
 <script src="natale.js" defer></script>
 <script>if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </html>
