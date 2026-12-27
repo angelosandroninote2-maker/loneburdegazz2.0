@@ -26,7 +26,7 @@
     '@keyframes nat-crolla{0%,80%{opacity:0;transform:none}82%{opacity:1;transform:none}96%{opacity:.9}100%{opacity:0;transform:translateY(52px) scale(.6)}}',
     '.nat-luci{position:absolute;left:0;right:0;top:100%;height:44px;pointer-events:none;background:LUCI 0 0 repeat-x}',
     '.natale ' + FOTO + '{position:relative}',
-    '.natale ' + FOTO + '::after{content:"";position:absolute;left:-12%;top:-40%;width:124%;aspect-ratio:124/102;pointer-events:none;background:HAT center/contain no-repeat}',
+    '.natale ' + FOTO + '::after{content:"";position:absolute;left:-20%;top:-52%;width:118%;aspect-ratio:118/93;pointer-events:none;background:url("natale_cappello.webp") center/100% 100% no-repeat}',
     '.nat-fondo{position:fixed;left:0;right:0;bottom:0;height:min(440px,72vh);overflow:hidden;pointer-events:none;z-index:38}',
     '.nat-fondo::before{content:"";position:absolute;left:0;right:0;bottom:0;height:78px;background:BOSCO1 center bottom repeat-x}',
     SCURO + ' .nat-fondo::before{background-image:BOSCO2}',
